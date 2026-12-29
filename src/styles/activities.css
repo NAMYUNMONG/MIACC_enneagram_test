@@ -994,3 +994,532 @@
   margin-top: 12px;
   text-align: center;
 }
+
+/* ==========================================================================
+   V2 객관식 UX 전용 스타일 (터치 편의성 44px+ · 키보드 없는 선택 UI)
+   ========================================================================== */
+
+.persist-toggle-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.persist-toggle-bar small {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 03 가치관 탐색 V2 (5 -> 3 -> 1 퍼널) */
+.funnel-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.funnel-step-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+}
+
+.funnel-step-pill.active {
+  background: #2f7d6d;
+  color: #ffffff;
+}
+
+.funnel-step-pill.done {
+  background: #e6f4ee;
+  color: #216147;
+}
+
+.funnel-heading {
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  word-break: keep-all;
+}
+
+.value-check-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .value-check-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.value-check-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.value-check-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.check-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #c2cbd5;
+  background: #ffffff;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.value-desc-toggle {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.value-check-desc {
+  grid-column: 1 / -1;
+  padding: 8px 12px 11px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.value-narrow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.value-narrow-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.value-narrow-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.value-narrow-text strong {
+  font-size: 1.02rem;
+}
+
+.value-narrow-text span {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.funnel-nav-row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+}
+
+.values-primary-spotlight {
+  border: 2px solid #2f7d6d;
+  border-radius: 18px;
+  padding: 22px 20px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.spotlight-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.spotlight-title {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.spotlight-desc {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.values-companions-block {
+  margin-bottom: 16px;
+}
+
+.companion-name {
+  display: block;
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.values-funnel-summary {
+  padding-top: 8px;
+}
+
+/* 04 나의 사용설명서 & 06 인생 질문 카드 공통 세로 객관식 버튼 */
+.choice-vertical-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.choice-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.choice-pill-btn.pass-choice {
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.choice-pill-btn.pass-choice.selected {
+  background: #ecefe9;
+  border-color: #8c98a4;
+  color: var(--text);
+}
+
+.choice-key-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.choice-pill-text {
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* 05 행복 포트폴리오 V2 (주간 빈도 5보기 + 이산 비교 트랙) */
+.domain-focus-header {
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.domain-focus-header h2 {
+  font-size: 1.32rem;
+  margin-bottom: 4px;
+}
+
+.domain-focus-header p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.freq-block {
+  margin-bottom: 18px;
+}
+
+.freq-question {
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  word-break: keep-all;
+}
+
+.freq-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.freq-pill-btn {
+  min-height: 48px;
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pass-row-wrap {
+  margin-top: 8px;
+}
+
+.direction-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 720px) {
+  .direction-summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.dir-group-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.dir-group-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.dir-group-card.more .dir-group-badge {
+  background: #e6f4ee;
+  color: #216147;
+}
+
+.dir-group-card.same .dir-group-badge {
+  background: #eaf0f8;
+  color: #284471;
+}
+
+.dir-group-card.less .dir-group-badge {
+  background: #fdf2ea;
+  color: #9e4f23;
+}
+
+.dir-group-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.freq-visual-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.freq-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.freq-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot-cur,
+.dot-des {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-cur {
+  background: #24354c;
+}
+
+.freq-visual-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.freq-visual-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+
+.dir-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.dir-pill.more {
+  background: #e6f4ee;
+  color: #216147;
+}
+
+.dir-pill.same {
+  background: #eaf0f8;
+  color: #284471;
+}
+
+.dir-pill.less {
+  background: #fdf2ea;
+  color: #9e4f23;
+}
+
+.freq-track-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.freq-track-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid #e6ebe5;
+}
+
+.freq-cell-markers {
+  min-height: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.marker-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.marker-dot.cur {
+  background: #24354c;
+}
+
+.freq-cell-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.freq-cell-label.bold {
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 06 인생 질문 카드 PNG 전용(질문+보기만, 개인 선택 제외) */
+.export-question-only-card {
+  width: 540px;
+  padding: 32px 28px;
+  background: #ffffff;
+  border-radius: 22px;
+  font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+  color: #212b36;
+}
+
+.export-q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.export-q-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #dfe5df;
+  border-radius: 12px;
+  background: #f8f9f7;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cards-reshuffle-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}

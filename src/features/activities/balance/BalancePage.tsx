@@ -26,12 +26,15 @@ export const BalancePage: React.FC<BalancePageProps> = ({ onGoMain }) => {
   const [state, setState] = useState<BalanceState>(
     () => initialLoad.current.data ?? createInitialBalanceState('sync')
   );
+  const [persistToDevice, setPersistToDevice] = useState<boolean>(
+    initialLoad.current.persistedInLocalStorage
+  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const captureRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    saveActivityState('balance', state);
-  }, [state]);
+    saveActivityState('balance', state, persistToDevice);
+  }, [state, persistToDevice]);
 
   const currentId = state.order[state.currentIndex];
   const currentQ = BALANCE_QUESTION_MAP.get(currentId)!;
@@ -106,6 +109,8 @@ export const BalancePage: React.FC<BalancePageProps> = ({ onGoMain }) => {
         duration={META.duration}
         description="두 가지 선택지 중 하나를 고르고, 왜 그쪽을 택했는지 가볍게 이야기를 나누는 프로그램입니다. ‘다 같이 같은 질문’에서는 번호를 맞춰 동시에 이야기할 수 있습니다."
         storageAvailable={storageAvailable}
+        persistToDevice={persistToDevice}
+        onTogglePersist={setPersistToDevice}
       />
 
       {!state.completed ? (

@@ -1,18 +1,26 @@
-import { LIFE_QUESTION_CARDS, type CardFilter, type LifeQuestionCard } from './data';
+import {
+  LIFE_QUESTION_CARDS,
+  type CardFilter,
+  type CardOptionKey,
+  type LifeQuestionCard
+} from './data';
 
 export interface CardsState {
   filter: CardFilter;
-  deck: string[]; // 현재 덱의 전체 카드 순서 (필터 기준)
-  drawnIds: string[]; // 지금까지 뽑혀서 소진된 카드 ID 목록 (히스토리 순서)
-  cursor: number; // drawnIds 내 현재 보고 있는 인덱스 (-1이면 아직 뽑지 않음)
-  passedIds: string[]; // 패스한 카드 ID (drawnIds에도 포함되어 소진 처리)
-  favorites: string[]; // 즐겨찾기 카드 ID (덱 변경·다시 섞기 시 유지!)
+  deck: string[];
+  drawnIds: string[];
+  cursor: number;
+  answers: Record<string, CardOptionKey>; // 카드별 개인 선택 (PNG에는 제외됨)
+  passedIds: string[];
+  favorites: string[]; // 질문 ID만 보관 (덱 변경·다시 섞기 시 유지)
+  completed: boolean;
 }
 
 export const CARD_MAP = new Map<string, LifeQuestionCard>(
   LIFE_QUESTION_CARDS.map((c) => [c.id, c])
 );
 const VALID_CARD_IDS = new Set(LIFE_QUESTION_CARDS.map((c) => c.id));
+const VALID_OPT_KEYS = new Set<CardOptionKey>(['A', 'B', 'C', 'D']);
 
 function shuffleIds(ids: string[], rng: () => number): string[] {
   const copy = ids.slice();
@@ -37,15 +45,16 @@ export function createDeckState(
     getCardsForFilter(filter).map((c) => c.id),
     rng
   );
-  // 시작 시 첫 카드 1장을 바로 열어 보여줌
   const firstId = deck[0];
   return {
     filter,
     deck,
     drawnIds: firstId ? [firstId] : [],
     cursor: firstId ? 0 : -1,
+    answers: {},
     passedIds: [],
-    favorites: preserveFavorites.filter((id) => VALID_CARD_IDS.has(id))
+    favorites: preserveFavorites.filter((id) => VALID_CARD_IDS.has(id)),
+    completed: false
   };
 }
 
@@ -54,16 +63,25 @@ export function getRemainingIds(state: CardsState): string[] {
   return state.deck.filter((id) => !drawnSet.has(id));
 }
 
+export function selectCardOption(
+  state: CardsState,
+  cardId: string,
+  opt: CardOptionKey
+): CardsState {
+  if (!VALID_CARD_IDS.has(cardId) || !VALID_OPT_KEYS.has(opt)) return state;
+  return {
+    ...state,
+    answers: { ...state.answers, [cardId]: opt },
+    passedIds: state.passedIds.filter((id) => id !== cardId)
+  };
+}
+
 export function drawNextCard(state: CardsState): CardsState {
-  // 히스토리에서 이전 카드를 보고 있었다면 소진 수를 늘리지 않고 앞으로 이동
   if (state.cursor + 1 < state.drawnIds.length) {
     return { ...state, cursor: state.cursor + 1 };
   }
-
   const remaining = getRemainingIds(state);
-  if (remaining.length === 0) {
-    return state;
-  }
+  if (remaining.length === 0) return state;
 
   const nextId = remaining[0];
   const nextDrawn = [...state.drawnIds, nextId];
@@ -75,7 +93,6 @@ export function drawNextCard(state: CardsState): CardsState {
 }
 
 export function goPrevCard(state: CardsState): CardsState {
-  // 이전 카드를 다시 보는 동작은 drawnIds(소진 수)를 늘리지 않음
   if (state.cursor <= 0) return state;
   return { ...state, cursor: state.cursor - 1 };
 }
@@ -84,22 +101,24 @@ export function passCurrentCard(state: CardsState): CardsState {
   const currentId = state.cursor >= 0 ? state.drawnIds[state.cursor] : null;
   if (!currentId) return state;
 
+  const nextAnswers = { ...state.answers };
+  delete nextAnswers[currentId];
+
   const nextPassed = state.passedIds.includes(currentId)
     ? state.passedIds
     : [...state.passedIds, currentId];
 
-  const withPass: CardsState = {
+  return drawNextCard({
     ...state,
+    answers: nextAnswers,
     passedIds: nextPassed
-  };
-  return drawNextCard(withPass);
+  });
 }
 
 export function jumpToCardId(state: CardsState, targetId: string): CardsState {
   if (!VALID_CARD_IDS.has(targetId)) return state;
   const card = CARD_MAP.get(targetId)!;
 
-  // 현재 필터에 없는 카드 ID를 직접 고르면 전체 덱으로 확장해 열되 기존 즐겨찾기는 유지
   let working = state;
   if (!state.deck.includes(targetId)) {
     const allIds = LIFE_QUESTION_CARDS.map((c) => c.id);
@@ -114,14 +133,15 @@ export function jumpToCardId(state: CardsState, targetId: string): CardsState {
 
   const existingIdx = working.drawnIds.indexOf(targetId);
   if (existingIdx >= 0) {
-    return { ...working, cursor: existingIdx };
+    return { ...working, cursor: existingIdx, completed: false };
   }
 
   const nextDrawn = [...working.drawnIds, targetId];
   return {
     ...working,
     drawnIds: nextDrawn,
-    cursor: nextDrawn.length - 1
+    cursor: nextDrawn.length - 1,
+    completed: false
   };
 }
 
@@ -141,7 +161,6 @@ export function changeDeckFilter(
   filter: CardFilter,
   rng: () => number = Math.random
 ): CardsState {
-  // 덱 변경 시 즐겨찾기 유지!
   return createDeckState(filter, state.favorites, rng);
 }
 
@@ -149,7 +168,6 @@ export function reshuffleDeck(
   state: CardsState,
   rng: () => number = Math.random
 ): CardsState {
-  // 다시 섞기 시 즐겨찾기 유지!
   return createDeckState(state.filter, state.favorites, rng);
 }
 
@@ -164,6 +182,11 @@ export function isValidCardsState(raw: unknown): raw is CardsState {
     return false;
   }
   if (typeof s.cursor !== 'number' || !Number.isInteger(s.cursor)) return false;
+  if (!s.answers || typeof s.answers !== 'object') return false;
+  for (const [k, v] of Object.entries(s.answers as Record<string, unknown>)) {
+    if (!VALID_CARD_IDS.has(k) || !VALID_OPT_KEYS.has(v as CardOptionKey)) return false;
+  }
   if (!Array.isArray(s.passedIds) || !Array.isArray(s.favorites)) return false;
+  if (typeof s.completed !== 'boolean') return false;
   return true;
 }

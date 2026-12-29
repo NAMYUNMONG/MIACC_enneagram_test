@@ -10,6 +10,8 @@ interface ActivityIntroBannerProps {
   duration: string;
   description: string;
   storageAvailable: boolean;
+  persistToDevice?: boolean;
+  onTogglePersist?: (next: boolean) => void;
   extraNotice?: string;
 }
 
@@ -21,6 +23,8 @@ export const ActivityIntroBanner: React.FC<ActivityIntroBannerProps> = ({
   duration,
   description,
   storageAvailable,
+  persistToDevice = false,
+  onTogglePersist,
   extraNotice
 }) => {
   return (
@@ -40,6 +44,27 @@ export const ActivityIntroBanner: React.FC<ActivityIntroBannerProps> = ({
         참여자 간 공유는 자유이며, 말하기 어려운 질문은 언제든 건너뛸 수 있습니다. 결과는 다른
         사람에게 자동으로 전달되지 않습니다.
       </p>
+
+      {onTogglePersist && (
+        <div className="persist-toggle-bar">
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={persistToDevice}
+              disabled={!storageAvailable}
+              onChange={(e) => onTogglePersist(e.target.checked)}
+            />
+            <span>
+              <strong>이 기기에 저장</strong>{' '}
+              <small>
+                {persistToDevice
+                  ? '(새로고침해도 유지됩니다 · 공용 기기는 사용 후 초기화 권장)'
+                  : '(기본 메모리 보관 · 새로고침 시 사라질 수 있습니다)'}
+              </small>
+            </span>
+          </label>
+        </div>
+      )}
 
       {!storageAvailable && (
         <div className="notice-banner notice-warn" role="status">

@@ -4,13 +4,16 @@ import { ACTIVITY_CATALOG } from '../catalog';
 import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
-import { TOTAL_VALUE_POINTS, VALUE_ITEMS, VALUES_SHARING_QUESTIONS } from './data';
+import { VALUE_ITEMS, VALUES_SHARING_QUESTIONS } from './data';
 import {
+  VALUE_MAP,
+  canCompleteValues,
   createInitialValuesState,
+  getValuesResult,
   isValidValuesState,
-  rankValuesResult,
-  validateSinglePointInput,
-  validateValuesAllocation,
+  selectPick1,
+  togglePick3,
+  togglePick5,
   type ValuesState
 } from './logic';
 
@@ -22,74 +25,68 @@ interface ValuesPageProps {
 
 export const ValuesPage: React.FC<ValuesPageProps> = ({ onGoMain }) => {
   const initialLoad = useRef(loadActivityState<ValuesState>('values', isValidValuesState));
-  const [state, setState] = useState<ValuesState>(
-    () => initialLoad.current.data ?? createInitialValuesState()
+  const [state, setState] = useState<ValuesState>(() => {
+    const loaded = initialLoad.current.data;
+    if (!loaded) return createInitialValuesState();
+    if (loaded.step === 'result' && !canCompleteValues(loaded)) {
+      return { ...loaded, step: 'pick5' };
+    }
+    return loaded;
+  });
+  const [persistToDevice, setPersistToDevice] = useState<boolean>(
+    initialLoad.current.persistedInLocalStorage
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
-  const [onlySelected, setOnlySelected] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [submitWarning, setSubmitWarning] = useState('');
+  const [expandedDescId, setExpandedDescId] = useState<string | null>(null);
+  const [limitHint, setLimitHint] = useState<string>('');
   const captureRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    saveActivityState('values', state);
-  }, [state]);
+    saveActivityState('values', state, persistToDevice);
+  }, [state, persistToDevice]);
 
-  const validation = useMemo(
-    () => validateValuesAllocation(state.allocations),
-    [state.allocations]
-  );
+  const result = useMemo(() => getValuesResult(state), [state]);
 
-  const ranked = useMemo(() => rankValuesResult(state.allocations), [state.allocations]);
-
-  const updatePoint = (id: string, nextVal: number) => {
-    setSubmitWarning('');
-    const err = validateSinglePointInput(nextVal);
-    setFieldErrors((prev) => {
-      const next = { ...prev };
-      if (err) next[id] = err;
-      else delete next[id];
-      return next;
-    });
-    setState((prev) => ({
-      ...prev,
-      allocations: { ...prev.allocations, [id]: nextVal }
-    }));
-  };
-
-  const adjustPoint = (id: string, delta: number) => {
-    const cur = state.allocations[id] ?? 0;
-    const rawNext = Math.max(0, Math.min(TOTAL_VALUE_POINTS, cur + delta));
-    // 총합 초과 방지(증가 시 남은 포인트만큼만 추가)
-    const allowedNext =
-      delta > 0 && validation.remaining >= 0
-        ? Math.min(rawNext, cur + validation.remaining)
-        : rawNext;
-    updatePoint(id, allowedNext);
-  };
-
-  const handleOpenResult = () => {
-    if (!validation.valid) {
-      setSubmitWarning(validation.errors[0] ?? '정확히 1,000포인트를 배분해 주세요.');
+  const handleToggle5 = (id: string) => {
+    const { state: next, limitReached } = togglePick5(state, id);
+    if (limitReached) {
+      setLimitHint(
+        '이미 5개를 선택했습니다. 다른 가치를 고르려면 먼저 선택한 카드 중 하나를 다시 눌러 해제해 주세요.'
+      );
       return;
     }
-    setSubmitWarning('');
-    setState((prev) => ({ ...prev, completed: true }));
+    setLimitHint('');
+    setState(next);
+  };
+
+  const handleToggle3 = (id: string) => {
+    const { state: next, limitReached } = togglePick3(state, id);
+    if (limitReached) {
+      setLimitHint(
+        '이미 3개를 선택했습니다. 다른 가치를 고르려면 먼저 선택한 카드 중 하나를 다시 눌러 해제해 주세요.'
+      );
+      return;
+    }
+    setLimitHint('');
+    setState(next);
+  };
+
+  const handleSelect1 = (id: string) => {
+    setLimitHint('');
+    setState((prev) => selectPick1(prev, id));
   };
 
   const handleRestart = () => {
-    const ok = window.confirm('가치관 배분 내역을 초기화하고 처음부터 다시 할까요?');
+    const ok = window.confirm('가치관 선택 기록을 초기화하고 처음부터 다시 고를까요?');
     if (!ok) return;
     clearActivityState('values');
-    setFieldErrors({});
-    setSubmitWarning('');
-    setOnlySelected(false);
+    setLimitHint('');
+    setExpandedDescId(null);
     setState(createInitialValuesState());
   };
 
-  const visibleItems = onlySelected
-    ? VALUE_ITEMS.filter((item) => (state.allocations[item.id] ?? 0) > 0)
-    : VALUE_ITEMS;
+  const stepIndex =
+    state.step === 'pick5' ? 1 : state.step === 'pick3' ? 2 : state.step === 'pick1' ? 3 : 4;
 
   return (
     <main className="page-container narrow-container" id="main-content">
@@ -101,204 +98,293 @@ export const ValuesPage: React.FC<ValuesPageProps> = ({ onGoMain }) => {
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="내게 주어진 1,000포인트를 15가지 삶의 가치에 10점 단위로 자유롭게 나누어 보세요. 한 가지 가치에 전부 넣어도 괜찮고, 꼭 소중한 항목에만 집중해도 좋습니다."
+        description="‘올해를 돌아보며 내년에 지키고 싶은 것’을 15개 중 5개 → 3개 → 1개로 천천히 좁혀 보는 활동입니다. 각 카드의 설명 버튼을 누르면 짧은 해설을 펼쳐 볼 수 있습니다."
         storageAvailable={storageAvailable}
+        persistToDevice={persistToDevice}
+        onTogglePersist={setPersistToDevice}
       />
 
-      {!state.completed ? (
-        <>
-          <div className="sticky-points-bar" role="status" aria-live="polite">
-            <div className="points-bar-top">
-              <span>
-                배분 합계: <strong>{validation.total.toLocaleString()}</strong> / 1,000점
-              </span>
-              <span
-                className={`remaining-pill${
-                  validation.remaining === 0
-                    ? ' exact'
-                    : validation.remaining < 0
-                    ? ' over'
-                    : ''
-                }`}
-              >
-                {validation.remaining === 0
-                  ? '1,000점 배분 완료!'
-                  : validation.remaining > 0
-                  ? `남은 포인트 ${validation.remaining.toLocaleString()}점`
-                  : `${Math.abs(validation.remaining).toLocaleString()}점 초과`}
-              </span>
-            </div>
-            <div className="progress-track" aria-hidden="true">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${Math.min(100, Math.max(0, (validation.total / TOTAL_VALUE_POINTS) * 100))}%`,
-                  backgroundColor: validation.remaining < 0 ? '#b53d3d' : META.accent
-                }}
-              />
-            </div>
+      {state.step !== 'result' ? (
+        <section className="card">
+          <div className="funnel-steps" aria-label="진행 단계">
+            <span className={`funnel-step-pill${stepIndex === 1 ? ' active' : stepIndex > 1 ? ' done' : ''}`}>
+              1단계 · 5개 ({state.pick5.length}/5)
+            </span>
+            <span className={`funnel-step-pill${stepIndex === 2 ? ' active' : stepIndex > 2 ? ' done' : ''}`}>
+              2단계 · 3개 ({state.pick3.length}/3)
+            </span>
+            <span className={`funnel-step-pill${stepIndex === 3 ? ' active' : ''}`}>
+              3단계 · 1개 ({state.pick1 ? 1 : 0}/1)
+            </span>
           </div>
 
-          <section className="card">
-            <div className="values-toolbar">
-              <span className="muted-text">15개 가치 · 10점 단위</span>
-              <button
-                type="button"
-                className="btn-text"
-                onClick={() => setOnlySelected((prev) => !prev)}
-              >
-                {onlySelected ? '전체 15개 보기' : '배분한 항목만 보기'}
-              </button>
-            </div>
+          {state.step === 'pick5' && (
+            <>
+              <h2 className="funnel-heading">내게 소중한 가치 5개를 골라주세요.</h2>
+              <p className="section-sub">
+                15개 중 정확히 5개를 선택합니다. ({state.pick5.length} / 5개 선택됨)
+              </p>
 
-            {visibleItems.length === 0 ? (
-              <p className="muted-text">아직 포인트를 배분한 가치가 없습니다.</p>
-            ) : (
-              <div className="values-list">
-                {visibleItems.map((item) => {
-                  const val = state.allocations[item.id] ?? 0;
-                  const err = fieldErrors[item.id];
+              <div className="value-check-grid">
+                {VALUE_ITEMS.map((item) => {
+                  const selected = state.pick5.includes(item.id);
+                  const expanded = expandedDescId === item.id;
                   return (
-                    <div key={item.id} className={`value-row-card${val > 0 ? ' active' : ''}`}>
-                      <div className="value-row-info">
-                        <strong>{item.name}</strong>
-                        <p>{item.description}</p>
-                      </div>
-                      <div className="value-row-controls">
-                        <button
-                          type="button"
-                          className="step-btn"
-                          aria-label={`${item.name} 10점 빼기`}
-                          onClick={() => adjustPoint(item.id, -10)}
-                          disabled={val <= 0}
+                    <div
+                      key={item.id}
+                      className={`value-check-card${selected ? ' selected' : ''}`}
+                      style={selected ? { borderColor: META.accent, backgroundColor: META.softBg } : undefined}
+                    >
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={selected}
+                        className="value-check-main"
+                        onClick={() => handleToggle5(item.id)}
+                      >
+                        <span
+                          className={`check-dot${selected ? ' on' : ''}`}
+                          style={selected ? { backgroundColor: META.accent, borderColor: META.accent } : undefined}
+                          aria-hidden="true"
                         >
-                          −10
-                        </button>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          max={1000}
-                          step={10}
-                          aria-label={`${item.name} 포인트 입력`}
-                          className={`point-input${err ? ' invalid' : ''}`}
-                          value={val}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            if (raw === '') {
-                              updatePoint(item.id, 0);
-                              return;
-                            }
-                            updatePoint(item.id, Number(raw));
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="step-btn"
-                          aria-label={`${item.name} 10점 더하기`}
-                          onClick={() => adjustPoint(item.id, 10)}
-                          disabled={validation.remaining <= 0}
-                        >
-                          +10
-                        </button>
-                        <button
-                          type="button"
-                          className="step-btn accent"
-                          aria-label={`${item.name} 50점 더하기`}
-                          onClick={() => adjustPoint(item.id, 50)}
-                          disabled={validation.remaining <= 0}
-                        >
-                          +50
-                        </button>
-                      </div>
-                      {err && (
-                        <p className="field-error" role="alert">
-                          {err}
-                        </p>
-                      )}
+                          {selected ? '✓' : ''}
+                        </span>
+                        <span className="value-check-name">{item.name}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="value-desc-toggle"
+                        aria-expanded={expanded}
+                        onClick={() =>
+                          setExpandedDescId((prev) => (prev === item.id ? null : item.id))
+                        }
+                      >
+                        {expanded ? '접기' : '설명'}
+                      </button>
+                      {expanded && <p className="value-check-desc">{item.description}</p>}
                     </div>
                   );
                 })}
               </div>
-            )}
 
-            {submitWarning && (
-              <div className="notice-banner notice-warn" role="alert">
-                {submitWarning}
+              {limitHint && (
+                <div className="notice-banner notice-warn" role="status">
+                  {limitHint}
+                </div>
+              )}
+
+              <div className="mt-16">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={state.pick5.length !== 5}
+                  onClick={() => {
+                    setLimitHint('');
+                    setState((prev) => ({ ...prev, step: 'pick3' }));
+                  }}
+                >
+                  {state.pick5.length === 5
+                    ? '다음: 3개로 좁히기'
+                    : `5개를 선택해 주세요 (${state.pick5.length} / 5)`}
+                </button>
               </div>
-            )}
+            </>
+          )}
 
-            <div className="mt-16">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={!validation.valid}
-                onClick={handleOpenResult}
-              >
-                {validation.valid
-                  ? '나의 가치관 결과 보기'
-                  : `1,000점을 모두 배분해 주세요 (${validation.total.toLocaleString()}/1,000)`}
-              </button>
-            </div>
-          </section>
-        </>
+          {state.step === 'pick3' && (
+            <>
+              <h2 className="funnel-heading">일정이 바빠도 놓치고 싶지 않은 3개는요?</h2>
+              <p className="section-sub">
+                앞에서 고른 5개 중 정확히 3개를 선택합니다. ({state.pick3.length} / 3개 선택됨)
+              </p>
+
+              <div className="value-narrow-list">
+                {state.pick5.map((id) => {
+                  const item = VALUE_MAP.get(id)!;
+                  const selected = state.pick3.includes(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={selected}
+                      className={`value-narrow-btn${selected ? ' selected' : ''}`}
+                      style={selected ? { borderColor: META.accent, backgroundColor: META.softBg } : undefined}
+                      onClick={() => handleToggle3(id)}
+                    >
+                      <span
+                        className={`check-dot${selected ? ' on' : ''}`}
+                        style={selected ? { backgroundColor: META.accent, borderColor: META.accent } : undefined}
+                        aria-hidden="true"
+                      >
+                        {selected ? '✓' : ''}
+                      </span>
+                      <div className="value-narrow-text">
+                        <strong>{item.name}</strong>
+                        <span>{item.description}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {limitHint && (
+                <div className="notice-banner notice-warn" role="status">
+                  {limitHint}
+                </div>
+              )}
+
+              <div className="funnel-nav-row mt-16">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setLimitHint('');
+                    setState((prev) => ({ ...prev, step: 'pick5' }));
+                  }}
+                >
+                  이전 (5개 수정)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={state.pick3.length !== 3}
+                  onClick={() => {
+                    setLimitHint('');
+                    setState((prev) => ({ ...prev, step: 'pick1' }));
+                  }}
+                >
+                  {state.pick3.length === 3
+                    ? '다음: 1개 고르기'
+                    : `3개를 선택해 주세요 (${state.pick3.length} / 3)`}
+                </button>
+              </div>
+            </>
+          )}
+
+          {state.step === 'pick1' && (
+            <>
+              <h2 className="funnel-heading">새해 첫 달에 한 가지부터 챙긴다면?</h2>
+              <p className="section-sub">
+                고른 3개 중 가장 먼저 챙길 가치 1개를 선택합니다. ({state.pick1 ? 1 : 0} / 1개 선택됨)
+              </p>
+
+              <div className="value-narrow-list" role="radiogroup" aria-label="가장 먼저 챙길 가치 1개">
+                {state.pick3.map((id) => {
+                  const item = VALUE_MAP.get(id)!;
+                  const selected = state.pick1 === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`value-narrow-btn${selected ? ' selected' : ''}`}
+                      style={selected ? { borderColor: META.accent, backgroundColor: META.softBg } : undefined}
+                      onClick={() => handleSelect1(id)}
+                    >
+                      <span
+                        className={`check-dot${selected ? ' on' : ''}`}
+                        style={selected ? { backgroundColor: META.accent, borderColor: META.accent } : undefined}
+                        aria-hidden="true"
+                      >
+                        {selected ? '✓' : ''}
+                      </span>
+                      <div className="value-narrow-text">
+                        <strong>{item.name}</strong>
+                        <span>{item.description}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="funnel-nav-row mt-16">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setState((prev) => ({ ...prev, step: 'pick3' }))}
+                >
+                  이전 (3개 수정)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!canCompleteValues(state)}
+                  onClick={() => setState((prev) => ({ ...prev, step: 'result' }))}
+                >
+                  나의 가치관 카드 보기
+                </button>
+              </div>
+            </>
+          )}
+        </section>
       ) : (
-        <>
-          <div
-            ref={captureRef}
-            className="card export-result-sheet"
-            style={{ borderTop: `6px solid ${META.accent}` }}
-          >
-            <div className="sheet-header">
-              <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-              <h2>나의 가치관 포트폴리오</h2>
-              <p className="sheet-meta">
-                선택한 가치 {ranked.length}개 · 총 {validation.total.toLocaleString()}포인트 배분
+        result && (
+          <>
+            <div
+              ref={captureRef}
+              className="card export-result-sheet"
+              style={{ borderTop: `6px solid ${META.accent}` }}
+            >
+              <div className="sheet-header">
+                <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
+                <h2>내년에 지키고 싶은 나의 가치</h2>
+                <p className="sheet-meta">15개 → 5개 → 3개 → 1개로 돌아본 새해의 중심</p>
+              </div>
+
+              {/* 가장 먼저 챙길 가치 */}
+              <div className="values-primary-spotlight" style={{ borderColor: META.accent, backgroundColor: META.softBg }}>
+                <span className="spotlight-label" style={{ color: META.accent }}>
+                  새해 첫 달, 가장 먼저 챙길 가치
+                </span>
+                <strong className="spotlight-title">{result.primary.name}</strong>
+                <p className="spotlight-desc">{result.primary.description}</p>
+              </div>
+
+              {/* 함께 지키고 싶은 두 가지 */}
+              <div className="values-companions-block">
+                <span className="panel-label">함께 지키고 싶은 두 가지</span>
+                <div className="two-col-grid">
+                  {result.companions.map((item) => (
+                    <div key={item.id} className="info-panel">
+                      <strong className="companion-name">{item.name}</strong>
+                      <p className="muted-text">{item.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5개 여정 시각 요약 */}
+              <div className="values-funnel-summary">
+                <span className="panel-label">처음 마음에 담은 5개 중 나머지 두 가지</span>
+                <div className="keyword-row">
+                  {result.remainingTwoFromFive.map((item) => (
+                    <span key={item.id} className="keyword-chip" style={{ backgroundColor: '#F2F4F0', color: '#556274' }}>
+                      {item.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <p className="sheet-footer-note">
+                이 결과는 지금 마음에 와닿는 가치를 정리한 기록이며, 성격이나 가치의 우열을 평가하지
+                않습니다.
               </p>
             </div>
 
-            <div className="values-result-bars">
-              {ranked.map((entry) => {
-                const pct = Math.round((entry.points / TOTAL_VALUE_POINTS) * 100);
-                return (
-                  <div key={entry.item.id} className="val-bar-item">
-                    <div className="val-bar-top">
-                      <span>
-                        <strong style={{ color: META.accent }}>
-                          {entry.isTied ? `공동 ${entry.rank}위` : `${entry.rank}위`}
-                        </strong>{' '}
-                        <strong>{entry.item.name}</strong>
-                      </span>
-                      <span className="val-bar-pts">
-                        {entry.points.toLocaleString()}점 ({pct}%)
-                      </span>
-                    </div>
-                    <p className="val-bar-desc">{entry.item.description}</p>
-                    <div className="bar-track" aria-hidden="true">
-                      <div
-                        className="bar-fill"
-                        style={{ width: `${pct}%`, backgroundColor: META.accent }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <p className="sheet-footer-note">총점: {validation.total.toLocaleString()} / 1,000포인트</p>
-          </div>
-
-          <ActivityResultFooter
-            programTitle={META.title}
-            programHashPath={META.path}
-            exportFilename="miacc-2026-values.png"
-            captureRef={captureRef}
-            sharingQuestions={VALUES_SHARING_QUESTIONS}
-            onGoMain={onGoMain}
-            onRestart={handleRestart}
-            onEdit={() => setState((prev) => ({ ...prev, completed: false }))}
-          />
-        </>
+            <ActivityResultFooter
+              programTitle={META.title}
+              programHashPath={META.path}
+              exportFilename="miacc-2026-values.png"
+              captureRef={captureRef}
+              sharingQuestions={VALUES_SHARING_QUESTIONS}
+              onGoMain={onGoMain}
+              onRestart={handleRestart}
+              onEdit={() => setState((prev) => ({ ...prev, step: 'pick1' }))}
+            />
+          </>
+        )
       )}
     </main>
   );

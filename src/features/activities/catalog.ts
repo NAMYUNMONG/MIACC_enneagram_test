@@ -47,8 +47,8 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     title: '가치관 탐색',
     path: '#/values',
     duration: '10~15분',
-    modeLabel: '1,000점 배분',
-    tagline: '1,000포인트를 내게 소중한 것에 나눠 보세요.',
+    modeLabel: '5→3→1 선택',
+    tagline: '소중한 가치 5개를 고르고 3개, 1개로 좁혀 봐요.',
     accent: '#2F7D6D',
     softBg: '#EDF7F4'
   },

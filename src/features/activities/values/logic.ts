@@ -1,126 +1,158 @@
-import { TOTAL_VALUE_POINTS, VALUE_ITEMS, VALUE_STEP, type ValueItem } from './data';
+import { VALUE_ITEMS, type ValueItem } from './data';
+
+export type ValuesStep = 'pick5' | 'pick3' | 'pick1' | 'result';
 
 export interface ValuesState {
-  allocations: Record<string, number>;
-  completed: boolean;
+  step: ValuesStep;
+  pick5: string[]; // 15개 중 5개
+  pick3: string[]; // pick5 중 3개
+  pick1: string | null; // pick3 중 1개
 }
 
-export interface ValuesValidation {
-  valid: boolean;
-  total: number;
-  remaining: number;
-  errors: string[];
+export interface ToggleOutcome {
+  state: ValuesState;
+  limitReached: boolean;
 }
 
-export interface RankedValueEntry {
-  item: ValueItem;
-  points: number;
-  rank: number;
-  isTied: boolean;
-}
-
+export const VALUE_MAP = new Map<string, ValueItem>(VALUE_ITEMS.map((v) => [v.id, v]));
 const VALID_IDS = new Set(VALUE_ITEMS.map((v) => v.id));
 
 export function createInitialValuesState(): ValuesState {
-  const allocations: Record<string, number> = {};
-  for (const item of VALUE_ITEMS) {
-    allocations[item.id] = 0;
-  }
-  return { allocations, completed: false };
-}
-
-export function validateSinglePointInput(value: number): string | null {
-  if (!Number.isFinite(value) || Number.isNaN(value)) {
-    return '숫자를 입력해 주세요.';
-  }
-  if (!Number.isInteger(value)) {
-    return '소수는 입력할 수 없습니다. 10점 단위 정수로 입력해 주세요.';
-  }
-  if (value < 0) {
-    return '음수는 입력할 수 없습니다. 0 이상의 값을 입력해 주세요.';
-  }
-  if (value > TOTAL_VALUE_POINTS) {
-    return `한 항목에는 최대 ${TOTAL_VALUE_POINTS.toLocaleString()}포인트까지 배분할 수 있습니다.`;
-  }
-  if (value % VALUE_STEP !== 0) {
-    return `${VALUE_STEP}점 단위로 입력해 주세요. (예: 50, 120)`;
-  }
-  return null;
-}
-
-export function validateValuesAllocation(allocations: Record<string, number>): ValuesValidation {
-  const errors: string[] = [];
-  let total = 0;
-
-  for (const item of VALUE_ITEMS) {
-    const val = allocations[item.id] ?? 0;
-    const err = validateSinglePointInput(val);
-    if (err) {
-      errors.push(`${item.name}: ${err}`);
-    } else {
-      total += val;
-    }
-  }
-
-  const remaining = TOTAL_VALUE_POINTS - total;
-  if (errors.length === 0) {
-    if (total > TOTAL_VALUE_POINTS) {
-      errors.push(
-        `합계가 ${total.toLocaleString()}포인트로 ${TOTAL_VALUE_POINTS.toLocaleString()}포인트를 초과했습니다. (${Math.abs(remaining).toLocaleString()}포인트 줄여 주세요)`
-      );
-    } else if (total < TOTAL_VALUE_POINTS) {
-      errors.push(
-        `정확히 ${TOTAL_VALUE_POINTS.toLocaleString()}포인트를 모두 배분해야 결과를 볼 수 있습니다. (남은 포인트: ${remaining.toLocaleString()}점)`
-      );
-    }
-  }
-
   return {
-    valid: errors.length === 0 && total === TOTAL_VALUE_POINTS,
-    total,
-    remaining,
-    errors
+    step: 'pick5',
+    pick5: [],
+    pick3: [],
+    pick1: null
   };
 }
 
-export function rankValuesResult(allocations: Record<string, number>): RankedValueEntry[] {
-  const nonZero = VALUE_ITEMS.map((item, originalIndex) => ({
-    item,
-    points: allocations[item.id] ?? 0,
-    originalIndex
-  }))
-    .filter((entry) => entry.points > 0)
-    .sort((a, b) => b.points - a.points || a.originalIndex - b.originalIndex);
+/**
+ * 1단계(5개 선택) 토글:
+ * - 이미 선택된 항목을 누르면 해제하며, 뒤 단계(pick3, pick1)에서 유효하지 않게 된 선택만 자동 정리
+ * - 5개 상한에 도달한 상태에서 새 항목을 누르면 변경하지 않고 limitReached=true 반환
+ */
+export function togglePick5(state: ValuesState, id: string): ToggleOutcome {
+  if (!VALID_IDS.has(id)) return { state, limitReached: false };
+  const exists = state.pick5.includes(id);
 
-  const countByPoints = new Map<number, number>();
-  for (const entry of nonZero) {
-    countByPoints.set(entry.points, (countByPoints.get(entry.points) ?? 0) + 1);
+  if (exists) {
+    const nextPick5 = state.pick5.filter((x) => x !== id);
+    const pick5Set = new Set(nextPick5);
+    const nextPick3 = state.pick3.filter((x) => pick5Set.has(x));
+    const nextPick1 = state.pick1 && nextPick3.includes(state.pick1) ? state.pick1 : null;
+    return {
+      state: {
+        ...state,
+        pick5: nextPick5,
+        pick3: nextPick3,
+        pick1: nextPick1
+      },
+      limitReached: false
+    };
   }
 
-  let prevPoints: number | null = null;
-  let currentRank = 0;
+  if (state.pick5.length >= 5) {
+    return { state, limitReached: true };
+  }
 
-  return nonZero.map((entry, idx) => {
-    if (entry.points !== prevPoints) {
-      currentRank = idx + 1;
-      prevPoints = entry.points;
-    }
+  return {
+    state: {
+      ...state,
+      pick5: [...state.pick5, id]
+    },
+    limitReached: false
+  };
+}
+
+/**
+ * 2단계(3개 선택) 토글:
+ * - pick5에 포함된 항목만 선택 가능
+ * - 해제 시 pick1이 해당 항목이었다면 자동 정리
+ */
+export function togglePick3(state: ValuesState, id: string): ToggleOutcome {
+  if (!state.pick5.includes(id)) return { state, limitReached: false };
+  const exists = state.pick3.includes(id);
+
+  if (exists) {
+    const nextPick3 = state.pick3.filter((x) => x !== id);
+    const nextPick1 = state.pick1 === id ? null : state.pick1;
     return {
-      item: entry.item,
-      points: entry.points,
-      rank: currentRank,
-      isTied: (countByPoints.get(entry.points) ?? 0) > 1
+      state: {
+        ...state,
+        pick3: nextPick3,
+        pick1: nextPick1
+      },
+      limitReached: false
     };
-  });
+  }
+
+  if (state.pick3.length >= 3) {
+    return { state, limitReached: true };
+  }
+
+  return {
+    state: {
+      ...state,
+      pick3: [...state.pick3, id]
+    },
+    limitReached: false
+  };
+}
+
+/**
+ * 3단계(1개 선택):
+ * - pick3에 포함된 항목만 선택 가능
+ */
+export function selectPick1(state: ValuesState, id: string): ValuesState {
+  if (!state.pick3.includes(id)) return state;
+  return {
+    ...state,
+    pick1: state.pick1 === id ? null : id
+  };
+}
+
+export function canCompleteValues(state: ValuesState): boolean {
+  return (
+    state.pick5.length === 5 &&
+    state.pick3.length === 3 &&
+    state.pick3.every((id) => state.pick5.includes(id)) &&
+    state.pick1 !== null &&
+    state.pick3.includes(state.pick1)
+  );
+}
+
+export function getValuesResult(state: ValuesState): {
+  primary: ValueItem;
+  companions: [ValueItem, ValueItem];
+  remainingTwoFromFive: ValueItem[];
+} | null {
+  if (!canCompleteValues(state) || !state.pick1) return null;
+  const primary = VALUE_MAP.get(state.pick1)!;
+  const companions = state.pick3
+    .filter((id) => id !== state.pick1)
+    .map((id) => VALUE_MAP.get(id)!) as [ValueItem, ValueItem];
+  const pick3Set = new Set(state.pick3);
+  const remainingTwoFromFive = state.pick5
+    .filter((id) => !pick3Set.has(id))
+    .map((id) => VALUE_MAP.get(id)!);
+
+  return { primary, companions, remainingTwoFromFive };
 }
 
 export function isValidValuesState(raw: unknown): raw is ValuesState {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Record<string, unknown>;
-  if (typeof s.completed !== 'boolean') return false;
-  if (!s.allocations || typeof s.allocations !== 'object') return false;
-  for (const [k, v] of Object.entries(s.allocations as Record<string, unknown>)) {
-    if (!VALID_IDS.has(k) || typeof v !== 'number' || !Number.isFinite(v)) return false;
+  if (s.step !== 'pick5' && s.step !== 'pick3' && s.step !== 'pick1' && s.step !== 'result') {
+    return false;
+  }
+  const pick5 = s.pick5;
+  if (!Array.isArray(pick5) || pick5.length > 5) return false;
+  if (!pick5.every((id): id is string => typeof id === 'string' && VALID_IDS.has(id))) return false;
+  const pick3 = s.pick3;
+  if (!Array.isArray(pick3) || pick3.length > 3) return false;
+  if (!pick3.every((id): id is string => typeof id === 'string' && pick5.includes(id))) return false;
+  if (s.pick1 !== null && (typeof s.pick1 !== 'string' || !pick3.includes(s.pick1))) {
+    return false;
   }
   return true;
 }

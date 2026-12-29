@@ -1,64 +1,106 @@
-export interface ManualQuestion {
+export type ManualOptionKey = 'A' | 'B' | 'C' | 'D';
+
+export interface ManualChoiceQuestion {
   id: string;
-  label: string;
+  title: string;
   prompt: string;
-  placeholder: string;
+  options: Record<ManualOptionKey, string>;
 }
 
-export const NICKNAME_MAX_LENGTH = 12;
-export const ANSWER_MAX_LENGTH = 80;
+export const MANUAL_MAX_PICKS = 2;
 
-export const MANUAL_QUESTIONS: ManualQuestion[] = [
+export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M01',
-    label: '기본 사양',
-    prompt: '나를 한 문장으로 소개한다면?',
-    placeholder: '예: 조용해 보이지만 친해지면 수다쟁이가 되는 타입입니다.'
+    title: '첫 만남',
+    prompt: '낯선 모임에서 나는?',
+    options: {
+      A: '먼저 인사해요',
+      B: '말을 걸어주면 편해요',
+      C: '분위기를 먼저 살펴요',
+      D: '작은 역할을 맡으면 편해요'
+    }
   },
   {
     id: 'M02',
-    label: '충전 방법',
-    prompt: '어떤 시간을 보내면 다시 힘이 나나요?',
-    placeholder: '예: 좋아하는 음악 들으며 혼자 산책하거나 맛있는 커피 마실 때'
+    title: '충전 방법',
+    prompt: '긴 하루 끝에 무엇이 좋나요?',
+    options: {
+      A: '혼자 조용히 쉬기',
+      B: '가까운 사람과 수다 떨기',
+      C: '좋아하는 취미 즐기기',
+      D: '푹 자기'
+    }
   },
   {
     id: 'M03',
-    label: '방전 조건',
-    prompt: '어떤 상황에서 쉽게 지치나요?',
-    placeholder: '예: 일정이 갑자기 바뀌거나 말없이 눈치 봐야 하는 상황'
+    title: '방전 조건',
+    prompt: '언제 에너지가 빨리 떨어지나요?',
+    options: {
+      A: '일정이 갑자기 바뀔 때',
+      B: '만남이 연달아 있을 때',
+      C: '의견 충돌이 계속될 때',
+      D: '해야 할 일이 불분명할 때'
+    }
   },
   {
     id: 'M04',
-    label: '힘이 되는 말',
-    prompt: '누군가 어떤 말을 해주면 기분이 좋아지나요?',
-    placeholder: '예: “오늘도 진짜 수고했어”, “네 덕분에 편했어”'
+    title: '힘이 되는 말',
+    prompt: '어떤 말을 듣고 싶나요?',
+    options: {
+      A: '고생 많았어',
+      B: '네 덕분이야',
+      C: '천천히 해도 돼',
+      D: '내가 곁에 있을게'
+    }
   },
   {
     id: 'M05',
-    label: '알아두면 좋은 점',
-    prompt: '주변 사람이 나에 대해 오해하지 않았으면 하는 점은?',
-    placeholder: '예: 말이 적을 때는 화난 게 아니라 그냥 생각 정리 중이에요.'
+    title: '연락 방식',
+    prompt: '어떤 소통이 편한가요?',
+    options: {
+      A: '짧은 메시지',
+      B: '통화로 바로 이야기하기',
+      C: '만나서 이야기하기',
+      D: '생각할 시간을 두고 답하기'
+    }
   },
   {
     id: 'M06',
-    label: '힘들 때의 신호',
-    prompt: '기분이 좋지 않을 때 겉으로 어떻게 나타나나요?',
-    placeholder: '예: 평소보다 말이 줄어들고 답장이 조금 느려져요.'
+    title: '힘들 때 신호',
+    prompt: '마음이 힘들 때 나는?',
+    options: {
+      A: '말수가 줄어요',
+      B: '평소보다 더 떠들어요',
+      C: '혼자 있는 시간이 늘어요',
+      D: '할 일에 더 몰두해요'
+    }
   },
   {
     id: 'M07',
-    label: '이럴 때 도와주세요',
-    prompt: '위로가 필요할 때 어떻게 대해주면 좋을까요?',
-    placeholder: '예: 해결책보다 먼저 “많이 힘들었겠다”고 들어주면 좋아요.'
+    title: '도움받는 법',
+    prompt: '힘들 때 어떻게 해주면 좋나요?',
+    options: {
+      A: '일단 들어주세요',
+      B: '해결책을 같이 찾아주세요',
+      C: '잠시 시간을 주세요',
+      D: '평소처럼 대해주세요'
+    }
   },
   {
     id: 'M08',
-    label: '숨겨진 기능',
-    prompt: '친해지면 알 수 있는 의외의 모습은?',
-    placeholder: '예: 의외로 장난기가 많고 맛집 리스트를 꼼꼼히 정리해요.'
+    title: '숨겨진 모습',
+    prompt: '친해지면 어떤 면이 보이나요?',
+    options: {
+      A: '장난기가 많아요',
+      B: '깊은 대화를 즐겨요',
+      C: '작은 일을 잘 기억해요',
+      D: '즉흥적인 제안을 즐겨요'
+    }
   }
 ];
 
 export const MANUAL_SHARING_QUESTIONS = [
-  '서로에게 오늘부터 해줄 수 있는 배려 한 가지는 무엇인가요?'
+  '다음에 내가 힘들어 보이면 이 중 하나만 기억해 주세요.',
+  '서로 비슷하게 고른 항목이나 의외였던 항목은 무엇인가요?'
 ];

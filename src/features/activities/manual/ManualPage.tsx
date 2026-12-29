@@ -5,23 +5,23 @@ import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
 import {
-  ANSWER_MAX_LENGTH,
+  MANUAL_MAX_PICKS,
   MANUAL_QUESTIONS,
   MANUAL_SHARING_QUESTIONS,
-  NICKNAME_MAX_LENGTH
+  type ManualOptionKey
 } from './data';
 import {
-  clampText,
-  countChars,
   createInitialManualState,
-  getDisplayTitle,
-  getNonEmptyEntries,
-  getSelectedCardEntries,
+  getAnsweredManualRows,
+  getSelectedManualRows,
   isValidManualState,
+  selectManualPass,
+  toggleManualOption,
   type ManualState
 } from './logic';
 
 const META = ACTIVITY_CATALOG.find((c) => c.id === 'manual')!;
+const OPTION_KEYS: ManualOptionKey[] = ['A', 'B', 'C', 'D'];
 
 interface ManualPageProps {
   onGoMain: () => void;
@@ -32,63 +32,78 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
   const [state, setState] = useState<ManualState>(
     () => initialLoad.current.data ?? createInitialManualState()
   );
+  const [persistToDevice, setPersistToDevice] = useState<boolean>(
+    initialLoad.current.persistedInLocalStorage
+  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
+  const [limitHint, setLimitHint] = useState('');
   const captureRef = useRef<HTMLDivElement | null>(null);
 
-  // 사용설명서 자유 입력은 기본 메모리 저장, '이 기기에 저장' 동의 시에만 localStorage 지속 저장
   useEffect(() => {
-    if (state.persistConsent) {
-      saveActivityState('manual', state);
-    }
-  }, [state]);
+    saveActivityState('manual', state, persistToDevice);
+  }, [state, persistToDevice]);
 
-  const nonEmptyEntries = useMemo(() => getNonEmptyEntries(state.answers), [state.answers]);
-  const selectedEntries = useMemo(
-    () => getSelectedCardEntries(state.answers, state.selectedIds),
-    [state.answers, state.selectedIds]
-  );
+  const currentQ = MANUAL_QUESTIONS[state.currentIndex];
+  const currentAns = state.answers[currentQ.id];
+  const currentSelectedKeys: ManualOptionKey[] = Array.isArray(currentAns) ? currentAns : [];
+  const isPassed = currentAns === 'PASS';
+  const hasAnswerOnCurrent = currentSelectedKeys.length > 0 || isPassed;
 
-  const handleTogglePersist = (checked: boolean) => {
-    if (!checked) {
-      clearActivityState('manual');
+  const answeredRows = useMemo(() => getAnsweredManualRows(state.answers), [state.answers]);
+  const selectedCardRows = useMemo(() => getSelectedManualRows(state), [state]);
+
+  const handleToggleOption = (key: ManualOptionKey) => {
+    const { state: next, limitReached } = toggleManualOption(state, currentQ.id, key);
+    if (limitReached) {
+      setLimitHint(
+        `최대 ${MANUAL_MAX_PICKS}개까지 선택할 수 있어요. 다른 보기를 고르려면 기존 선택을 한 번 더 눌러 해제해 주세요.`
+      );
+      return;
     }
-    setState((prev) => ({ ...prev, persistConsent: checked }));
+    setLimitHint('');
+    setState(next);
   };
 
-  const handleOpenPreview = () => {
-    if (nonEmptyEntries.length === 0) return;
-    setState((prev) => {
-      // 미리보기 진입 시 기존 선택이 없으면 작성된 항목을 기본 선택 상태로 두고 사용자가 직접 조정 가능
-      const validIds = new Set(nonEmptyEntries.map((e) => e.question.id));
-      const kept = prev.selectedIds.filter((id) => validIds.has(id));
-      return {
-        ...prev,
-        selectedIds: kept.length > 0 ? kept : Array.from(validIds),
-        step: 'preview'
-      };
-    });
+  const handlePass = () => {
+    setLimitHint('');
+    setState((prev) => selectManualPass(prev, currentQ.id));
   };
 
-  const handleToggleCardItem = (id: string) => {
+  const handleNext = () => {
+    setLimitHint('');
+    if (state.currentIndex + 1 < MANUAL_QUESTIONS.length) {
+      setState((prev) => ({ ...prev, currentIndex: prev.currentIndex + 1 }));
+    } else {
+      setState((prev) => ({ ...prev, step: 'preview' }));
+    }
+  };
+
+  const handlePrev = () => {
+    setLimitHint('');
+    if (state.currentIndex > 0) {
+      setState((prev) => ({ ...prev, currentIndex: prev.currentIndex - 1 }));
+    }
+  };
+
+  const handleToggleCardRow = (qid: string) => {
     setState((prev) => {
-      const exists = prev.selectedIds.includes(id);
+      const exists = prev.selectedForCard.includes(qid);
       return {
         ...prev,
-        selectedIds: exists
-          ? prev.selectedIds.filter((x) => x !== id)
-          : [...prev.selectedIds, id]
+        selectedForCard: exists
+          ? prev.selectedForCard.filter((id) => id !== qid)
+          : [...prev.selectedForCard, qid]
       };
     });
   };
 
   const handleRestart = () => {
-    const ok = window.confirm('작성한 사용설명서 내용을 모두 지우고 처음부터 다시 작성할까요?');
+    const ok = window.confirm('사용설명서 선택 기록을 초기화하고 처음부터 다시 선택할까요?');
     if (!ok) return;
     clearActivityState('manual');
+    setLimitHint('');
     setState(createInitialManualState());
   };
-
-  const cardTitle = getDisplayTitle(state.nickname);
 
   return (
     <main className="page-container narrow-container" id="main-content">
@@ -100,116 +115,150 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="나와 편하게 지내는 방법을 8가지 항목으로 적어 한 장의 카드로 만들어 보세요. 한 항목만 적어도 미리보기가 가능하며, 카드에 담을 항목은 본인이 직접 고를 수 있습니다."
+        description="8가지 일상 질문에서 나와 가까운 보기를 최대 2개까지 골라 한 장의 사용설명서로 만듭니다. 키보드 입력 없이 터치만으로 진행하며, 1개만 고르거나 패스해도 넘어갈 수 있습니다."
         storageAvailable={storageAvailable}
-        extraNotice={
-          state.persistConsent
-            ? '현재 이 기기에 임시 저장이 켜져 있습니다. 공용 기기라면 마친 뒤 ‘다시 하기’로 내용을 지워 주세요.'
-            : '자유 입력 내용은 개인정보 보호를 위해 기본적으로 저장되지 않으며, 페이지를 나가면 사라집니다. 이어쓰기가 필요할 때만 아래 ‘이 기기에 저장’을 선택해 주세요.'
-        }
+        persistToDevice={persistToDevice}
+        onTogglePersist={setPersistToDevice}
       />
 
-      {state.step === 'edit' ? (
+      {state.step === 'quiz' ? (
         <section className="card">
-          <div className="manual-field-group">
-            <div className="manual-label-row">
-              <label htmlFor="manual-nickname">별명 (선택)</label>
-              <span className="char-counter">
-                {countChars(state.nickname)} / {NICKNAME_MAX_LENGTH}
-              </span>
-            </div>
-            <input
-              id="manual-nickname"
-              type="text"
-              className="manual-input"
-              placeholder="비워 두면 ‘나의 사용설명서’로 표시됩니다"
-              value={state.nickname}
-              onChange={(e) =>
-                setState((prev) => ({
-                  ...prev,
-                  nickname: clampText(e.target.value, NICKNAME_MAX_LENGTH)
-                }))
-              }
-            />
-          </div>
-
-          <div className="manual-questions-stack">
-            {MANUAL_QUESTIONS.map((q) => {
-              const val = state.answers[q.id] ?? '';
+          <div className="balance-num-picker" aria-label="문항 바로 이동">
+            {MANUAL_QUESTIONS.map((q, idx) => {
+              const ans = state.answers[q.id];
+              const isCur = idx === state.currentIndex;
               return (
-                <div key={q.id} className="manual-field-group">
-                  <div className="manual-label-row">
-                    <label htmlFor={`manual-${q.id}`}>
-                      <strong style={{ color: META.accent }}>{q.label}</strong> · {q.prompt}
-                    </label>
-                    <span className="char-counter">
-                      {countChars(val)} / {ANSWER_MAX_LENGTH}
-                    </span>
-                  </div>
-                  <textarea
-                    id={`manual-${q.id}`}
-                    rows={2}
-                    className="manual-textarea"
-                    placeholder={q.placeholder}
-                    value={val}
-                    onChange={(e) =>
-                      setState((prev) => ({
-                        ...prev,
-                        answers: {
-                          ...prev.answers,
-                          [q.id]: clampText(e.target.value, ANSWER_MAX_LENGTH)
-                        }
-                      }))
-                    }
-                  />
-                </div>
+                <button
+                  key={q.id}
+                  type="button"
+                  className={`num-chip${isCur ? ' current' : ''}${ans ? ' done' : ''}`}
+                  style={isCur ? { backgroundColor: META.accent, borderColor: META.accent, color: '#fff' } : undefined}
+                  onClick={() => {
+                    setLimitHint('');
+                    setState((prev) => ({ ...prev, currentIndex: idx }));
+                  }}
+                >
+                  {q.title}
+                </button>
               );
             })}
           </div>
 
-          <div className="manual-persist-box">
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={state.persistConsent}
-                onChange={(e) => handleTogglePersist(e.target.checked)}
-              />
-              <span>이 기기에 저장 (새로고침해도 작성 내용 유지 · 공용 기기 비권장)</span>
-            </label>
+          <div className="act-progress-meta">
+            <strong style={{ color: META.accent }}>
+              {state.currentIndex + 1} / {MANUAL_QUESTIONS.length} · {currentQ.title}
+            </strong>
+            <span>
+              {isPassed
+                ? '패스 선택됨'
+                : `${currentSelectedKeys.length} / 최대 ${MANUAL_MAX_PICKS}개 선택`}
+            </span>
           </div>
 
-          <div className="mt-16">
+          <h2 className="funnel-heading">{currentQ.prompt}</h2>
+
+          <div className="choice-vertical-stack">
+            {OPTION_KEYS.map((key) => {
+              const selected = currentSelectedKeys.includes(key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={selected}
+                  className={`choice-pill-btn${selected ? ' selected' : ''}`}
+                  style={selected ? { borderColor: META.accent, backgroundColor: META.softBg } : undefined}
+                  onClick={() => handleToggleOption(key)}
+                >
+                  <span
+                    className="choice-key-badge"
+                    style={selected ? { backgroundColor: META.accent, color: '#fff' } : undefined}
+                  >
+                    {key}
+                  </span>
+                  <span className="choice-pill-text">{currentQ.options[key]}</span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={isPassed}
+              className={`choice-pill-btn pass-choice${isPassed ? ' selected' : ''}`}
+              onClick={handlePass}
+            >
+              <span className="choice-key-badge">−</span>
+              <span className="choice-pill-text">해당 없음 · 패스</span>
+            </button>
+          </div>
+
+          {limitHint && (
+            <div className="notice-banner notice-warn" role="status">
+              {limitHint}
+            </div>
+          )}
+
+          <div className="funnel-nav-row mt-16">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={state.currentIndex === 0}
+              onClick={handlePrev}
+            >
+              이전 문항
+            </button>
             <button
               type="button"
               className="btn btn-primary"
-              disabled={nonEmptyEntries.length === 0}
-              onClick={handleOpenPreview}
+              disabled={!hasAnswerOnCurrent}
+              onClick={handleNext}
             >
-              {nonEmptyEntries.length > 0
-                ? `사용설명서 미리보기 (${nonEmptyEntries.length}개 항목 작성됨)`
-                : '한 항목 이상 입력하면 미리보기를 열 수 있어요'}
+              {state.currentIndex + 1 === MANUAL_QUESTIONS.length
+                ? '사용설명서 미리보기'
+                : '다음 문항'}
+            </button>
+          </div>
+        </section>
+      ) : answeredRows.length === 0 ? (
+        <section className="card notice-select-card">
+          <h2>선택된 항목이 없습니다</h2>
+          <p className="section-sub">
+            모든 문항을 패스하셨기 때문에 빈 카드를 만들지 않았습니다. 원하시는 항목을 하나 이상
+            선택해 다시 만들어 보시거나 프로그램 목록으로 돌아갈 수 있습니다.
+          </p>
+          <div className="funnel-nav-row mt-16">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setState((prev) => ({ ...prev, step: 'quiz', currentIndex: 0 }))}
+            >
+              다시 선택하기
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={onGoMain}>
+              프로그램 목록
             </button>
           </div>
         </section>
       ) : (
         <>
           <section className="card">
-            <h2>카드에 담을 항목 선택</h2>
+            <h2>공유할 행 선택</h2>
             <p className="section-sub">
-              내가 선택한 항목만 아래 설명서 카드와 저장 이미지에 표시됩니다.
+              내가 선택한 항목만 아래 사용설명서 카드와 저장 이미지에 담깁니다.
             </p>
             <div className="export-select-list">
-              {nonEmptyEntries.map((entry) => {
-                const checked = state.selectedIds.includes(entry.question.id);
+              {answeredRows.map((row) => {
+                const checked = state.selectedForCard.includes(row.question.id);
                 return (
-                  <label key={entry.question.id} className="check-label export-check-row">
+                  <label key={row.question.id} className="check-label export-check-row">
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => handleToggleCardItem(entry.question.id)}
+                      onChange={() => handleToggleCardRow(row.question.id)}
                     />
                     <span>
-                      <strong>{entry.question.label}</strong> · {entry.text}
+                      <strong>{row.question.title}</strong> · {row.formattedLine}
                     </span>
                   </label>
                 );
@@ -224,25 +273,25 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
           >
             <div className="sheet-header">
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-              <h2>{cardTitle}</h2>
-              <p className="sheet-meta">나와 편하게 지내는 방법 · 선택 항목 {selectedEntries.length}개</p>
+              <h2>나의 사용설명서</h2>
+              <p className="sheet-meta">나와 편하게 지내는 방법 · 선택 항목 {selectedCardRows.length}개</p>
             </div>
 
-            {selectedEntries.length === 0 ? (
-              <p className="muted-text">위 목록에서 카드에 담을 항목을 하나 이상 선택해 주세요.</p>
+            {selectedCardRows.length === 0 ? (
+              <p className="muted-text">위 목록에서 카드에 담을 행을 하나 이상 선택해 주세요.</p>
             ) : (
               <dl className="manual-spec-list">
-                {selectedEntries.map((entry) => (
-                  <div key={entry.question.id} className="manual-spec-item">
-                    <dt style={{ color: META.accent }}>{entry.question.label}</dt>
-                    <dd>{entry.text}</dd>
+                {selectedCardRows.map((row) => (
+                  <div key={row.question.id} className="manual-spec-item">
+                    <dt style={{ color: META.accent }}>{row.question.title}</dt>
+                    <dd>{row.formattedLine}</dd>
                   </div>
                 ))}
               </dl>
             )}
 
             <p className="sheet-footer-note">
-              서로의 다름을 이해하고 따뜻하게 배려하기 위한 나만의 사용설명서입니다.
+              서로를 편하게 이해하고 배려하기 위해 내가 직접 고른 문구 모음입니다.
             </p>
           </div>
 
@@ -252,10 +301,10 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
             exportFilename="miacc-2026-my-manual.png"
             captureRef={captureRef}
             sharingQuestions={MANUAL_SHARING_QUESTIONS}
-            disableExport={selectedEntries.length === 0}
+            disableExport={selectedCardRows.length === 0}
             onGoMain={onGoMain}
             onRestart={handleRestart}
-            onEdit={() => setState((prev) => ({ ...prev, step: 'edit' }))}
+            onEdit={() => setState((prev) => ({ ...prev, step: 'quiz' }))}
           />
         </>
       )}
