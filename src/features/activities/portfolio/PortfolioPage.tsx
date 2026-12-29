@@ -153,7 +153,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="04 · 나의 인생 포트폴리오" />
+      <SubPageHeader onGoMain={onGoMain} title="05 · 나의 인생 포트폴리오" />
 
       <ActivityIntroBanner
         slug="portfolio"

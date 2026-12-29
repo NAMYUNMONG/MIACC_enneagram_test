@@ -279,7 +279,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="05 · 가장 그럴 것 같은 사람" />
+      <SubPageHeader onGoMain={onGoMain} title="04 · 가장 그럴 것 같은 사람" />
 
       <div className="sub-back-bar">
         <button
@@ -296,7 +296,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
       <ActivityIntroBanner
         slug="talk"
-        order="05-3"
+        order="04-3"
         title="가장 그럴 것 같은 사람"
         accent={NEUTRAL_ACCENT}
         duration="5~15분"

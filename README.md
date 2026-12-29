@@ -14,11 +14,11 @@
 | 01 | 나의 사용설명서 | `#/manual` | 8문항 × 6보기(A~F) 단일 선택, 250ms 자동 이동 | 15분 |
 | 02 | 에니어그램 | `#/intro` | 기존 81문항 5점 척도 검사, 8개 결과 섹션, PNG 저장 (`ENNEAGRAM_ENABLED`) | 25분 |
 | 03 | 에니어그램 나눔 · 성장 가이드 | `#/enneagram-guide` | 1~9번 유형별 실천 리스트·자기성찰 질문·서로의 사용설명서 | 15분 |
-| 04 | 나의 인생 포트폴리오 | `#/portfolio` | 15가치 5→3→1 선택 + 5개 만족도 + 핵심 3개 2027년 실천 목표 | 15분 |
-| 05 | 취향과 생각 나누기 | `#/talk` | **4가지 대화 게임 · 총 94문항** (밸런스 30 · 질문 카드 20 · 가장 그럴 것 같은 사람 36 · 성경 인물 현대생활 8) | 10분 |
+| 04 | 취향과 생각 나누기 | `#/talk` | **4가지 대화 게임 · 총 94문항** (밸런스 30 · 질문 카드 20 · 가장 그럴 것 같은 사람 36 · 성경 인물 현대생활 8) | 10분 |
+| 05 | 나의 인생 포트폴리오 | `#/portfolio` | 15가치 5→3→1 선택 + 5개 만족도 + 핵심 3개 2027년 실천 목표 | 15분 |
 | 06 | 송구영신 나눔 | `#/sharing` | 2026 감사·회고, 2027 소망·청년부 활동 질문 | 15분 |
 
-### 05. 취향과 생각 나누기 세부 모드 바로가기 및 구 링크 호환
+### 04. 취향과 생각 나누기 세부 모드 바로가기 및 구 링크 호환
 - `#/talk` — 4가지 대화 게임 허브 및 기존 50문항(밸런스 30 + 인생 질문 20) 전체 혼합
 - `#/likely` — **가장 그럴 것 같은 사람** (에니어그램 9개 유형 × 4문항 = **36문항**, 9/18/36 균등 출제, 3초 카운트다운, 지목 후 수동 유형 공개, ON/OFF 설정, 질문 전용 중립 PNG 저장)
 - `#/bible` — **성경 인물 현대생활 시뮬레이션** (8개 상황 × 6지선다, 단톡방·라이브 방송 연출)
@@ -35,10 +35,10 @@
 - **01 나의 사용설명서 (8문항×6보기):** `src/features/activities/manual/data.ts`
 - **02 에니어그램 (81문항·해설):** `src/data/questions.json`, `src/data/types.json`, `src/data/axes.json`
 - **03 에니어그램 나눔 · 성장 가이드:** `src/pages/EnneagramGuide.tsx`
-- **04 나의 인생 포트폴리오 (15가치×75행동):** `src/features/activities/portfolio/data.ts`
-- **05 취향과 생각 나누기 (밸런스·질문 50문항):** `src/features/activities/talk/data.ts` (원본 재활용: `balance/data.ts`, `cards/data.ts`)
-- **05-3 가장 그럴 것 같은 사람 (36문항 · MLE01~MLE36):** `src/features/activities/likely/data.ts`
-- **05-4 성경 인물 현대생활 (8상황×6보기):** `src/features/activities/bible/data.ts`
+- **04 취향과 생각 나누기 (밸런스·질문 50문항):** `src/features/activities/talk/data.ts` (원본 재활용: `balance/data.ts`, `cards/data.ts`)
+- **04-3 가장 그럴 것 같은 사람 (36문항 · MLE01~MLE36):** `src/features/activities/likely/data.ts`
+- **04-4 성경 인물 현대생활 (8상황×6보기):** `src/features/activities/bible/data.ts`
+- **05 나의 인생 포트폴리오 (15가치×75행동):** `src/features/activities/portfolio/data.ts`
 - **06 송구영신 나눔:** `src/pages/Sharing.tsx`
 
 ---

@@ -43,19 +43,8 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     softBg: '#EEF3FA'
   },
   {
-    id: 'portfolio',
-    order: '04',
-    title: '나의 인생 포트폴리오',
-    path: '#/portfolio',
-    duration: '15분',
-    modeLabel: '가치·만족도·새해 실천',
-    tagline: '소중한 가치와 현재의 만족도를 돌아보고 새해의 행동을 골라요.',
-    accent: '#2F7D6D',
-    softBg: '#EDF7F4'
-  },
-  {
     id: 'talk',
-    order: '05',
+    order: '04',
     title: '취향과 생각 나누기',
     path: '#/talk',
     duration: '10분',
@@ -63,6 +52,17 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     tagline: '밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활로 가볍게 대화를 열어요.',
     accent: '#D97742',
     softBg: '#FDF3EC'
+  },
+  {
+    id: 'portfolio',
+    order: '05',
+    title: '나의 인생 포트폴리오',
+    path: '#/portfolio',
+    duration: '15분',
+    modeLabel: '가치·만족도·새해 실천',
+    tagline: '소중한 가치와 현재의 만족도를 돌아보고 새해의 행동을 골라요.',
+    accent: '#2F7D6D',
+    softBg: '#EDF7F4'
   },
   {
     id: 'sharing',
@@ -103,14 +103,14 @@ export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorSt
         detail: '대표 유형과 공감이 갔던 문장, 자기성찰 질문 나누기'
       },
       {
-        minutes: '45~60분',
-        step: '04 나의 인생 포트폴리오',
-        detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
+        minutes: '45~55분',
+        step: '04 취향과 생각 나누기',
+        detail: '4가지 대화 게임(밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활) 중 하나를 골라 즐겁게 대화하기'
       },
       {
-        minutes: '60~70분',
-        step: '05 취향과 생각 나누기',
-        detail: '4가지 대화 게임(밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활) 중 하나를 골라 즐겁게 대화하기'
+        minutes: '55~70분',
+        step: '05 나의 인생 포트폴리오',
+        detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
       },
       {
         minutes: '70~85분',
@@ -133,14 +133,14 @@ export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorSt
       detail: '8문항 선택 후 나에게 힘이 되는 말과 배려 방법 나누기'
     },
     {
-      minutes: '20~35분',
-      step: '04 나의 인생 포트폴리오',
-      detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
+      minutes: '20~30분',
+      step: '04 취향과 생각 나누기',
+      detail: '4가지 대화 게임 중 하나를 골라 즐겁게 대화하기'
     },
     {
-      minutes: '35~45분',
-      step: '05 취향과 생각 나누기',
-      detail: '4가지 대화 게임 중 하나를 골라 즐겁게 대화하기'
+      minutes: '30~45분',
+      step: '05 나의 인생 포트폴리오',
+      detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
     },
     {
       minutes: '45~60분',

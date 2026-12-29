@@ -226,7 +226,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="05 · 취향과 생각 나누기" />
+      <SubPageHeader onGoMain={onGoMain} title="04 · 취향과 생각 나누기" />
 
       {state.step !== 'setup' && (
         <div className="sub-back-bar">

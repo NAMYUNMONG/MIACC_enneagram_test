@@ -147,7 +147,7 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
           </button>
           {onGoNext ? (
             <button type="button" className="btn btn-primary" onClick={onGoNext}>
-              다음 프로그램: 04 나의 인생 포트폴리오 →
+              다음 프로그램: 04 취향과 생각 나누기 →
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={onGoMain}>

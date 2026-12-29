@@ -159,7 +159,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="05 · 성경 인물 현대생활" />
+      <SubPageHeader onGoMain={onGoMain} title="04 · 성경 인물 현대생활" />
 
       <div className="sub-back-bar">
         <button type="button" className="btn-text" onClick={onGoTalk}>
@@ -169,7 +169,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
 
       <ActivityIntroBanner
         slug="talk"
-        order="05-4"
+        order="04-4"
         title="성경 인물 현대생활 시뮬레이션"
         accent={ACCENT}
         duration="5~10분"

@@ -51,15 +51,15 @@ describe('V3 첫 화면 5개 프로그램 카탈로그 및 진행 가이드', ()
     expect(ACTIVITY_CATALOG.map((c) => c.id)).toEqual([
       'manual',
       'enneagram',
-      'portfolio',
       'talk',
+      'portfolio',
       'sharing'
     ]);
     expect(ACTIVITY_CATALOG.map((c) => c.path)).toEqual([
       '#/manual',
       '#/intro',
-      '#/portfolio',
       '#/talk',
+      '#/portfolio',
       '#/sharing'
     ]);
     expect(getFacilitatorTimeline(true).length).toBeGreaterThan(
