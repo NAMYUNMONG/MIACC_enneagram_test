@@ -4,7 +4,7 @@ import type { AnswersMap, AppStep, PersistedSession } from './types';
 export const STORAGE_KEY = 'miacc_enneagram_v1_session';
 
 const VALID_ID_SET = new Set(QUESTIONS.map((q) => q.id));
-const VALID_STEPS: Set<AppStep> = new Set(['home', 'test', 'review', 'result']);
+const VALID_STEPS: Set<AppStep> = new Set(['main', 'home', 'test', 'review', 'result', 'sharing']);
 
 let memoryFallback: PersistedSession | null = null;
 

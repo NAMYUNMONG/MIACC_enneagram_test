@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { toPng } from 'html-to-image';
+import React, { useEffect, useState } from 'react';
+import { toBlob } from 'html-to-image';
 import type { EnneagramTypeId } from '../lib/types';
 
 export interface ExportSectionMeta {
@@ -16,14 +16,13 @@ export const EXPORT_SECTIONS: ExportSectionMeta[] = [
   { id: 'sec-05', fileSlug: '05-힘의중심', title: '05 · 나의 힘의 중심' },
   { id: 'sec-06', fileSlug: '06-강점주의', title: '06 · 나의 강점과 주의할 점' },
   { id: 'sec-07', fileSlug: '07-인간관계', title: '07 · 나의 인간관계' },
-  { id: 'sec-08', fileSlug: '08-성장스트레스', title: '08 · 성장과 스트레스 방향' },
-  { id: 'sec-09', fileSlug: '09-성장가이드', title: '09 · 나를 위한 성장 가이드' }
+  { id: 'sec-08', fileSlug: '08-성장스트레스', title: '08 · 성장과 스트레스 방향' }
 ];
 
 interface GeneratedImage {
   label: string;
   filename: string;
-  dataUrl: string;
+  objectUrl: string;
 }
 
 interface ResultImageExporterProps {
@@ -44,10 +43,10 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-function triggerDownload(dataUrl: string, filename: string) {
+function triggerDownload(url: string, filename: string) {
   const link = document.createElement('a');
   link.download = filename;
-  link.href = dataUrl;
+  link.href = url;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -70,11 +69,26 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
   const [statusMsg, setStatusMsg] = useState<string>('');
   const [images, setImages] = useState<GeneratedImage[]>([]);
 
+  const revokeAll = (list: GeneratedImage[]) => {
+    list.forEach((img) => URL.revokeObjectURL(img.objectUrl));
+  };
+
+  useEffect(() => {
+    return () => {
+      revokeAll(images);
+    };
+  }, [images]);
+
+  const clearImages = () => {
+    revokeAll(images);
+    setImages([]);
+  };
+
   const handleExportSingle = async () => {
     if (!fullReportRef.current || busyText) return;
-    setBusyText('전체 결과 이미지(01~09) 생성 중...');
+    setBusyText('전체 결과 이미지(01~08) 생성 중...');
     setStatusMsg('');
-    setImages([]);
+    clearImages();
 
     try {
       if (document.fonts && document.fonts.ready) {
@@ -83,27 +97,32 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
       onCaptureModeChange(true);
       await waitNextFrames();
 
-      const dataUrl = await toPng(fullReportRef.current, {
+      const blob = await toBlob(fullReportRef.current, {
         cacheBust: true,
         pixelRatio: 1.5,
         backgroundColor: '#F8F9F7',
         filter: exportFilter
       });
 
+      if (!blob) {
+        throw new Error('empty blob');
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
       const filename = `enneagram-type${typeId}-전체결과.png`;
-      setImages([{ label: '01~09 전체 결과 (1장)', filename, dataUrl }]);
+      setImages([{ label: '01~08 전체 결과 (1장)', filename, objectUrl }]);
 
       try {
-        triggerDownload(dataUrl, filename);
+        triggerDownload(objectUrl, filename);
         setStatusMsg(
-          '01~09 전체 결과가 1장의 PNG 이미지로 저장되었습니다. 자동 저장이 되지 않으면 아래 미리보기 이미지를 길게 눌러 저장해 주세요.'
+          '01~08 전체 결과가 1장의 PNG 이미지로 저장되었습니다. 자동 저장이 되지 않으면 아래 미리보기 이미지를 길게 눌러 저장해 주세요.'
         );
       } catch {
         setStatusMsg('아래 미리보기 이미지를 길게 눌러 기기에 저장해 주세요.');
       }
     } catch {
       setStatusMsg(
-        '전체 이미지 생성 중 브라우저 메모리 제한이 발생했습니다. ‘섹션별 9장으로 저장’을 이용해 주세요.'
+        '전체 이미지 생성 중 브라우저 메모리 제한이 발생했습니다. ‘섹션별 8장으로 저장’을 이용해 주세요.'
       );
     } finally {
       onCaptureModeChange(false);
@@ -111,11 +130,11 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
     }
   };
 
-  const handleExportNine = async () => {
+  const handleExportEight = async () => {
     if (busyText) return;
     setBusyText('섹션별 이미지 준비 중...');
     setStatusMsg('');
-    setImages([]);
+    clearImages();
 
     try {
       if (document.fonts && document.fonts.ready) {
@@ -132,23 +151,24 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
         if (!el) continue;
 
         setBusyText(`섹션 이미지 생성 중 (${i + 1} / ${EXPORT_SECTIONS.length})...`);
-        const dataUrl = await toPng(el, {
+        const blob = await toBlob(el, {
           cacheBust: true,
           pixelRatio: 2,
           backgroundColor: '#FFFFFF',
           filter: exportFilter
         });
 
+        if (!blob) continue;
+        const objectUrl = URL.createObjectURL(blob);
         const filename = `enneagram-type${typeId}-${meta.fileSlug}.png`;
-        generated.push({ label: meta.title, filename, dataUrl });
+        generated.push({ label: meta.title, filename, objectUrl });
       }
 
       setImages(generated);
 
-      // 순차 다운로드 (브라우저 다중 다운로드 차단 완화용 간격)
       for (const img of generated) {
         try {
-          triggerDownload(img.dataUrl, img.filename);
+          triggerDownload(img.objectUrl, img.filename);
           await delay(220);
         } catch {
           // 모바일 인앱 브라우저 등에서 다중 다운로드 차단 시 미리보기로 저장 가능
@@ -181,8 +201,8 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
       {panelOpen && (
         <div className="export-options-panel">
           <p className="export-options-desc">
-            01 대표 유형부터 09 성장 가이드까지 전체 결과를 이미지로 저장할 방식을 선택해 주세요.
-            (저장 시 07 인간관계 항목도 모두 펼쳐져 포함됩니다.)
+            01 대표 유형부터 08 성장과 스트레스 방향까지 전체 결과를 이미지로 저장할 방식을 선택해
+            주세요. (저장 시 07 인간관계 항목도 모두 펼쳐져 포함됩니다.)
           </p>
           <div className="export-mode-grid">
             <button
@@ -191,15 +211,15 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
               disabled={Boolean(busyText)}
               onClick={handleExportSingle}
             >
-              이어진 1장으로 저장 (01~09 전체)
+              이어진 1장으로 저장 (01~08 전체)
             </button>
             <button
               type="button"
               className="btn btn-secondary"
               disabled={Boolean(busyText)}
-              onClick={handleExportNine}
+              onClick={handleExportEight}
             >
-              섹션별 9장으로 저장 (01~09 개별)
+              섹션별 8장으로 저장 (01~08 개별)
             </button>
           </div>
         </div>
@@ -215,7 +235,7 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
         <div className="preview-gallery-box">
           <div className="preview-header">
             <span>생성된 결과 이미지 ({images.length}장)</span>
-            <button type="button" className="btn-text" onClick={() => setImages([])}>
+            <button type="button" className="btn-text" onClick={clearImages}>
               미리보기 닫기
             </button>
           </div>
@@ -224,15 +244,11 @@ export const ResultImageExporter: React.FC<ResultImageExporterProps> = ({
               <figure key={img.filename} className="preview-card-item">
                 <figcaption className="preview-card-cap">
                   <span>{img.label}</span>
-                  <a
-                    href={img.dataUrl}
-                    download={img.filename}
-                    className="btn-text"
-                  >
+                  <a href={img.objectUrl} download={img.filename} className="btn-text">
                     저장
                   </a>
                 </figcaption>
-                <img src={img.dataUrl} alt={img.label} className="preview-img" />
+                <img src={img.objectUrl} alt={img.label} className="preview-img" />
               </figure>
             ))}
           </div>

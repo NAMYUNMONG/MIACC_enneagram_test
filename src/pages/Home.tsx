@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { EnneagramHeroSvg } from '../components/EnneagramHeroSvg';
+import { SubPageHeader } from '../components/SubPageHeader';
 import type { PersistedSession } from '../lib/types';
 import { QUESTIONS } from '../lib/score';
 
@@ -7,6 +8,7 @@ interface HomeProps {
   session: PersistedSession | null;
   storageAvailable: boolean;
   corruptedNotice: boolean;
+  onGoMain: () => void;
   onStartNew: () => void;
   onResume: () => void;
   onViewResult: () => void;
@@ -17,6 +19,7 @@ export const Home: React.FC<HomeProps> = ({
   session,
   storageAvailable,
   corruptedNotice,
+  onGoMain,
   onStartNew,
   onResume,
   onViewResult,
@@ -46,6 +49,7 @@ export const Home: React.FC<HomeProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
+      <SubPageHeader onGoMain={onGoMain} title="에니어그램 테스트" />
       <section className="hero-card card">
         <div className="hero-badge">1차 파일럿 V1.0 · 자기이해 참고 검사</div>
         <div className="hero-svg-wrap">

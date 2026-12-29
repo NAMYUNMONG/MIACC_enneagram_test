@@ -3,23 +3,27 @@ import { QUESTIONS, TEST_VERSION, validateAnswers } from './lib/score';
 import { createStratifiedOrder } from './lib/shuffle';
 import { clearSession, loadSession, saveSession } from './lib/storage';
 import type { AppStep, PersistedSession, ScoreValue } from './lib/types';
+import { Main } from './pages/Main';
 import { Home } from './pages/Home';
 import { Test } from './pages/Test';
 import { Review } from './pages/Review';
 import { Result } from './pages/Result';
+import { Sharing } from './pages/Sharing';
 
 const QUESTION_MAP = new Map(QUESTIONS.map((q) => [q.id, q]));
 
 function stepFromHash(): AppStep {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (hash === 'test' || hash === 'review' || hash === 'result') {
+  if (hash === 'intro') return 'home';
+  if (hash === 'test' || hash === 'review' || hash === 'result' || hash === 'sharing') {
     return hash;
   }
-  return 'home';
+  return 'main';
 }
 
 function setHashForStep(step: AppStep) {
-  const target = step === 'home' ? '#/' : `#/${step}`;
+  const target =
+    step === 'main' ? '#/' : step === 'home' ? '#/intro' : `#/${step}`;
   if (window.location.hash !== target) {
     window.location.hash = target;
   }
@@ -34,25 +38,26 @@ export const App: React.FC = () => {
   );
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
 
-  const [step, setStep] = useState<AppStep>(() => {
-    const requested = stepFromHash();
-    const s = initialRead.session;
+  const resolveAllowedStep = (requested: AppStep, s: PersistedSession | null): AppStep => {
+    if (requested === 'sharing' || requested === 'home' || requested === 'main') {
+      return requested;
+    }
     if (requested === 'result') {
-      if (s && validateAnswers(s.answers).valid) return 'result';
-      return 'home';
+      return s && validateAnswers(s.answers).valid ? 'result' : 'main';
     }
     if (requested === 'review') {
-      if (s && Object.keys(s.answers).length > 0) return 'review';
-      return 'home';
+      return s && Object.keys(s.answers).length > 0 ? 'review' : 'main';
     }
     if (requested === 'test') {
-      if (s && s.order.length === QUESTIONS.length) return 'test';
-      return 'home';
+      return s && s.order.length === QUESTIONS.length ? 'test' : 'main';
     }
-    return 'home';
-  });
+    return 'main';
+  };
 
-  // 누적 활동 시간 (초 단위, 검사 화면에서 활성 탭일 때만 누적)
+  const [step, setStep] = useState<AppStep>(() =>
+    resolveAllowedStep(stepFromHash(), initialRead.session)
+  );
+
   const sessionRef = useRef<PersistedSession | null>(session);
   sessionRef.current = session;
 
@@ -63,31 +68,8 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const onHashChange = () => {
-      const requested = stepFromHash();
-      const s = sessionRef.current;
-      if (requested === 'result') {
-        if (s && validateAnswers(s.answers).valid) {
-          setStep('result');
-        } else {
-          setStep('home');
-        }
-      } else if (requested === 'review') {
-        if (s && Object.keys(s.answers).length > 0) {
-          setStep('review');
-        } else {
-          setStep('home');
-        }
-      } else if (requested === 'test') {
-        if (s && s.order.length === QUESTIONS.length) {
-          setStep('test');
-        } else {
-          setStep('home');
-        }
-      } else {
-        setStep('home');
-      }
+      setStep(resolveAllowedStep(stepFromHash(), sessionRef.current));
     };
-
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -113,6 +95,21 @@ export const App: React.FC = () => {
   const persistAndSet = (next: PersistedSession) => {
     setSession(next);
     saveSession(next);
+  };
+
+  const handleGoMain = () => {
+    setEditingFromReview(false);
+    setStep('main');
+  };
+
+  const handleGoTestIntro = () => {
+    setEditingFromReview(false);
+    setStep('home');
+  };
+
+  const handleGoSharing = () => {
+    setEditingFromReview(false);
+    setStep('sharing');
   };
 
   const handleStartNew = () => {
@@ -151,7 +148,7 @@ export const App: React.FC = () => {
 
   const handleViewResult = () => {
     if (!session || !validateAnswers(session.answers).valid) {
-      setStep('home');
+      setStep('main');
       return;
     }
     const next: PersistedSession = {
@@ -167,7 +164,7 @@ export const App: React.FC = () => {
     clearSession();
     setSession(null);
     setEditingFromReview(false);
-    setStep('home');
+    setStep('main');
   };
 
   const handleAnswer = (questionId: string, value: ScoreValue) => {
@@ -232,22 +229,27 @@ export const App: React.FC = () => {
     setStep('test');
   };
 
-  const handleExitHome = () => {
-    setEditingFromReview(false);
-    setStep('home');
-  };
-
   return (
     <div className="app-root">
       <a href="#main-content" className="skip-link">
         본문으로 바로가기
       </a>
 
+      {step === 'main' && (
+        <Main
+          session={session}
+          onGoTestIntro={handleGoTestIntro}
+          onGoSharing={handleGoSharing}
+          onGoResultDirect={handleViewResult}
+        />
+      )}
+
       {step === 'home' && (
         <Home
           session={session}
           storageAvailable={storageAvailable}
           corruptedNotice={corruptedNotice}
+          onGoMain={handleGoMain}
           onStartNew={handleStartNew}
           onResume={handleResume}
           onViewResult={handleViewResult}
@@ -262,10 +264,11 @@ export const App: React.FC = () => {
           currentIndex={session.currentIndex}
           answers={session.answers}
           editingFromReview={editingFromReview}
+          onGoMain={handleGoMain}
           onAnswer={handleAnswer}
           onMoveIndex={handleMoveIndex}
           onFinishToReview={handleFinishToReview}
-          onExitHome={handleExitHome}
+          onExitHome={handleGoTestIntro}
         />
       )}
 
@@ -274,9 +277,10 @@ export const App: React.FC = () => {
           order={session.order}
           questionMap={QUESTION_MAP}
           answers={session.answers}
+          onGoMain={handleGoMain}
           onEditQuestion={handleEditFromReview}
           onGoToResult={handleViewResult}
-          onGoHome={handleExitHome}
+          onGoHome={handleGoTestIntro}
         />
       )}
 
@@ -285,9 +289,15 @@ export const App: React.FC = () => {
           answers={session.answers}
           order={session.order}
           activeSeconds={session.activeSeconds}
+          onGoMain={handleGoMain}
+          onGoSharing={handleGoSharing}
           onRestartNew={handleStartNew}
           onClearRecord={handleClearRecord}
         />
+      )}
+
+      {step === 'sharing' && (
+        <Sharing session={session} onGoMain={handleGoMain} />
       )}
     </div>
   );

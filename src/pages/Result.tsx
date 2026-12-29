@@ -21,6 +21,7 @@ import {
   getPilotConfig,
   submitPilotResponse
 } from '../lib/collection';
+import { SubPageHeader } from '../components/SubPageHeader';
 import { TypeSymbolSvg } from '../components/TypeSymbolSvg';
 import { ResultRadarChart } from '../components/ResultRadarChart';
 import { DirectionDiagramSvg } from '../components/DirectionDiagramSvg';
@@ -42,8 +43,7 @@ const SECTION_LINKS = [
   { id: 'sec-05', label: '05 힘의 중심' },
   { id: 'sec-06', label: '06 강점·주의' },
   { id: 'sec-07', label: '07 인간관계' },
-  { id: 'sec-08', label: '08 성장·스트레스' },
-  { id: 'sec-09', label: '09 성장 가이드' }
+  { id: 'sec-08', label: '08 성장·스트레스' }
 ];
 
 const RELATIONSHIP_LABELS: Array<{
@@ -61,6 +61,8 @@ interface ResultProps {
   answers: AnswersMap;
   order: string[];
   activeSeconds: number;
+  onGoMain: () => void;
+  onGoSharing: () => void;
   onRestartNew: () => void;
   onClearRecord: () => void;
 }
@@ -69,6 +71,8 @@ export const Result: React.FC<ResultProps> = ({
   answers,
   order,
   activeSeconds,
+  onGoMain,
+  onGoSharing,
   onRestartNew,
   onClearRecord
 }) => {
@@ -76,25 +80,16 @@ export const Result: React.FC<ResultProps> = ({
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const fullReportRef = useRef<HTMLDivElement | null>(null);
 
-  // 단독 최고점이면 자동 선택, 공동 최고점이면 사용자가 선택하기 전까지 null 유지 (번호순 강제 선택 금지)
   const [selectedType, setSelectedType] = useState<EnneagramTypeId | null>(
     result.isTie ? null : result.highestTypes[0]
   );
 
-  // 02 분포 섹션 정렬 기준 ('number' = 1~9 순서, 'score' = 고득점순)
   const [distSort, setDistSort] = useState<'number' | 'score'>('number');
-  // 02 분포 섹션에서 클릭해 열람하는 유형 설명
   const [inspectedDistType, setInspectedDistType] = useState<EnneagramTypeId | null>(null);
-  // 04 날개 섹션에서 선택해 열람하는 날개 키
   const [selectedWingTab, setSelectedWingTab] = useState<EnneagramTypeId | null>(null);
-  // 07 인간관계 아코디언 상태
   const [openRelKey, setOpenRelKey] = useState<string>('dailyCommunication');
-  // 09 이번 주 실천 체크리스트
-  const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
-  // 이미지 캡처 모드 (true일 때 07 아코디언 전체 펼침 등 인쇄 최적화)
   const [isCapturing, setIsCapturing] = useState<boolean>(false);
 
-  // 선택적 파일럿 수집 (기본 배포에서는 비활성)
   const pilotConfig = useMemo(() => getPilotConfig(), []);
   const [pilotConsent, setPilotConsent] = useState(false);
   const [resonanceRating, setResonanceRating] = useState<1 | 2 | 3 | 4 | 5 | undefined>(undefined);
@@ -132,14 +127,12 @@ export const Result: React.FC<ResultProps> = ({
     return evaluateWing(selectedType, scoresByType);
   }, [selectedType, scoresByType]);
 
-  // 기본 유형 전환 시 날개 탭과 체크리스트 초기화
   useEffect(() => {
     if (wingEval) {
       setSelectedWingTab(wingEval.candidateWing ?? wingEval.neighbors[0]);
     } else {
       setSelectedWingTab(null);
     }
-    setCheckedItems({});
   }, [selectedType, wingEval]);
 
   const handleRestartClick = () => {
@@ -151,7 +144,7 @@ export const Result: React.FC<ResultProps> = ({
   };
 
   const handleClearClick = () => {
-    const ok = window.confirm('이 기기에 저장된 검사 기록을 모두 삭제하고 시작 화면으로 이동할까요?');
+    const ok = window.confirm('이 기기에 저장된 검사 기록을 모두 삭제하고 메인 화면으로 이동할까요?');
     if (!ok) return;
     onClearRecord();
   };
@@ -191,7 +184,9 @@ export const Result: React.FC<ResultProps> = ({
 
   return (
     <main className="page-container wide-container" id="main-content">
-      {/* 상단 섹션 이동 메뉴 */}
+      <SubPageHeader onGoMain={onGoMain} title="검사 결과" />
+
+      {/* 상단 섹션 이동 메뉴 (01~08) */}
       <nav className="result-toc" aria-label="결과 섹션 목차">
         <div className="toc-scroll">
           {SECTION_LINKS.map((sec) => (
@@ -207,7 +202,7 @@ export const Result: React.FC<ResultProps> = ({
         </div>
       </nav>
 
-      {/* 01~09 전체 결과 래퍼 (이어진 1장 PNG 캡처 대상) */}
+      {/* 01~08 전체 결과 래퍼 (이어진 1장 PNG 캡처 대상) */}
       <div
         ref={fullReportRef}
         className={`full-report-capture${isCapturing ? ' capturing' : ''}`}
@@ -319,14 +314,6 @@ export const Result: React.FC<ResultProps> = ({
                 {activeProfile.overview.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
-              </div>
-
-              <div className="hero-save-wrap" data-export-hide="true">
-                <ResultImageExporter
-                  typeId={activeProfile.id}
-                  fullReportRef={fullReportRef}
-                  onCaptureModeChange={setIsCapturing}
-                />
               </div>
             </div>
           )}
@@ -440,7 +427,7 @@ export const Result: React.FC<ResultProps> = ({
             <h2>상세 해설을 확인할 유형을 먼저 선택해 주세요</h2>
             <p>
               위 <strong>01 나의 대표 성격유형</strong>에서 공동 최고점 유형 중 하나를 선택하시면
-              03번~09번 상세 해설이 해당 유형 기준으로 표시됩니다. 언제든 다른 공동 최고점 유형으로
+              03번~08번 상세 해설이 해당 유형 기준으로 표시됩니다. 언제든 다른 공동 최고점 유형으로
               전환해 비교하실 수 있습니다.
             </p>
           </section>
@@ -780,67 +767,38 @@ export const Result: React.FC<ResultProps> = ({
                 );
               })()}
             </section>
-
-            {/* 09 나를 위한 성장 가이드 */}
-            <section id="sec-09" className="card result-section">
-              <div className="section-num">09 · 나를 위한 성장 가이드</div>
-              <h2>이번 주 실천과 자기성찰</h2>
-
-              <div className="two-col-grid">
-                <div className="info-panel">
-                  <span className="panel-label">이번 주 실천 체크리스트</span>
-                  <ul className="checklist">
-                    {activeProfile.growthGuide.weeklyChecklist.map((item, idx) => (
-                      <li key={idx}>
-                        <label className="check-label">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(checkedItems[idx])}
-                            onChange={() =>
-                              setCheckedItems((prev) => ({
-                                ...prev,
-                                [idx]: !prev[idx]
-                              }))
-                            }
-                          />
-                          <span className={checkedItems[idx] ? 'checked-text' : ''}>
-                            {item}
-                          </span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="info-panel">
-                  <span className="panel-label">나를 돌아보는 자기성찰 질문</span>
-                  <ol className="reflection-list">
-                    {activeProfile.growthGuide.reflectionQuestions.map((q, idx) => (
-                      <li key={idx}>{q}</li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-
-              <div className="bottom-actions-stack" data-export-hide="true">
-                <ResultImageExporter
-                  typeId={activeProfile.id}
-                  fullReportRef={fullReportRef}
-                  onCaptureModeChange={setIsCapturing}
-                />
-                <div className="bottom-secondary-row">
-                  <button type="button" className="btn btn-secondary" onClick={handleRestartClick}>
-                    다시 검사하기
-                  </button>
-                  <button type="button" className="btn btn-danger-ghost" onClick={handleClearClick}>
-                    이 기기의 기록 삭제
-                  </button>
-                </div>
-              </div>
-            </section>
           </>
         )}
       </div>
+
+      {/* 제일 하단 전용: 결과 이미지 저장 & 다음 이동 액션 */}
+      {activeProfile && (
+        <section className="card bottom-export-card" aria-label="결과 저장 및 관리">
+          <h2>결과 저장 및 다음 단계</h2>
+          <p className="section-sub">
+            전체 결과(01~08)를 이미지로 저장하거나, 나눔 페이지에서 유형별 성찰 질문으로 대화를
+            이어가 보세요.
+          </p>
+          <div className="bottom-actions-stack">
+            <ResultImageExporter
+              typeId={activeProfile.id}
+              fullReportRef={fullReportRef}
+              onCaptureModeChange={setIsCapturing}
+            />
+            <button type="button" className="btn btn-secondary" onClick={onGoSharing}>
+              나눔 페이지로 이동 (성찰 질문 · 체크리스트)
+            </button>
+            <div className="bottom-secondary-row">
+              <button type="button" className="btn btn-secondary" onClick={handleRestartClick}>
+                다시 검사하기
+              </button>
+              <button type="button" className="btn btn-danger-ghost" onClick={handleClearClick}>
+                이 기기의 기록 삭제
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 선택적 파일럿 데이터 수집 (기본 배포에서는 비활성) */}
       {pilotConfig.enabled && (

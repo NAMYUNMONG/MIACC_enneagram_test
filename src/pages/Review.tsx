@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SubPageHeader } from '../components/SubPageHeader';
 import type { AnswersMap, QuestionItem, ScoreValue } from '../lib/types';
 import { validateAnswers } from '../lib/score';
 
@@ -14,6 +15,7 @@ interface ReviewProps {
   order: string[];
   questionMap: Map<string, QuestionItem>;
   answers: AnswersMap;
+  onGoMain: () => void;
   onEditQuestion: (orderIndex: number) => void;
   onGoToResult: () => void;
   onGoHome: () => void;
@@ -23,6 +25,7 @@ export const Review: React.FC<ReviewProps> = ({
   order,
   questionMap,
   answers,
+  onGoMain,
   onEditQuestion,
   onGoToResult,
   onGoHome
@@ -54,6 +57,7 @@ export const Review: React.FC<ReviewProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
+      <SubPageHeader onGoMain={onGoMain} title="완료 및 검토" />
       <section className="card review-summary-card">
         <div className="hero-badge">완료 및 검토</div>
         <h1 ref={headingRef} tabIndex={-1} className="review-title">

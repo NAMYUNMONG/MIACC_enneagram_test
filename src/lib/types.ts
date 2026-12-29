@@ -89,7 +89,7 @@ export interface DirectionPair {
 
 export type AnswersMap = Record<string, ScoreValue>;
 
-export type AppStep = 'home' | 'test' | 'review' | 'result';
+export type AppStep = 'main' | 'home' | 'test' | 'review' | 'result' | 'sharing';
 
 export interface PersistedSession {
   version: string;

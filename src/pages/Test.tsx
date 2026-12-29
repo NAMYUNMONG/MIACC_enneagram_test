@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SubPageHeader } from '../components/SubPageHeader';
 import type { AnswersMap, QuestionItem, ScoreValue } from '../lib/types';
 
 const SCORE_OPTIONS: Array<{ value: ScoreValue; label: string }> = [
@@ -15,6 +16,7 @@ interface TestProps {
   currentIndex: number;
   answers: AnswersMap;
   editingFromReview: boolean;
+  onGoMain: () => void;
   onAnswer: (questionId: string, value: ScoreValue) => void;
   onMoveIndex: (nextIndex: number) => void;
   onFinishToReview: () => void;
@@ -27,6 +29,7 @@ export const Test: React.FC<TestProps> = ({
   currentIndex,
   answers,
   editingFromReview,
+  onGoMain,
   onAnswer,
   onMoveIndex,
   onFinishToReview,
@@ -116,8 +119,14 @@ export const Test: React.FC<TestProps> = ({
     onExitHome();
   };
 
+  const handleGoMain = () => {
+    cancelPendingTransition();
+    onGoMain();
+  };
+
   return (
     <main className="page-container narrow-container" id="main-content">
+      <SubPageHeader onGoMain={handleGoMain} title="검사 진행 중" />
       <header className="test-topbar">
         <div className="test-topbar-row">
           <span className="test-seq" aria-live="polite">
