@@ -18,10 +18,17 @@ import { Review } from './pages/Review';
 import { Result } from './pages/Result';
 import { Sharing } from './pages/Sharing';
 import { TalkPage } from './features/activities/talk/TalkPage';
+import { LikelyPage } from './features/activities/likely/LikelyPage';
+import { BiblePage } from './features/activities/bible/BiblePage';
 import { ManualPage } from './features/activities/manual/ManualPage';
 import { PortfolioPage } from './features/activities/portfolio/PortfolioPage';
 
 const QUESTION_MAP = new Map(QUESTIONS.map((q) => [q.id, q]));
+
+function toTalkModeFilter(preset?: TalkPresetMode): 'all' | 'balance' | 'cards' {
+  if (preset === 'balance' || preset === 'cards') return preset;
+  return 'all';
+}
 
 export const App: React.FC = () => {
   const initialRead = useMemo(() => loadSession(), []);
@@ -33,8 +40,8 @@ export const App: React.FC = () => {
     initialRead.corruptedOrOutdated
   );
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
-  const [talkPreset, setTalkPreset] = useState<TalkPresetMode>(
-    initialHashMeta?.talkPreset ?? 'all'
+  const [talkPreset, setTalkPreset] = useState<'all' | 'balance' | 'cards'>(
+    toTalkModeFilter(initialHashMeta?.talkPreset)
   );
 
   const [view, setView] = useState<RouteView>(() => {
@@ -67,8 +74,8 @@ export const App: React.FC = () => {
         // #main-content 등 접근성 앵커 이동 시 라우트 유지
         return;
       }
-      if (parsed.talkPreset) {
-        setTalkPreset(parsed.talkPreset);
+      if (parsed.view === 'talk') {
+        setTalkPreset(toTalkModeFilter(parsed.talkPreset));
       }
       const allowed = resolveAllowedRoute(parsed.view, sessionRef.current, ENNEAGRAM_ENABLED);
       if (parsed.legacyRedirected) {
@@ -248,6 +255,26 @@ export const App: React.FC = () => {
         <TalkPage
           initialPresetMode={talkPreset}
           onGoMain={() => navigateTo('main')}
+          onOpenLikely={() => navigateTo('likely')}
+          onOpenBible={() => navigateTo('bible')}
+          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
+          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
+        />
+      )}
+
+      {view === 'likely' && (
+        <LikelyPage
+          onGoMain={() => navigateTo('main')}
+          onGoTalk={() => navigateTo('talk')}
+          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
+          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
+        />
+      )}
+
+      {view === 'bible' && (
+        <BiblePage
+          onGoMain={() => navigateTo('main')}
+          onGoTalk={() => navigateTo('talk')}
           onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
           nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
         />

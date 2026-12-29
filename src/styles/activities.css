@@ -2038,3 +2038,447 @@
   font-size: 0.8rem;
   line-height: 1.25;
 }
+
+/* =========================================================
+   V3.1 4-Game Talk Hub, Most Likely To Countdown, Bible Sim
+   ========================================================= */
+
+.sub-back-bar {
+  margin-bottom: 10px;
+}
+
+.talk-hub-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.talk-total-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f4ece0;
+  color: #8e6634;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.talk-four-games-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .talk-four-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.talk-game-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 92px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.talk-game-card:hover {
+  border-color: #c2ccd6;
+  background: #fafbf9;
+}
+
+.talk-game-card:active {
+  transform: scale(0.99);
+}
+
+.talk-game-card strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.talk-game-card span:last-child {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.talk-game-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.talk-mixed-option-row {
+  margin-top: 4px;
+}
+
+.talk-mixed-option-row .pill-btn {
+  width: 100%;
+}
+
+/* 가장 그럴 것 같은 사람 (#/likely) */
+.likely-card-face {
+  margin: 14px 0;
+  padding: 24px 20px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border);
+  background: #fffdf9;
+  text-align: center;
+}
+
+.likely-prompt-kicker {
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.likely-question-text {
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.48;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.likely-countdown-panel {
+  margin: 12px 0 14px;
+}
+
+.likely-trigger-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .likely-trigger-row {
+    flex-direction: row;
+  }
+}
+
+@keyframes likelyPop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  65% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.countdown-active-box {
+  padding: 20px 16px;
+  border-radius: var(--radius-md);
+  background: #fdf6ee;
+  border: 1.5px solid #f2d7bc;
+  text-align: center;
+}
+
+.countdown-big-num {
+  display: inline-block;
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 1.05;
+  animation: likelyPop 0.32s ease-out;
+}
+
+.countdown-caption {
+  margin: 8px 0 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.countdown-revealed-box {
+  padding: 18px 16px;
+  border-radius: var(--radius-md);
+  background: #f5f9f6;
+  border: 1.5px solid #cde2d6;
+  text-align: center;
+}
+
+.revealed-headline {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin-bottom: 8px;
+  word-break: keep-all;
+}
+
+.revealed-followup {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.revealed-tip {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.likely-id-picker-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+/* 성경 인물 현대생활 시뮬레이션 (#/bible) 시각적 상황 연출 */
+.bible-messenger-box {
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid #cad9e8;
+  background: #d8e7f4;
+}
+
+.messenger-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #2f435a;
+  color: #ffffff;
+}
+
+.messenger-room-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.messenger-fictional-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.messenger-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.messenger-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.messenger-avatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: #496fae;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.messenger-bubble-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.messenger-sender {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #34495e;
+}
+
+.messenger-bubble-line {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.messenger-bubble {
+  padding: 9px 13px;
+  border-radius: 4px 14px 14px 14px;
+  background: #ffffff;
+  color: #1f2933;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  word-break: keep-all;
+}
+
+.messenger-time {
+  font-size: 0.72rem;
+  color: #52657a;
+}
+
+/* 라이브 방송 연출 (BS06) */
+.bible-live-box {
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #1f2430;
+  color: #ffffff;
+  border: 1px solid #30374a;
+}
+
+.live-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #161a24;
+}
+
+.live-pill {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #e5484d;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.live-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  flex: 1;
+}
+
+.live-fictional-tag {
+  font-size: 0.72rem;
+  color: #aeb8cc;
+}
+
+.live-chat-feed {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-chat-line {
+  font-size: 0.88rem;
+  color: #f0f4fa;
+  word-break: keep-all;
+}
+
+.live-chat-line strong {
+  color: #ffd166;
+  margin-right: 6px;
+}
+
+/* 영상 카드 연출 (BS07) */
+.bible-video-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: #222933;
+  color: #ffffff;
+}
+
+.video-screen-mock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.video-play-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #d97742;
+  color: #ffffff;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-screen-mock strong {
+  display: block;
+  font-size: 0.94rem;
+  margin-bottom: 2px;
+}
+
+.video-screen-mock p {
+  font-size: 0.84rem;
+  color: #d6dde8;
+  word-break: keep-all;
+}
+
+.scene-fictional-caption {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.bible-video-box .scene-fictional-caption {
+  background: rgba(255, 255, 255, 0.14);
+  color: #d6dde8;
+}
+
+/* 일반 상황 연출 카드 (BS01~03, BS05) */
+.bible-scene-card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--primary);
+}
+
+.bible-scene-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bible-scene-body {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.5;
+  word-break: keep-all;
+}

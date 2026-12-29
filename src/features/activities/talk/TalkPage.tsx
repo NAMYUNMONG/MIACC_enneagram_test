@@ -34,6 +34,8 @@ const META = ACTIVITY_CATALOG.find((c) => c.id === 'talk')!;
 interface TalkPageProps {
   initialPresetMode?: TalkModeFilter;
   onGoMain: () => void;
+  onOpenLikely: () => void;
+  onOpenBible: () => void;
   onGoNext?: () => void;
   nextProgramLabel?: string;
 }
@@ -41,6 +43,8 @@ interface TalkPageProps {
 export const TalkPage: React.FC<TalkPageProps> = ({
   initialPresetMode,
   onGoMain,
+  onOpenLikely,
+  onOpenBible,
   onGoNext,
   nextProgramLabel
 }) => {
@@ -48,7 +52,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
   const [state, setState] = useState<TalkState>(() => {
     const saved = initialLoad.current.data;
     if (saved) {
-      if (initialPresetMode && initialPresetMode !== 'all' && saved.step === 'setup') {
+      if (initialPresetMode && saved.step === 'setup') {
         return { ...saved, modeFilter: initialPresetMode, stageFilter: 'ALL' };
       }
       return saved;
@@ -67,9 +71,10 @@ export const TalkPage: React.FC<TalkPageProps> = ({
   }, [state, persistToDevice]);
 
   useEffect(() => {
-    if (!initialPresetMode || initialPresetMode === 'all') return;
+    if (!initialPresetMode) return;
     setState((prev) => {
       if (prev.modeFilter === initialPresetMode && prev.step === 'setup') return prev;
+      if (initialPresetMode === 'all' && prev.step !== 'setup') return prev;
       const poolSize = getFilteredPool(initialPresetMode, 'ALL').length;
       return {
         ...prev,
@@ -221,7 +226,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="밸런스 게임(2지선다 30문항)과 인생 질문 카드(4지선다 20문항)를 한곳에서 즐깁니다. 선택 후 서로 이야기를 나누고 다음으로 넘겨 보세요."
+        description="밸런스 게임(30문항), 인생 질문 카드(20문항), 가장 그럴 것 같은 사람(30문항), 성경 인물 현대생활(8문항)까지 총 4가지 게임 · 88문항을 한곳에서 즐길 수 있습니다."
         storageAvailable={storageAvailable}
         persistToDevice={persistToDevice}
         onTogglePersist={setPersistToDevice}
@@ -230,35 +235,82 @@ export const TalkPage: React.FC<TalkPageProps> = ({
       {state.step === 'setup' && (
         <section className="card talk-setup-card">
           <div className="setup-group">
-            <h2 className="setup-label">1. 진행 모드 선택</h2>
-            <div className="talk-mode-grid" role="radiogroup" aria-label="진행 모드 선택">
-              {(
-                [
-                  { id: 'all', title: '전체 혼합', desc: '2·4지선다 50문항' },
-                  { id: 'balance', title: '밸런스 게임', desc: '2지선다 30문항' },
-                  { id: 'cards', title: '인생 질문 카드', desc: '4지선다 20문항' }
-                ] as const
-              ).map((m) => {
-                const active = state.modeFilter === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={`talk-mode-btn${active ? ' active' : ''}`}
-                    style={
-                      active
-                        ? { borderColor: META.accent, backgroundColor: META.softBg }
-                        : undefined
-                    }
-                    onClick={() => handleSelectMode(m.id)}
-                  >
-                    <strong>{m.title}</strong>
-                    <span>{m.desc}</span>
-                  </button>
-                );
-              })}
+            <div className="talk-hub-title-row">
+              <h2 className="setup-label">1. 대화 게임 선택 (4가지 게임 · 총 88문항)</h2>
+              <span className="talk-total-pill">88문항</span>
+            </div>
+
+            <div className="talk-four-games-grid">
+              <button
+                type="button"
+                aria-pressed={state.modeFilter === 'balance'}
+                className={`talk-game-card${state.modeFilter === 'balance' ? ' active' : ''}`}
+                style={
+                  state.modeFilter === 'balance'
+                    ? { borderColor: '#D97742', backgroundColor: '#FDF3EC' }
+                    : undefined
+                }
+                onClick={() => handleSelectMode('balance')}
+              >
+                <span className="talk-game-badge" style={{ color: '#D97742', backgroundColor: '#FDF3EC' }}>
+                  2지선다 · 30문항
+                </span>
+                <strong>밸런스 게임</strong>
+                <span>둘 중 하나를 고르고 이유를 나눠요</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={state.modeFilter === 'cards'}
+                className={`talk-game-card${state.modeFilter === 'cards' ? ' active' : ''}`}
+                style={
+                  state.modeFilter === 'cards'
+                    ? { borderColor: '#2F7D6D', backgroundColor: '#EDF7F4' }
+                    : undefined
+                }
+                onClick={() => handleSelectMode('cards')}
+              >
+                <span className="talk-game-badge" style={{ color: '#2F7D6D', backgroundColor: '#EDF7F4' }}>
+                  4지선다 · 20문항
+                </span>
+                <strong>인생 질문 카드</strong>
+                <span>나를 돌아보고 깊이 있는 대화를 나눠요</span>
+              </button>
+
+              <button
+                type="button"
+                className="talk-game-card is-standalone"
+                onClick={onOpenLikely}
+              >
+                <span className="talk-game-badge" style={{ color: '#E07A38', backgroundColor: '#FEF3EA' }}>
+                  3초 카운트다운 · 30문항
+                </span>
+                <strong>가장 그럴 것 같은 사람 →</strong>
+                <span>이 장면에 누가 떠오르나요? 동시에 말해요</span>
+              </button>
+
+              <button
+                type="button"
+                className="talk-game-card is-standalone"
+                onClick={onOpenBible}
+              >
+                <span className="talk-game-badge" style={{ color: '#496FAE', backgroundColor: '#EEF3FA' }}>
+                  6지선다 상황극 · 8문항
+                </span>
+                <strong>성경 인물 현대생활 →</strong>
+                <span>단톡방·라이브 방송 속 내 역할을 골라요</span>
+              </button>
+            </div>
+
+            <div className="talk-mixed-option-row">
+              <button
+                type="button"
+                aria-pressed={state.modeFilter === 'all'}
+                className={`pill-btn${state.modeFilter === 'all' ? ' active' : ''}`}
+                onClick={() => handleSelectMode('all')}
+              >
+                전체 혼합 (밸런스 + 인생 질문 50문항 함께 진행)
+              </button>
             </div>
           </div>
 

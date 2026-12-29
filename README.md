@@ -11,17 +11,17 @@
 
 | 순서 | 프로그램 | 해시 경로 | 핵심 구성 | 모임 시간 |
 |---|---|---|---|---|
-| 01 | 취향과 생각 나누기 | `#/talk` | 5단계 50문항(2지선다 30 + 4지선다 20), 다 같이/랜덤, 선택 PNG 저장 | 10분 |
+| 01 | 취향과 생각 나누기 | `#/talk` | **4가지 대화 게임 · 총 88문항** (밸런스 30 · 질문 카드 20 · 가장 그럴 것 같은 사람 30 · 성경 인물 현대생활 8) | 10분 |
 | 02 | 에니어그램 | `#/intro` | 기존 81문항 5점 척도 검사, 8개 결과 섹션, PNG 저장 (`ENNEAGRAM_ENABLED`) | 25분 |
 | 03 | 나의 사용설명서 | `#/manual` | 8문항 × 6보기(A~F) 단일 선택, 250ms 자동 이동, 선택 행 한 장 카드 저장 | 15분 |
 | 04 | 나의 인생 포트폴리오 | `#/portfolio` | 15가치 5→3→1 선택 + 5개 만족도 + 핵심 3개 2027년 실천 목표 + 결과 카드 | 15분 |
 | 05 | 송구영신 나눔 | `#/sharing` | 2026 감사·회고, 2027 소망·청년부 활동 질문, 유형별 가이드, 마무리 축복 | 15분 |
 
-### 기존(V2) 링크 호환 매핑
-구 링크로 접속해도 뒤로가기 루프 없이(`history.replaceState`) 통합된 V3 화면으로 연결됩니다.
-
-- `#/balance` → `#/talk` (밸런스 게임 모드 프리셋)
-- `#/cards` → `#/talk` (인생 질문 카드 모드 프리셋)
+### 01. 취향과 생각 나누기 세부 모드 바로가기 및 구 링크 호환
+- `#/talk` — 4가지 대화 게임 허브 및 기존 50문항(밸런스 30 + 인생 질문 20) 전체 혼합
+- `#/likely` — **가장 그럴 것 같은 사람** (5개 카테고리 30문항, 3초 카운트다운, 질문 전용 PNG 저장)
+- `#/bible` — **성경 인물 현대생활 시뮬레이션** (8개 상황 × 6지선다, 단톡방·라이브 방송 연출)
+- `#/balance` → `#/talk` (밸런스 게임 프리셋), `#/cards` → `#/talk` (인생 질문 카드 프리셋)
 - `#/values`, `#/happiness` → `#/portfolio` (나의 인생 포트폴리오)
 - `#/`, `#/intro`, `#/test`, `#/review`, `#/result`, `#/sharing`, `#main-content` → 기존 의미 유지
 
@@ -31,7 +31,9 @@
 
 - **프로그램 목록·순서·진행자 가이드:** `src/features/activities/catalog.ts`
 - **에니어그램 활성화 토글 (`true`/`false`):** `src/lib/featureFlags.ts` (`ENNEAGRAM_ENABLED`)
-- **01 취향과 생각 나누기 (50문항):** `src/features/activities/talk/data.ts` (원본 재활용: `balance/data.ts`, `cards/data.ts`)
+- **01 취향과 생각 나누기 (밸런스·질문 50문항):** `src/features/activities/talk/data.ts` (원본 재활용: `balance/data.ts`, `cards/data.ts`)
+- **01-3 가장 그럴 것 같은 사람 (30문항):** `src/features/activities/likely/data.ts`
+- **01-4 성경 인물 현대생활 (8상황×6보기):** `src/features/activities/bible/data.ts`
 - **02 에니어그램 (81문항·해설):** `src/data/questions.json`, `src/data/types.json`, `src/data/axes.json`
 - **03 나의 사용설명서 (8문항×6보기):** `src/features/activities/manual/data.ts`
 - **04 나의 인생 포트폴리오 (15가치×75행동):** `src/features/activities/portfolio/data.ts`

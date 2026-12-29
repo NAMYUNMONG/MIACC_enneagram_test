@@ -1,6 +1,6 @@
 export const ACTIVITY_STORAGE_VERSION = 3;
 
-export type V3ActivitySlug = 'talk' | 'manual' | 'portfolio';
+export type V3ActivitySlug = 'talk' | 'likely' | 'bible' | 'manual' | 'portfolio';
 
 export interface ActivityEnvelope<T> {
   version: number;
@@ -223,6 +223,16 @@ export function getActivityBadge(slug: V3ActivitySlug): ActivityProgressBadge {
     }
     const d = parsed.data;
     if (slug === 'talk') {
+      if (d.step === 'result') return 'completed';
+      const answers = d.answers as Record<string, unknown> | undefined;
+      return answers && Object.keys(answers).length > 0 ? 'in-progress' : 'none';
+    }
+    if (slug === 'likely') {
+      if (d.step === 'result') return 'completed';
+      const viewed = d.viewedIds as string[] | undefined;
+      return viewed && viewed.length > 0 ? 'in-progress' : 'none';
+    }
+    if (slug === 'bible') {
       if (d.step === 'result') return 'completed';
       const answers = d.answers as Record<string, unknown> | undefined;
       return answers && Object.keys(answers).length > 0 ? 'in-progress' : 'none';

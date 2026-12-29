@@ -103,7 +103,20 @@ export const Main: React.FC<MainProps> = ({
                 badgeLabel = '이어하기';
                 badgeType = 'in-progress';
               }
-            } else if (item.id === 'talk' || item.id === 'manual' || item.id === 'portfolio') {
+            } else if (item.id === 'talk') {
+              const badges = [
+                getActivityBadge('talk'),
+                getActivityBadge('likely'),
+                getActivityBadge('bible')
+              ];
+              if (badges.includes('completed')) {
+                badgeLabel = '완료';
+                badgeType = 'completed';
+              } else if (badges.includes('in-progress')) {
+                badgeLabel = '이어하기';
+                badgeType = 'in-progress';
+              }
+            } else if (item.id === 'manual' || item.id === 'portfolio') {
               const st = getActivityBadge(item.id as V3ActivitySlug);
               if (st === 'completed') {
                 badgeLabel = '완료';

@@ -55,14 +55,37 @@ describe('V3 라우터, 레거시 경로 리다이렉트 및 ENNEAGRAM_ENABLED �
       legacyRedirected: true
     });
 
+    expect(parseHashToRoute('#/likely')).toBe('likely');
+    expect(parseHashToRoute('#/bible')).toBe('bible');
+    expect(parseHashWithMeta('#/likely')).toEqual({
+      view: 'likely',
+      talkPreset: 'likely',
+      legacyRedirected: false
+    });
+    expect(parseHashWithMeta('#/bible')).toEqual({
+      view: 'bible',
+      talkPreset: 'bible',
+      legacyRedirected: false
+    });
+
     expect(routeToHash('talk')).toBe('#/talk');
+    expect(routeToHash('likely')).toBe('#/likely');
+    expect(routeToHash('bible')).toBe('#/bible');
     expect(routeToHash('portfolio')).toBe('#/portfolio');
     expect(routeToHash('home')).toBe('#/intro');
   });
 
-  it('ENNEAGRAM_ENABLED=false일 때 4개 활동 + #/sharing 허용, 에니어그램 전용 경로 차단', () => {
+  it('ENNEAGRAM_ENABLED=false일 때 4개 활동 + likely/bible + #/sharing 허용, 에니어그램 전용 경로 차단', () => {
     const completed = makeCompletedSession();
-    for (const view of ['main', 'talk', 'manual', 'portfolio', 'sharing'] as const) {
+    for (const view of [
+      'main',
+      'talk',
+      'likely',
+      'bible',
+      'manual',
+      'portfolio',
+      'sharing'
+    ] as const) {
       expect(resolveAllowedRoute(view, completed, false)).toBe(view);
     }
     for (const blocked of ['home', 'test', 'review', 'result'] as const) {

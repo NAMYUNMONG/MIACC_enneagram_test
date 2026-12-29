@@ -4,6 +4,8 @@ import type { PersistedSession } from './types';
 export type RouteView =
   | 'main'
   | 'talk'
+  | 'likely'
+  | 'bible'
   | 'home'
   | 'test'
   | 'review'
@@ -12,7 +14,7 @@ export type RouteView =
   | 'portfolio'
   | 'sharing';
 
-export type TalkPresetMode = 'all' | 'balance' | 'cards';
+export type TalkPresetMode = 'all' | 'balance' | 'cards' | 'likely' | 'bible';
 
 export interface ParsedHashRoute {
   view: RouteView;
@@ -23,14 +25,19 @@ export interface ParsedHashRoute {
 const ALWAYS_ALLOWED_VIEWS: Set<RouteView> = new Set([
   'main',
   'talk',
+  'likely',
+  'bible',
   'manual',
   'portfolio',
   'sharing'
 ]);
 
 /**
- * URL 해시를 화면 종류 및 레거시 진입 프리셋으로 변환합니다.
- * #main-content 같은 접근성 스킵 앵커는 null을 반환해 현재 화면을 유지합니다.
+ * URL 해시를 화면 종류 및 진입 프리셋으로 변환합니다.
+ * - #/likely, #/bible은 각각 신규 대화 게임 모드로 직접 연결됩니다.
+ * - #/balance, #/cards는 #/talk의 해당 모드 프리셋으로 연결됩니다.
+ * - #/values, #/happiness는 #/portfolio로 연결됩니다.
+ * - #main-content 같은 접근성 스킵 앵커는 null을 반환해 현재 화면을 유지합니다.
  */
 export function parseHashWithMeta(rawHash: string): ParsedHashRoute | null {
   const cleaned = rawHash.replace(/^#/, '').trim();
@@ -44,6 +51,12 @@ export function parseHashWithMeta(rawHash: string): ParsedHashRoute | null {
   if (normalized === 'intro') {
     return { view: 'home', legacyRedirected: false };
   }
+  if (normalized === 'likely') {
+    return { view: 'likely', talkPreset: 'likely', legacyRedirected: false };
+  }
+  if (normalized === 'bible') {
+    return { view: 'bible', talkPreset: 'bible', legacyRedirected: false };
+  }
   if (normalized === 'balance') {
     return { view: 'talk', talkPreset: 'balance', legacyRedirected: true };
   }
@@ -53,8 +66,10 @@ export function parseHashWithMeta(rawHash: string): ParsedHashRoute | null {
   if (normalized === 'values' || normalized === 'happiness') {
     return { view: 'portfolio', legacyRedirected: true };
   }
+  if (normalized === 'talk') {
+    return { view: 'talk', talkPreset: 'all', legacyRedirected: false };
+  }
   if (
-    normalized === 'talk' ||
     normalized === 'manual' ||
     normalized === 'portfolio' ||
     normalized === 'sharing' ||
@@ -80,7 +95,7 @@ export function routeToHash(view: RouteView): string {
 
 /**
  * 허용 경로 판정:
- * - main, talk, manual, portfolio, sharing은 항상 허용
+ * - main, talk, likely, bible, manual, portfolio, sharing은 에니어그램 플래그와 무관하게 항상 허용
  * - 에니어그램 전용 경로(home/intro, test, review, result)만 enneagramEnabled 플래그를 확인
  */
 export function resolveAllowedRoute(

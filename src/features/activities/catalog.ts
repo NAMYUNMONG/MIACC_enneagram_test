@@ -19,8 +19,8 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     title: '취향과 생각 나누기',
     path: '#/talk',
     duration: '10분',
-    modeLabel: '50문항 · 2·4지선다',
-    tagline: '가벼운 선택에서 시작해 서로의 이야기를 들어봐요.',
+    modeLabel: '4가지 대화 게임 · 88문항',
+    tagline: '밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활로 가볍게 대화를 열어요.',
     accent: '#D97742',
     softBg: '#FDF3EC'
   },
@@ -83,7 +83,7 @@ export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorSt
       {
         minutes: '5~15분',
         step: '01 취향과 생각 나누기',
-        detail: '가벼운 선택 5문제로 부담 없이 대화 열기'
+        detail: '4가지 대화 게임(밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활) 중 하나를 골라 5문제로 대화 열기'
       },
       {
         minutes: '15~25분',
@@ -123,7 +123,7 @@ export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorSt
     {
       minutes: '5~15분',
       step: '01 취향과 생각 나누기',
-      detail: '가벼운 선택 5~10문제로 부담 없이 대화 열기'
+      detail: '4가지 대화 게임 중 하나를 골라 가볍게 대화 열기'
     },
     {
       minutes: '15~30분',
