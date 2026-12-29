@@ -1,27 +1,37 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { YearEndHeroSvg } from '../components/YearEndHeroSvg';
 import { ENNEAGRAM_ENABLED } from '../lib/featureFlags';
 import { QUESTIONS } from '../lib/score';
+import type { RouteView } from '../lib/router';
 import type { PersistedSession } from '../lib/types';
+import { ACTIVITY_CATALOG, FACILITATOR_TIMELINE, type ActivitySlug } from '../features/activities/catalog';
+import { ActivityIcon } from '../features/activities/components/ActivityIcons';
+import { getActivityBadge, type NewActivitySlug } from '../features/activities/storage';
 
 interface MainProps {
   session: PersistedSession | null;
-  onGoTestIntro: () => void;
-  onGoSharing: () => void;
+  onNavigate: (view: RouteView) => void;
   onGoResultDirect: () => void;
+}
+
+function slugToView(slug: ActivitySlug): RouteView {
+  if (slug === 'enneagram') return 'home';
+  return slug;
 }
 
 export const Main: React.FC<MainProps> = ({
   session,
-  onGoTestIntro,
-  onGoSharing,
+  onNavigate,
   onGoResultDirect
 }) => {
+  const [showGuide, setShowGuide] = useState(false);
+
   const answeredCount = session ? Object.keys(session.answers).length : 0;
-  const isCompleted = answeredCount === QUESTIONS.length;
+  const isEnneagramCompleted = answeredCount === QUESTIONS.length;
 
   return (
-    <main className="page-container narrow-container yearend-main" id="main-content">
+    <main className="page-container wide-container yearend-main" id="main-content">
+      {/* 상단 송년행사 에디토리얼 히어로 + 대표 송구영신 나눔 카드 */}
       <section className="yearend-hero-card">
         <div className="yearend-top-ribbon">
           <span className="church-kicker">미아중앙감리교회 청년부</span>
@@ -43,72 +53,151 @@ export const Main: React.FC<MainProps> = ({
           따뜻한 시간이 되기를 소망합니다.
         </p>
 
-        <div className="yearend-divider" aria-hidden="true">
-          <span>PROGRAM</span>
-        </div>
-
-        <div className="yearend-program-grid">
+        <div className="featured-sharing-wrap">
           <button
             type="button"
-            className="yearend-program-card featured"
-            onClick={onGoSharing}
+            className="yearend-program-card featured featured-full"
+            onClick={() => onNavigate('sharing')}
           >
             <div className="program-card-head">
-              <span className="program-tag active">OPEN</span>
+              <span className="program-tag active">대표 나눔 · OPEN</span>
               <span className="program-arrow" aria-hidden="true">
                 →
               </span>
             </div>
             <strong>송구영신 나눔 페이지</strong>
             <p>
-              2026년 감사 회고, 2027년 새해 소망, 그리고 우리가 함께 그려 갈 내년 청년부
-              활동 이야기를 나눕니다.
+              2026년 감사 회고, 2027년 새해 소망, 그리고 우리가 함께 그려 갈 내년 청년부 활동
+              이야기를 나눕니다.
             </p>
-            <span className="program-cta">나눔 질문 카드 열기</span>
-          </button>
-
-          <button
-            type="button"
-            className={`yearend-program-card${!ENNEAGRAM_ENABLED ? ' is-disabled' : ''}`}
-            disabled={!ENNEAGRAM_ENABLED}
-            aria-disabled={!ENNEAGRAM_ENABLED}
-            onClick={() => {
-              if (!ENNEAGRAM_ENABLED) return;
-              onGoTestIntro();
-            }}
-          >
-            <div className="program-card-head">
-              <span className={`program-tag${ENNEAGRAM_ENABLED ? '' : ' locked'}`}>
-                {ENNEAGRAM_ENABLED ? 'TEST' : '준비 중'}
-              </span>
-              {ENNEAGRAM_ENABLED && (
-                <span className="program-arrow" aria-hidden="true">
-                  →
-                </span>
-              )}
-            </div>
-            <strong>에니어그램 성격유형검사</strong>
-            <p>
-              {ENNEAGRAM_ENABLED
-                ? '81문항(약 8~12분)으로 나의 성향과 내면 동기를 차분히 살펴보고 서로를 깊이 이해합니다.'
-                : '현재 에니어그램 테스트 파트는 일시 비활성화되어 있습니다.'}
-            </p>
-            {ENNEAGRAM_ENABLED && answeredCount > 0 && !isCompleted && (
-              <span className="portal-status">
-                진행 중 ({answeredCount} / {QUESTIONS.length}문항)
-              </span>
-            )}
-            {ENNEAGRAM_ENABLED && isCompleted && (
-              <span className="portal-status done">검사 완료 · 결과 보유</span>
-            )}
+            <span className="program-cta">송구영신 나눔 카드 열기</span>
           </button>
         </div>
 
-        {ENNEAGRAM_ENABLED && isCompleted && (
+        {ENNEAGRAM_ENABLED && isEnneagramCompleted && (
           <div className="portal-quick-result">
             <button type="button" className="btn btn-secondary" onClick={onGoResultDirect}>
-              완료한 검사 결과 바로 보기
+              완료한 에니어그램 검사 결과 바로 보기
             </button>
+          </div>
+        )}
+      </section>
+
+      {/* 함께하는 프로그램 6종 */}
+      <section className="programs-hub-section" aria-labelledby="programs-hub-heading">
+        <div className="programs-hub-head">
+          <div className="yearend-divider" aria-hidden="true">
+            <span>PROGRAMS</span>
+          </div>
+          <h2 id="programs-hub-heading">함께하는 프로그램</h2>
+          <p className="section-sub">
+            번호는 추천 순서이며, 모임 분위기에 따라 원하는 프로그램부터 자유롭게 들어갈 수
+            있습니다.
+          </p>
+        </div>
+
+        <div className="six-programs-grid">
+          {ACTIVITY_CATALOG.map((item) => {
+            const isEnneagram = item.id === 'enneagram';
+            const disabled = isEnneagram && !ENNEAGRAM_ENABLED;
+
+            let badgeLabel: string | null = null;
+            let badgeType: 'none' | 'in-progress' | 'completed' | 'locked' = 'none';
+
+            if (disabled) {
+              badgeLabel = '준비 중';
+              badgeType = 'locked';
+            } else if (isEnneagram) {
+              if (isEnneagramCompleted) {
+                badgeLabel = '완료';
+                badgeType = 'completed';
+              } else if (answeredCount > 0) {
+                badgeLabel = '이어하기';
+                badgeType = 'in-progress';
+              }
+            } else {
+              const st = getActivityBadge(item.id as NewActivitySlug);
+              if (st === 'completed') {
+                badgeLabel = '완료';
+                badgeType = 'completed';
+              } else if (st === 'in-progress') {
+                badgeLabel = '이어하기';
+                badgeType = 'in-progress';
+              }
+            }
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`hub-program-card${disabled ? ' is-disabled' : ''}`}
+                disabled={disabled}
+                aria-disabled={disabled}
+                style={{ '--card-accent': item.accent } as React.CSSProperties}
+                onClick={() => {
+                  if (disabled) return;
+                  onNavigate(slugToView(item.id));
+                }}
+              >
+                <div className="hub-card-top">
+                  <ActivityIcon slug={item.id} color={disabled ? '#8B949E' : item.accent} size={44} />
+                  <div className="hub-card-badges">
+                    <span className="hub-order-num">{item.order}</span>
+                    {badgeLabel && (
+                      <span className={`hub-status-pill ${badgeType}`}>{badgeLabel}</span>
+                    )}
+                  </div>
+                </div>
+
+                <h3 className="hub-card-title">{item.title}</h3>
+                <p className="hub-card-desc">
+                  {disabled
+                    ? '현재 에니어그램 검사는 일시적으로 비활성화되어 있습니다.'
+                    : item.tagline}
+                </p>
+
+                <div className="hub-card-meta">
+                  <span>{item.duration}</span>
+                  <span>·</span>
+                  <span>{item.modeLabel}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 진행자용 접이식 진행 가이드 */}
+      <section className="card facilitator-guide-card">
+        <button
+          type="button"
+          className="accordion-trigger facilitator-trigger"
+          aria-expanded={showGuide}
+          onClick={() => setShowGuide((prev) => !prev)}
+        >
+          <span>진행자용 진행 가이드 (60분 추천 코스)</span>
+          <span className="accordion-icon" aria-hidden="true">
+            {showGuide ? '−' : '+'}
+          </span>
+        </button>
+
+        {showGuide && (
+          <div className="facilitator-body">
+            <p className="section-sub">
+              4~8명이 둘러앉아 각자 스마트폰을 사용하거나 진행자 화면을 함께 보며 진행할 수
+              있습니다. {!ENNEAGRAM_ENABLED && '현재 에니어그램 검사는 비활성화되어 있으므로 해당 15분은 상단 ‘송구영신 나눔 페이지’로 진행하시면 좋습니다.'}
+            </p>
+            <ol className="facilitator-timeline">
+              {FACILITATOR_TIMELINE.map((t, idx) => (
+                <li key={idx}>
+                  <span className="timeline-min">{t.minutes}</span>
+                  <div>
+                    <strong>{t.step}</strong>
+                    <p>{t.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         )}
       </section>
@@ -116,7 +205,8 @@ export const Main: React.FC<MainProps> = ({
       <footer className="yearend-footer">
         <p className="yearend-footer-brand">미아중앙감리교회 청년부 · 2026 Year-End Gathering</p>
         <p className="yearend-footer-note">
-          본 페이지는 송년행사 진행을 위한 웹 프로그램이며 별도 개인정보를 수집하지 않습니다.
+          본 페이지는 송년행사 진행을 위한 웹 프로그램이며 별도 개인정보나 응답을 서버로 수집하지
+          않습니다.
         </p>
       </footer>
     </main>

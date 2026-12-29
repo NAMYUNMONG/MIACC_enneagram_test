@@ -3,32 +3,26 @@ import { QUESTIONS, TEST_VERSION, validateAnswers } from './lib/score';
 import { createStratifiedOrder } from './lib/shuffle';
 import { clearSession, loadSession, saveSession } from './lib/storage';
 import { ENNEAGRAM_ENABLED } from './lib/featureFlags';
-import type { AppStep, PersistedSession, ScoreValue } from './lib/types';
+import {
+  parseHashToRoute,
+  resolveAllowedRoute,
+  routeToHash,
+  type RouteView
+} from './lib/router';
+import type { PersistedSession, ScoreValue } from './lib/types';
 import { Main } from './pages/Main';
 import { Home } from './pages/Home';
 import { Test } from './pages/Test';
 import { Review } from './pages/Review';
 import { Result } from './pages/Result';
 import { Sharing } from './pages/Sharing';
+import { BalancePage } from './features/activities/balance/BalancePage';
+import { ValuesPage } from './features/activities/values/ValuesPage';
+import { ManualPage } from './features/activities/manual/ManualPage';
+import { HappinessPage } from './features/activities/happiness/HappinessPage';
+import { CardsPage } from './features/activities/cards/CardsPage';
 
 const QUESTION_MAP = new Map(QUESTIONS.map((q) => [q.id, q]));
-
-function stepFromHash(): AppStep {
-  const hash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (hash === 'intro') return 'home';
-  if (hash === 'test' || hash === 'review' || hash === 'result' || hash === 'sharing') {
-    return hash;
-  }
-  return 'main';
-}
-
-function setHashForStep(step: AppStep) {
-  const target =
-    step === 'main' ? '#/' : step === 'home' ? '#/intro' : `#/${step}`;
-  if (window.location.hash !== target) {
-    window.location.hash = target;
-  }
-}
 
 export const App: React.FC = () => {
   const initialRead = useMemo(() => loadSession(), []);
@@ -39,50 +33,37 @@ export const App: React.FC = () => {
   );
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
 
-  const resolveAllowedStep = (requested: AppStep, s: PersistedSession | null): AppStep => {
-    if (requested === 'sharing' || requested === 'main') {
-      return requested;
-    }
-    if (!ENNEAGRAM_ENABLED) {
-      return 'main';
-    }
-    if (requested === 'home') {
-      return 'home';
-    }
-    if (requested === 'result') {
-      return s && validateAnswers(s.answers).valid ? 'result' : 'main';
-    }
-    if (requested === 'review') {
-      return s && Object.keys(s.answers).length > 0 ? 'review' : 'main';
-    }
-    if (requested === 'test') {
-      return s && s.order.length === QUESTIONS.length ? 'test' : 'main';
-    }
-    return 'main';
-  };
-
-  const [step, setStep] = useState<AppStep>(() =>
-    resolveAllowedStep(stepFromHash(), initialRead.session)
-  );
+  const [view, setView] = useState<RouteView>(() => {
+    const parsed = parseHashToRoute(window.location.hash) ?? 'main';
+    return resolveAllowedRoute(parsed, initialRead.session, ENNEAGRAM_ENABLED);
+  });
 
   const sessionRef = useRef<PersistedSession | null>(session);
   sessionRef.current = session;
 
   useEffect(() => {
-    setHashForStep(step);
+    const targetHash = routeToHash(view);
+    if (window.location.hash !== targetHash && window.location.hash !== '#main-content') {
+      window.location.hash = targetHash;
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [step]);
+  }, [view]);
 
   useEffect(() => {
     const onHashChange = () => {
-      setStep(resolveAllowedStep(stepFromHash(), sessionRef.current));
+      const parsed = parseHashToRoute(window.location.hash);
+      if (parsed === null) {
+        // #main-content 등 접근성 앵커 이동 시 라우트 유지
+        return;
+      }
+      setView(resolveAllowedRoute(parsed, sessionRef.current, ENNEAGRAM_ENABLED));
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   useEffect(() => {
-    if (step !== 'test') return;
+    if (view !== 'test') return;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       setSession((prev) => {
@@ -97,26 +78,16 @@ export const App: React.FC = () => {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [step]);
+  }, [view]);
 
   const persistAndSet = (next: PersistedSession) => {
     setSession(next);
     saveSession(next);
   };
 
-  const handleGoMain = () => {
+  const navigateTo = (target: RouteView) => {
     setEditingFromReview(false);
-    setStep('main');
-  };
-
-  const handleGoTestIntro = () => {
-    setEditingFromReview(false);
-    setStep('home');
-  };
-
-  const handleGoSharing = () => {
-    setEditingFromReview(false);
-    setStep('sharing');
+    setView(resolveAllowedRoute(target, sessionRef.current, ENNEAGRAM_ENABLED));
   };
 
   const handleStartNew = () => {
@@ -132,7 +103,7 @@ export const App: React.FC = () => {
       updatedAt: new Date().toISOString()
     };
     persistAndSet(fresh);
-    setStep('test');
+    setView('test');
   };
 
   const handleResume = () => {
@@ -150,12 +121,12 @@ export const App: React.FC = () => {
       updatedAt: new Date().toISOString()
     };
     persistAndSet(next);
-    setStep('test');
+    setView('test');
   };
 
   const handleViewResult = () => {
-    if (!session || !validateAnswers(session.answers).valid) {
-      setStep('main');
+    if (!ENNEAGRAM_ENABLED || !session || !validateAnswers(session.answers).valid) {
+      setView('main');
       return;
     }
     const next: PersistedSession = {
@@ -164,14 +135,14 @@ export const App: React.FC = () => {
       updatedAt: new Date().toISOString()
     };
     persistAndSet(next);
-    setStep('result');
+    setView('result');
   };
 
   const handleClearRecord = () => {
     clearSession();
     setSession(null);
     setEditingFromReview(false);
-    setStep('main');
+    setView('main');
   };
 
   const handleAnswer = (questionId: string, value: ScoreValue) => {
@@ -217,7 +188,7 @@ export const App: React.FC = () => {
       saveSession(next);
       return next;
     });
-    setStep('review');
+    setView('review');
   };
 
   const handleEditFromReview = (orderIndex: number) => {
@@ -233,7 +204,7 @@ export const App: React.FC = () => {
       saveSession(next);
       return next;
     });
-    setStep('test');
+    setView('test');
   };
 
   return (
@@ -242,21 +213,30 @@ export const App: React.FC = () => {
         본문으로 바로가기
       </a>
 
-      {step === 'main' && (
+      {view === 'main' && (
         <Main
           session={session}
-          onGoTestIntro={handleGoTestIntro}
-          onGoSharing={handleGoSharing}
+          onNavigate={navigateTo}
           onGoResultDirect={handleViewResult}
         />
       )}
 
-      {step === 'home' && (
+      {view === 'sharing' && (
+        <Sharing session={session} onGoMain={() => navigateTo('main')} />
+      )}
+
+      {view === 'balance' && <BalancePage onGoMain={() => navigateTo('main')} />}
+      {view === 'values' && <ValuesPage onGoMain={() => navigateTo('main')} />}
+      {view === 'manual' && <ManualPage onGoMain={() => navigateTo('main')} />}
+      {view === 'happiness' && <HappinessPage onGoMain={() => navigateTo('main')} />}
+      {view === 'cards' && <CardsPage onGoMain={() => navigateTo('main')} />}
+
+      {view === 'home' && ENNEAGRAM_ENABLED && (
         <Home
           session={session}
           storageAvailable={storageAvailable}
           corruptedNotice={corruptedNotice}
-          onGoMain={handleGoMain}
+          onGoMain={() => navigateTo('main')}
           onStartNew={handleStartNew}
           onResume={handleResume}
           onViewResult={handleViewResult}
@@ -264,48 +244,47 @@ export const App: React.FC = () => {
         />
       )}
 
-      {step === 'test' && session && (
+      {view === 'test' && ENNEAGRAM_ENABLED && session && (
         <Test
           order={session.order}
           questionMap={QUESTION_MAP}
           currentIndex={session.currentIndex}
           answers={session.answers}
           editingFromReview={editingFromReview}
-          onGoMain={handleGoMain}
+          onGoMain={() => navigateTo('main')}
           onAnswer={handleAnswer}
           onMoveIndex={handleMoveIndex}
           onFinishToReview={handleFinishToReview}
-          onExitHome={handleGoTestIntro}
+          onExitHome={() => navigateTo('home')}
         />
       )}
 
-      {step === 'review' && session && (
+      {view === 'review' && ENNEAGRAM_ENABLED && session && (
         <Review
           order={session.order}
           questionMap={QUESTION_MAP}
           answers={session.answers}
-          onGoMain={handleGoMain}
+          onGoMain={() => navigateTo('main')}
           onEditQuestion={handleEditFromReview}
           onGoToResult={handleViewResult}
-          onGoHome={handleGoTestIntro}
+          onGoHome={() => navigateTo('home')}
         />
       )}
 
-      {step === 'result' && session && validateAnswers(session.answers).valid && (
-        <Result
-          answers={session.answers}
-          order={session.order}
-          activeSeconds={session.activeSeconds}
-          onGoMain={handleGoMain}
-          onGoSharing={handleGoSharing}
-          onRestartNew={handleStartNew}
-          onClearRecord={handleClearRecord}
-        />
-      )}
-
-      {step === 'sharing' && (
-        <Sharing session={session} onGoMain={handleGoMain} />
-      )}
+      {view === 'result' &&
+        ENNEAGRAM_ENABLED &&
+        session &&
+        validateAnswers(session.answers).valid && (
+          <Result
+            answers={session.answers}
+            order={session.order}
+            activeSeconds={session.activeSeconds}
+            onGoMain={() => navigateTo('main')}
+            onGoSharing={() => navigateTo('sharing')}
+            onRestartNew={handleStartNew}
+            onClearRecord={handleClearRecord}
+          />
+        )}
     </div>
   );
 };
