@@ -1,4 +1,4 @@
-export type ActivitySlug = 'talk' | 'enneagram' | 'manual' | 'portfolio' | 'sharing';
+export type ActivitySlug = 'manual' | 'enneagram' | 'portfolio' | 'talk' | 'sharing';
 
 export interface ActivityCatalogItem {
   id: ActivitySlug;
@@ -14,15 +14,15 @@ export interface ActivityCatalogItem {
 
 export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
   {
-    id: 'talk',
+    id: 'manual',
     order: '01',
-    title: '취향과 생각 나누기',
-    path: '#/talk',
-    duration: '10분',
-    modeLabel: '4가지 대화 게임 · 88문항',
-    tagline: '밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활로 가볍게 대화를 열어요.',
-    accent: '#D97742',
-    softBg: '#FDF3EC'
+    title: '나의 사용설명서',
+    path: '#/manual',
+    duration: '15분',
+    modeLabel: '8문항 · 한 장 카드',
+    tagline: '나에게 힘이 되는 말과 배려를 한 장에 담아요.',
+    accent: '#7D5BA6',
+    softBg: '#F4EFFA'
   },
   {
     id: 'enneagram',
@@ -36,17 +36,6 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     softBg: '#EEF3FA'
   },
   {
-    id: 'manual',
-    order: '03',
-    title: '나의 사용설명서',
-    path: '#/manual',
-    duration: '15분',
-    modeLabel: '8문항 · 한 장 카드',
-    tagline: '나에게 힘이 되는 말과 배려를 한 장에 담아요.',
-    accent: '#7D5BA6',
-    softBg: '#F4EFFA'
-  },
-  {
     id: 'portfolio',
     order: '04',
     title: '나의 인생 포트폴리오',
@@ -58,8 +47,19 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     softBg: '#EDF7F4'
   },
   {
-    id: 'sharing',
+    id: 'talk',
     order: '05',
+    title: '취향과 생각 나누기',
+    path: '#/talk',
+    duration: '10분',
+    modeLabel: '4가지 대화 게임 · 88문항',
+    tagline: '밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활로 가볍게 대화를 열어요.',
+    accent: '#D97742',
+    softBg: '#FDF3EC'
+  },
+  {
+    id: 'sharing',
+    order: '06',
     title: '송구영신 나눔',
     path: '#/sharing',
     duration: '15분',
@@ -81,33 +81,33 @@ export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorSt
     return [
       { minutes: '0~5분', step: '접속·안내', detail: '진행 방식과 자유로운 나눔·패스 원칙 안내' },
       {
-        minutes: '5~15분',
-        step: '01 취향과 생각 나누기',
-        detail: '4가지 대화 게임(밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활) 중 하나를 골라 5문제로 대화 열기'
+        minutes: '5~20분',
+        step: '01 나의 사용설명서',
+        detail: '8문항 선택 후 나에게 힘이 되는 말과 배려 방법 나누기'
       },
       {
-        minutes: '15~25분',
+        minutes: '20~30분',
         step: '02 에니어그램 검사',
         detail: '각자 스마트폰으로 81문항 개인 검사 진행'
       },
       {
-        minutes: '25~40분',
-        step: '02 에니어그램 결과 공유',
-        detail: '대표 유형과 공감이 갔던 문장 한 가지씩 나누기'
+        minutes: '30~45분',
+        step: '03 에니어그램 나눔 · 성장 가이드',
+        detail: '대표 유형과 공감이 갔던 문장, 자기성찰 질문 나누기'
       },
       {
-        minutes: '40~55분',
-        step: '03 나의 사용설명서',
-        detail: '8문항 선택 후 내가 공개하고 싶은 행만 카드로 공유'
-      },
-      {
-        minutes: '55~70분',
+        minutes: '45~60분',
         step: '04 나의 인생 포트폴리오',
         detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
       },
       {
+        minutes: '60~70분',
+        step: '05 취향과 생각 나누기',
+        detail: '4가지 대화 게임(밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활) 중 하나를 골라 즐겁게 대화하기'
+      },
+      {
         minutes: '70~85분',
-        step: '05 송구영신 나눔',
+        step: '06 송구영신 나눔',
         detail: '2026년 감사 회고와 2027년 청년부 소망 이야기'
       },
       {
@@ -121,23 +121,23 @@ export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorSt
   return [
     { minutes: '0~5분', step: '접속·안내', detail: '진행 방식과 자유로운 나눔·패스 원칙 안내' },
     {
-      minutes: '5~15분',
-      step: '01 취향과 생각 나누기',
-      detail: '4가지 대화 게임 중 하나를 골라 가볍게 대화 열기'
+      minutes: '5~20분',
+      step: '01 나의 사용설명서',
+      detail: '8문항 선택 후 나에게 힘이 되는 말과 배려 방법 나누기'
     },
     {
-      minutes: '15~30분',
-      step: '03 나의 사용설명서',
-      detail: '8문항 선택 후 내가 공개하고 싶은 행만 카드로 공유'
-    },
-    {
-      minutes: '30~45분',
+      minutes: '20~35분',
       step: '04 나의 인생 포트폴리오',
       detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
     },
     {
+      minutes: '35~45분',
+      step: '05 취향과 생각 나누기',
+      detail: '4가지 대화 게임 중 하나를 골라 즐겁게 대화하기'
+    },
+    {
       minutes: '45~60분',
-      step: '05 송구영신 나눔',
+      step: '06 송구영신 나눔',
       detail: '2026년 감사 회고와 2027년 청년부 소망 이야기'
     },
     {

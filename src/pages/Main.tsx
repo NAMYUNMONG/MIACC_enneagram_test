@@ -187,7 +187,7 @@ export const Main: React.FC<MainProps> = ({
                         size={44}
                       />
                       <div className="hub-card-badges">
-                        <span className="hub-order-num">GUIDE</span>
+                        <span className="hub-order-num">03</span>
                         {!ENNEAGRAM_ENABLED && (
                           <span className="hub-status-pill locked">준비 중</span>
                         )}

@@ -130,7 +130,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
     setState((prev) => {
       const nextStage: TalkStageFilter =
         mode === 'all'
-          ? prev.stageFilter
+          ? 'ALL'
           : prev.stageFilter !== 'ALL' &&
               TALK_STAGE_MAP.get(prev.stageFilter)?.choiceType !== mode
             ? 'ALL'
@@ -227,7 +227,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="01 · 취향과 생각 나누기" />
+      <SubPageHeader onGoMain={onGoMain} title="05 · 취향과 생각 나누기" />
 
       {state.step !== 'setup' && (
         <div className="sub-back-bar">
@@ -255,49 +255,13 @@ export const TalkPage: React.FC<TalkPageProps> = ({
 
       {state.step === 'setup' && (
         <section className="card talk-setup-card">
+          {/* 바로 이동하는 레크리에이션 2종 */}
           <div className="setup-group">
             <div className="talk-hub-title-row">
-              <h2 className="setup-label">1. 대화 게임 선택 (4가지 게임 · 총 88문항)</h2>
-              <span className="talk-total-pill">88문항</span>
+              <h2 className="setup-label">바로 시작하는 레크리에이션</h2>
+              <span className="talk-total-pill">총 88문항 · 4가지 게임</span>
             </div>
-
             <div className="talk-four-games-grid">
-              <button
-                type="button"
-                aria-pressed={state.modeFilter === 'balance'}
-                className={`talk-game-card${state.modeFilter === 'balance' ? ' active' : ''}`}
-                style={
-                  state.modeFilter === 'balance'
-                    ? { borderColor: '#D97742', backgroundColor: '#FDF3EC' }
-                    : undefined
-                }
-                onClick={() => handleSelectMode('balance')}
-              >
-                <span className="talk-game-badge" style={{ color: '#D97742', backgroundColor: '#FDF3EC' }}>
-                  2지선다 · 30문항
-                </span>
-                <strong>밸런스 게임</strong>
-                <span>둘 중 하나를 고르고 이유를 나눠요</span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={state.modeFilter === 'cards'}
-                className={`talk-game-card${state.modeFilter === 'cards' ? ' active' : ''}`}
-                style={
-                  state.modeFilter === 'cards'
-                    ? { borderColor: '#2F7D6D', backgroundColor: '#EDF7F4' }
-                    : undefined
-                }
-                onClick={() => handleSelectMode('cards')}
-              >
-                <span className="talk-game-badge" style={{ color: '#2F7D6D', backgroundColor: '#EDF7F4' }}>
-                  4지선다 · 20문항
-                </span>
-                <strong>인생 질문 카드</strong>
-                <span>나를 돌아보고 깊이 있는 대화를 나눠요</span>
-              </button>
-
               <button
                 type="button"
                 className="talk-game-card is-standalone"
@@ -322,6 +286,48 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 <span>단톡방·라이브 방송 속 내 역할을 골라요</span>
               </button>
             </div>
+          </div>
+
+          {/* 선택형 대화 게임 (밸런스 · 인생 질문 · 전체 혼합) */}
+          <div className="setup-group">
+            <h2 className="setup-label">1. 선택형 대화 게임 고르기 (50문항)</h2>
+            <div className="talk-four-games-grid">
+              <button
+                type="button"
+                aria-pressed={state.modeFilter === 'balance'}
+                className={`talk-game-card${state.modeFilter === 'balance' ? ' active' : ''}`}
+                style={
+                  state.modeFilter === 'balance'
+                    ? { borderColor: '#D97742', backgroundColor: '#FDF3EC' }
+                    : undefined
+                }
+                onClick={() => handleSelectMode('balance')}
+              >
+                <span className="talk-game-badge" style={{ color: '#D97742', backgroundColor: '#FDF3EC' }}>
+                  {state.modeFilter === 'balance' ? '✓ 선택됨 · ' : ''}2지선다 · 30문항
+                </span>
+                <strong>밸런스 게임</strong>
+                <span>둘 중 하나를 고르고 이유를 나눠요</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={state.modeFilter === 'cards'}
+                className={`talk-game-card${state.modeFilter === 'cards' ? ' active' : ''}`}
+                style={
+                  state.modeFilter === 'cards'
+                    ? { borderColor: '#2F7D6D', backgroundColor: '#EDF7F4' }
+                    : undefined
+                }
+                onClick={() => handleSelectMode('cards')}
+              >
+                <span className="talk-game-badge" style={{ color: '#2F7D6D', backgroundColor: '#EDF7F4' }}>
+                  {state.modeFilter === 'cards' ? '✓ 선택됨 · ' : ''}4지선다 · 20문항
+                </span>
+                <strong>인생 질문 카드</strong>
+                <span>나를 돌아보고 깊이 있는 대화를 나눠요</span>
+              </button>
+            </div>
 
             <div className="talk-mixed-option-row">
               <button
@@ -330,51 +336,64 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 className={`pill-btn${state.modeFilter === 'all' ? ' active' : ''}`}
                 onClick={() => handleSelectMode('all')}
               >
-                {state.modeFilter === 'all' ? '✓ 선택됨 · ' : ''}전체 혼합 (밸런스 + 인생 질문 50문항 함께 진행)
+                {state.modeFilter === 'all' ? '✓ 선택됨 · ' : ''}전체 혼합 (밸런스 30 + 인생 질문 20 고르게 섞기)
               </button>
             </div>
           </div>
 
-          <div className="setup-group">
-            <h2 className="setup-label">2. 주제 단계 필터</h2>
-            <div className="filter-pill-row" role="radiogroup" aria-label="주제 단계 필터">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={state.stageFilter === 'ALL'}
-                className={`pill-btn${state.stageFilter === 'ALL' ? ' active' : ''}`}
-                onClick={() => handleSelectStage('ALL')}
-              >
-                전체 ({getFilteredPool(state.modeFilter, 'ALL').length})
-              </button>
-              {visibleStages.map((s) => {
-                const active = state.stageFilter === s.stage;
-                return (
-                  <button
-                    key={s.stage}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={`pill-btn${active ? ' active' : ''}`}
-                    style={
-                      active
-                        ? { backgroundColor: s.color, borderColor: s.color, color: '#fff' }
-                        : undefined
-                    }
-                    onClick={() => handleSelectStage(s.stage)}
-                  >
-                    {s.stage}단계 {s.name}
-                  </button>
-                );
-              })}
+          {/* 밸런스 게임 / 인생 질문 카드 선택 시에만 주제 단계 필터 표시 */}
+          {state.modeFilter !== 'all' && (
+            <div className="setup-group">
+              <h2 className="setup-label">2. 주제 단계 필터</h2>
+              <div className="filter-pill-row" role="radiogroup" aria-label="주제 단계 필터">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={state.stageFilter === 'ALL'}
+                  className={`pill-btn${state.stageFilter === 'ALL' ? ' active' : ''}`}
+                  onClick={() => handleSelectStage('ALL')}
+                >
+                  전체 ({getFilteredPool(state.modeFilter, 'ALL').length})
+                </button>
+                {visibleStages.map((s) => {
+                  const active = state.stageFilter === s.stage;
+                  return (
+                    <button
+                      key={s.stage}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`pill-btn${active ? ' active' : ''}`}
+                      style={
+                        active
+                          ? { backgroundColor: s.color, borderColor: s.color, color: '#fff' }
+                          : undefined
+                      }
+                      onClick={() => handleSelectStage(s.stage)}
+                    >
+                      {s.stage}단계 {s.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="setup-group">
-            <h2 className="setup-label">3. 문항 수 · 진행 순서</h2>
-            <div className="filter-pill-row" role="radiogroup" aria-label="문항 수 선택">
+            <h2 className="setup-label">
+              {state.modeFilter === 'all' ? '2. 진행 시간 · 순서 선택' : '3. 진행 시간 · 순서 선택'}
+            </h2>
+            <div className="filter-pill-row" role="radiogroup" aria-label="진행 시간 프로그램 선택">
               {countOptions.map((c) => {
                 const active = effectiveCount === c;
+                const label =
+                  c === 5
+                    ? '5분 프로그램 (5문항)'
+                    : c === 10
+                      ? '10분 프로그램 (10문항)'
+                      : c === 20
+                        ? '20분 프로그램 (20문항)'
+                        : `전체 진행 (${setupPoolSize}문항)`;
                 return (
                   <button
                     key={String(c)}
@@ -384,7 +403,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                     className={`pill-btn${active ? ' active' : ''}`}
                     onClick={() => handleSelectCount(c)}
                   >
-                    {c === 'ALL' ? `전체 (${setupPoolSize}개)` : `${c}개`}
+                    {label}
                   </button>
                 );
               })}
@@ -419,7 +438,10 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 : state.modeFilter === 'balance'
                   ? '밸런스 게임'
                   : '인생 질문 카드'}{' '}
-              · {effectiveCount === 'ALL' ? setupPoolSize : effectiveCount}문항 시작하기
+              ·{' '}
+              {effectiveCount === 'ALL'
+                ? `전체 ${setupPoolSize}문항 시작하기`
+                : `${effectiveCount}분 프로그램 시작하기`}
             </button>
             {progress.chosenCount > 0 && (
               <button

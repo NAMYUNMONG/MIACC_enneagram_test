@@ -130,10 +130,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
   const currentAns = state.answers[currentSit.id];
   const progress = useMemo(() => getBibleProgress(state), [state]);
   const resultRows = useMemo(() => getBibleResultRows(state), [state]);
-  const exportRows = useMemo(
-    () => resultRows.filter((r) => state.selectedForExport.includes(r.situation.id)),
-    [resultRows, state.selectedForExport]
-  );
 
   const handleSelectOption = (key: BibleOptionKey) => {
     setState((prev) => recordBibleAnswer(prev, currentSit.id, key));
@@ -157,18 +153,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
     }
   };
 
-  const handleToggleExport = (id: string) => {
-    setState((prev) => {
-      const exists = prev.selectedForExport.includes(id);
-      return {
-        ...prev,
-        selectedForExport: exists
-          ? prev.selectedForExport.filter((x) => x !== id)
-          : [...prev.selectedForExport, id]
-      };
-    });
-  };
-
   const handleRestart = () => {
     const ok = window.confirm('성경 인물 현대생활 시뮬레이션 기록을 초기화할까요?');
     if (!ok) return;
@@ -178,7 +162,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="01 · 성경 인물 현대생활" />
+      <SubPageHeader onGoMain={onGoMain} title="05 · 성경 인물 현대생활" />
 
       <div className="sub-back-bar">
         <button type="button" className="btn-text" onClick={onGoTalk}>
@@ -188,7 +172,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
 
       <ActivityIntroBanner
         slug="talk"
-        order="01-4"
+        order="05-4"
         title="성경 인물 현대생활 시뮬레이션"
         accent={ACCENT}
         duration="5~10분"
@@ -346,31 +330,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
         </section>
       ) : (
         <>
-          <section className="card">
-            <h2>결과 카드에 담을 역할 선택</h2>
-            <p className="section-sub">내가 체크한 역할만 아래 결과 카드에 표시됩니다.</p>
-            <div className="export-select-list">
-              {resultRows.map((row) => {
-                const checked = state.selectedForExport.includes(row.situation.id);
-                return (
-                  <label key={row.situation.id} className="check-label export-check-row">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => handleToggleExport(row.situation.id)}
-                    />
-                    <span>
-                      <strong>
-                        {row.situation.id} {row.situation.shortLabel}
-                      </strong>{' '}
-                      · {row.chosenText}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </section>
-
           <div
             className="card export-result-sheet"
             style={{ borderTop: `6px solid ${ACCENT}` }}
@@ -378,25 +337,21 @@ export const BiblePage: React.FC<BiblePageProps> = ({
             <div className="sheet-header">
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
               <h2>성경 인물 현대생활 · 내가 고른 역할</h2>
-              <p className="sheet-meta">선택한 상황 {exportRows.length}개</p>
+              <p className="sheet-meta">선택한 상황 {resultRows.length}개</p>
             </div>
 
-            {exportRows.length === 0 ? (
-              <p className="muted-text">위 목록에서 카드에 담을 역할을 하나 이상 선택해 주세요.</p>
-            ) : (
-              <ul className="talk-export-list">
-                {exportRows.map((row) => (
-                  <li key={row.situation.id} className="talk-export-item">
-                    <div className="talk-export-meta">
-                      <span className="talk-export-num" style={{ color: row.situation.accent }}>
-                        {row.situation.id} · {row.situation.shortLabel}
-                      </span>
-                    </div>
-                    <p className="talk-export-answer">{row.chosenText}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="talk-export-list">
+              {resultRows.map((row) => (
+                <li key={row.situation.id} className="talk-export-item">
+                  <div className="talk-export-meta">
+                    <span className="talk-export-num" style={{ color: row.situation.accent }}>
+                      {row.situation.id} · {row.situation.shortLabel}
+                    </span>
+                  </div>
+                  <p className="talk-export-answer">{row.chosenText}</p>
+                </li>
+              ))}
+            </ul>
 
             <p className="sheet-footer-note">
               함께하면 재미있을 조합은? · 신앙이나 지식을 평가하지 않는 상상 대화 카드입니다.

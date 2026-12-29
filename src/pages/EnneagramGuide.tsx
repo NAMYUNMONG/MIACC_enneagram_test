@@ -14,12 +14,14 @@ interface EnneagramGuideProps {
   session: PersistedSession | null;
   onGoMain: () => void;
   onGoTest: () => void;
+  onGoNext?: () => void;
 }
 
 export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
   session,
   onGoMain,
-  onGoTest
+  onGoTest,
+  onGoNext
 }) => {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
 
@@ -35,7 +37,6 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
   const [selectedType, setSelectedType] = useState<EnneagramTypeId>(
     detectedTypes[0] ?? 1
   );
-  const [checkedByType, setCheckedByType] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -43,17 +44,12 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
 
   const activeProfile = TYPE_MAP[selectedType];
 
-  const toggleCheck = (typeId: EnneagramTypeId, idx: number) => {
-    const key = `${typeId}_${idx}`;
-    setCheckedByType((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
   return (
     <main className="page-container wide-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="에니어그램 나눔 · 성장 가이드" />
+      <SubPageHeader onGoMain={onGoMain} title="03 · 에니어그램 나눔 · 성장 가이드" />
 
       <section className="card sharing-hero-card">
-        <div className="hero-badge">에니어그램 나눔 · 유형별 성장 가이드</div>
+        <div className="hero-badge">PROGRAM 03 · 에니어그램 나눔 · 유형별 성장 가이드</div>
         <h1 ref={headingRef} tabIndex={-1} className="result-main-title">
           유형별 실천 체크리스트와 자기성찰 질문
         </h1>
@@ -122,23 +118,10 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
             <span className="panel-label" style={{ color: activeProfile.color }}>
               이번 주 실천 체크리스트
             </span>
-            <ul className="checklist">
-              {activeProfile.growthGuide.weeklyChecklist.map((item, idx) => {
-                const key = `${activeProfile.id}_${idx}`;
-                const checked = Boolean(checkedByType[key]);
-                return (
-                  <li key={idx}>
-                    <label className="check-label">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleCheck(activeProfile.id, idx)}
-                      />
-                      <span className={checked ? 'checked-text' : ''}>{item}</span>
-                    </label>
-                  </li>
-                );
-              })}
+            <ul className="reflection-list">
+              {activeProfile.growthGuide.weeklyChecklist.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
             </ul>
           </div>
 
@@ -163,9 +146,15 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
           <button type="button" className="btn btn-secondary" onClick={onGoTest}>
             에니어그램 검사 페이지
           </button>
-          <button type="button" className="btn btn-primary" onClick={onGoMain}>
-            프로그램 목록으로 돌아가기
-          </button>
+          {onGoNext ? (
+            <button type="button" className="btn btn-primary" onClick={onGoNext}>
+              다음 프로그램: 04 나의 인생 포트폴리오 →
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary" onClick={onGoMain}>
+              프로그램 목록으로 돌아가기
+            </button>
+          )}
         </div>
       </section>
     </main>

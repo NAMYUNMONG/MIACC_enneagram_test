@@ -49,17 +49,17 @@ describe('V3 첫 화면 5개 프로그램 카탈로그 및 진행 가이드', ()
   it('송구영신 나눔 포함 총 5개 프로그램 순서·경로·진행 가이드 확인', () => {
     expect(ACTIVITY_CATALOG).toHaveLength(5);
     expect(ACTIVITY_CATALOG.map((c) => c.id)).toEqual([
-      'talk',
-      'enneagram',
       'manual',
+      'enneagram',
       'portfolio',
+      'talk',
       'sharing'
     ]);
     expect(ACTIVITY_CATALOG.map((c) => c.path)).toEqual([
-      '#/talk',
-      '#/intro',
       '#/manual',
+      '#/intro',
       '#/portfolio',
+      '#/talk',
       '#/sharing'
     ]);
     expect(getFacilitatorTimeline(true).length).toBeGreaterThan(

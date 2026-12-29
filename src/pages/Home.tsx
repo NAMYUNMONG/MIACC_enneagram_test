@@ -112,7 +112,7 @@ export const Home: React.FC<HomeProps> = ({
 
           {onGoNext && (
             <button type="button" className="btn btn-secondary" onClick={onGoNext}>
-              다음 프로그램: 03 나의 사용설명서 →
+              다음 프로그램: 03 에니어그램 나눔 · 성장 가이드 →
             </button>
           )}
 

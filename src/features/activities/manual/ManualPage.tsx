@@ -141,7 +141,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="03 · 나의 사용설명서" />
+      <SubPageHeader onGoMain={onGoMain} title="01 · 나의 사용설명서" />
 
       <ActivityIntroBanner
         slug="manual"

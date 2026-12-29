@@ -201,7 +201,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="01 · 가장 그럴 것 같은 사람" />
+      <SubPageHeader onGoMain={onGoMain} title="05 · 가장 그럴 것 같은 사람" />
 
       <div className="sub-back-bar">
         <button
@@ -218,7 +218,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
       <ActivityIntroBanner
         slug="talk"
-        order="01-3"
+        order="05-3"
         title="가장 그럴 것 같은 사람"
         accent={ACCENT}
         duration="5~10분"
@@ -238,7 +238,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
               className="btn btn-primary"
               onClick={() => handleStart({ category: 'ALL', count: 5, order: 'random' })}
             >
-              5문항 빠른 시작 (추천 · 5~10분)
+              5분 프로그램 빠른 시작 (5문항 · 추천)
             </button>
           </div>
 
@@ -278,10 +278,16 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
           </div>
 
           <div className="setup-group">
-            <h2 className="setup-label">2. 문항 수 · 진행 순서</h2>
-            <div className="filter-pill-row" role="radiogroup" aria-label="문항 수 선택">
+            <h2 className="setup-label">2. 진행 시간 · 순서 선택</h2>
+            <div className="filter-pill-row" role="radiogroup" aria-label="진행 시간 프로그램 선택">
               {countOptions.map((c) => {
                 const active = effectiveCount === c;
+                const label =
+                  c === 5
+                    ? '5분 프로그램 (5문항)'
+                    : c === 10
+                      ? '10분 프로그램 (10문항)'
+                      : `전체 진행 (${poolSize}문항)`;
                 return (
                   <button
                     key={String(c)}
@@ -291,7 +297,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
                     className={`pill-btn${active ? ' active' : ''}`}
                     onClick={() => setState((prev) => ({ ...prev, countOption: c }))}
                   >
-                    {c === 'ALL' ? `전체 (${poolSize}개)` : `${c}개`}
+                    {label}
                   </button>
                 );
               })}
@@ -321,7 +327,9 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
           <div className="funnel-nav-row">
             <button type="button" className="btn btn-primary" onClick={() => handleStart()}>
-              선택 조건으로 시작 ({effectiveCount === 'ALL' ? poolSize : effectiveCount}문항)
+              {effectiveCount === 'ALL'
+                ? `전체 ${poolSize}문항 시작하기`
+                : `${effectiveCount}분 프로그램 시작하기 (${effectiveCount}문항)`}
             </button>
             <button
               type="button"

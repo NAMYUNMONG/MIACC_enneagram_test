@@ -79,13 +79,13 @@ export const Sharing: React.FC<SharingProps> = ({ onGoMain }) => {
 
   return (
     <main className="page-container wide-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="05 · 송구영신 나눔" />
+      <SubPageHeader onGoMain={onGoMain} title="06 · 송구영신 나눔" />
 
       {/* 송구영신 나눔 질문 카드 */}
       <section className="card songgu-section-card">
         <div className="songgu-head-row">
           <div>
-            <div className="hero-badge">PROGRAM 05 · 송구영신(送舊迎新) 나눔</div>
+            <div className="hero-badge">PROGRAM 06 · 송구영신(送舊迎新) 나눔</div>
             <h1 ref={headingRef} tabIndex={-1} className="result-main-title">
               2026년을 보내고, 2027년을 맞이하며
             </h1>

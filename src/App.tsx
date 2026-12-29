@@ -263,8 +263,8 @@ export const App: React.FC = () => {
           onGoMain={() => navigateTo('main')}
           onOpenLikely={() => navigateTo('likely')}
           onOpenBible={() => navigateTo('bible')}
-          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
-          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
+          onGoNext={() => navigateTo('sharing')}
+          nextProgramLabel="06 송구영신 나눔"
         />
       )}
 
@@ -275,8 +275,8 @@ export const App: React.FC = () => {
             setTalkOpenSetup(true);
             navigateTo('talk');
           }}
-          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
-          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
+          onGoNext={() => navigateTo('sharing')}
+          nextProgramLabel="06 송구영신 나눔"
         />
       )}
 
@@ -287,24 +287,24 @@ export const App: React.FC = () => {
             setTalkOpenSetup(true);
             navigateTo('talk');
           }}
-          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
-          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
+          onGoNext={() => navigateTo('sharing')}
+          nextProgramLabel="06 송구영신 나눔"
         />
       )}
 
       {view === 'manual' && (
         <ManualPage
           onGoMain={() => navigateTo('main')}
-          onGoNext={() => navigateTo('portfolio')}
-          nextProgramLabel="04 나의 인생 포트폴리오"
+          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'portfolio')}
+          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '04 나의 인생 포트폴리오'}
         />
       )}
 
       {view === 'portfolio' && (
         <PortfolioPage
           onGoMain={() => navigateTo('main')}
-          onGoNext={() => navigateTo('sharing')}
-          nextProgramLabel="05 송구영신 나눔"
+          onGoNext={() => navigateTo('talk')}
+          nextProgramLabel="05 취향과 생각 나누기"
         />
       )}
 
@@ -315,6 +315,7 @@ export const App: React.FC = () => {
           session={session}
           onGoMain={() => navigateTo('main')}
           onGoTest={() => navigateTo('home')}
+          onGoNext={() => navigateTo('portfolio')}
         />
       )}
 
@@ -324,7 +325,7 @@ export const App: React.FC = () => {
           storageAvailable={storageAvailable}
           corruptedNotice={corruptedNotice}
           onGoMain={() => navigateTo('main')}
-          onGoNext={() => navigateTo('manual')}
+          onGoNext={() => navigateTo('enneagram-guide')}
           onStartNew={handleStartNew}
           onResume={handleResume}
           onViewResult={handleViewResult}
