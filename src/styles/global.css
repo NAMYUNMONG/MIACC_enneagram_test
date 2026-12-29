@@ -1889,3 +1889,25 @@ body {
   line-height: 1.55;
   word-break: keep-all;
 }
+
+/* 비활성화된 포털 카드 스타일 */
+.portal-card.is-disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  background: var(--surface-soft);
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
+}
+
+.portal-card.is-disabled:hover {
+  transform: none;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.portal-status.locked {
+  color: var(--text-muted);
+  background: #e9ece9;
+  border-color: #d2d8d3;
+}

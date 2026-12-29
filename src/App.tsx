@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { QUESTIONS, TEST_VERSION, validateAnswers } from './lib/score';
 import { createStratifiedOrder } from './lib/shuffle';
 import { clearSession, loadSession, saveSession } from './lib/storage';
+import { ENNEAGRAM_ENABLED } from './lib/featureFlags';
 import type { AppStep, PersistedSession, ScoreValue } from './lib/types';
 import { Main } from './pages/Main';
 import { Home } from './pages/Home';
@@ -39,8 +40,14 @@ export const App: React.FC = () => {
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
 
   const resolveAllowedStep = (requested: AppStep, s: PersistedSession | null): AppStep => {
-    if (requested === 'sharing' || requested === 'home' || requested === 'main') {
+    if (requested === 'sharing' || requested === 'main') {
       return requested;
+    }
+    if (!ENNEAGRAM_ENABLED) {
+      return 'main';
+    }
+    if (requested === 'home') {
+      return 'home';
     }
     if (requested === 'result') {
       return s && validateAnswers(s.answers).valid ? 'result' : 'main';
