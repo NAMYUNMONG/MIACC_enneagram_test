@@ -13,7 +13,6 @@ import {
 import {
   createInitialManualState,
   getAnsweredManualRows,
-  getSelectedManualRows,
   isValidManualState,
   selectManualPass,
   toggleManualOption,
@@ -75,7 +74,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({
   const hasAnswerOnCurrent = currentSelectedKeys.length > 0 || isPassed;
 
   const answeredRows = useMemo(() => getAnsweredManualRows(state.answers), [state.answers]);
-  const selectedCardRows = useMemo(() => getSelectedManualRows(state), [state]);
 
   const scheduleAutoAdvance = (fromIndex: number) => {
     cancelAutoAdvance();
@@ -131,18 +129,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({
   const handleJumpIndex = (idx: number) => {
     cancelAutoAdvance();
     setState((prev) => ({ ...prev, currentIndex: idx }));
-  };
-
-  const handleToggleCardRow = (qid: string) => {
-    setState((prev) => {
-      const exists = prev.selectedForCard.includes(qid);
-      return {
-        ...prev,
-        selectedForCard: exists
-          ? prev.selectedForCard.filter((id) => id !== qid)
-          : [...prev.selectedForCard, qid]
-      };
-    });
   };
 
   const handleRestart = () => {
@@ -296,30 +282,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({
         </section>
       ) : (
         <>
-          <section className="card">
-            <h2>공유할 행 선택</h2>
-            <p className="section-sub">
-              내가 선택한 항목만 아래 사용설명서 카드에 표시됩니다.
-            </p>
-            <div className="export-select-list">
-              {answeredRows.map((row) => {
-                const checked = state.selectedForCard.includes(row.question.id);
-                return (
-                  <label key={row.question.id} className="check-label export-check-row">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => handleToggleCardRow(row.question.id)}
-                    />
-                    <span>
-                      <strong>{row.question.title}</strong> · {row.formattedLine}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </section>
-
           <div
             className="card export-result-sheet manual-sheet"
             style={{ borderTop: `6px solid ${META.accent}` }}
@@ -328,22 +290,18 @@ export const ManualPage: React.FC<ManualPageProps> = ({
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
               <h2>나의 사용설명서</h2>
               <p className="sheet-meta">
-                나와 편하게 지내는 방법 · 선택 항목 {selectedCardRows.length}개
+                나와 편하게 지내는 방법 · 선택 항목 {answeredRows.length}개
               </p>
             </div>
 
-            {selectedCardRows.length === 0 ? (
-              <p className="muted-text">위 목록에서 카드에 담을 행을 하나 이상 선택해 주세요.</p>
-            ) : (
-              <dl className="manual-spec-list">
-                {selectedCardRows.map((row) => (
-                  <div key={row.question.id} className="manual-spec-item">
-                    <dt style={{ color: META.accent }}>{row.question.title}</dt>
-                    <dd>{row.formattedLine}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
+            <dl className="manual-spec-list">
+              {answeredRows.map((row) => (
+                <div key={row.question.id} className="manual-spec-item">
+                  <dt style={{ color: META.accent }}>{row.question.title}</dt>
+                  <dd>{row.formattedLine}</dd>
+                </div>
+              ))}
+            </dl>
 
             <p className="sheet-footer-note">
               서로를 편하게 이해하고 배려하기 위해 내가 직접 고른 문구 모음입니다.

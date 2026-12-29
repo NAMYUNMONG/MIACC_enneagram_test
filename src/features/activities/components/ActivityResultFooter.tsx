@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { shareProgramStartLink } from '../shareAndExport';
+import React from 'react';
 
 interface ActivityResultFooterProps {
-  programTitle: string;
-  programHashPath: string;
+  programTitle?: string;
+  programHashPath?: string;
   sharingQuestions?: string[];
   onGoMain: () => void;
   onGoNext?: () => void;
@@ -14,8 +13,6 @@ interface ActivityResultFooterProps {
 }
 
 export const ActivityResultFooter: React.FC<ActivityResultFooterProps> = ({
-  programTitle,
-  programHashPath,
   sharingQuestions,
   onGoMain,
   onGoNext,
@@ -24,19 +21,6 @@ export const ActivityResultFooter: React.FC<ActivityResultFooterProps> = ({
   onEdit,
   editLabel = '되돌아가 수정하기'
 }) => {
-  const [shareMsg, setShareMsg] = useState('');
-  const [manualUrl, setManualUrl] = useState<string | null>(null);
-
-  const handleShareLink = async () => {
-    setShareMsg('');
-    setManualUrl(null);
-    const outcome = await shareProgramStartLink(programTitle, programHashPath);
-    setShareMsg(outcome.message);
-    if (outcome.status === 'manual') {
-      setManualUrl(outcome.url);
-    }
-  };
-
   return (
     <div className="act-footer-stack">
       {sharingQuestions && sharingQuestions.length > 0 && (
@@ -51,34 +35,6 @@ export const ActivityResultFooter: React.FC<ActivityResultFooterProps> = ({
       )}
 
       <section className="card act-actions-card">
-        <div className="act-action-primary-row">
-          <button type="button" className="btn btn-secondary" onClick={handleShareLink}>
-            프로그램 시작 링크 공유
-          </button>
-        </div>
-
-        <p className="act-privacy-micro">
-          링크 공유는 개인 답변이 없는 프로그램 시작 주소만 전달합니다. 결과는 이 기기에만 남으며
-          다른 사람에게 자동 전달되지 않습니다.
-        </p>
-
-        {shareMsg && (
-          <p className="inline-status" role="status">
-            {shareMsg}
-          </p>
-        )}
-
-        {manualUrl && (
-          <input
-            type="text"
-            readOnly
-            value={manualUrl}
-            aria-label="프로그램 시작 주소 수동 복사"
-            className="manual-copy-input"
-            onFocus={(e) => e.currentTarget.select()}
-          />
-        )}
-
         {onGoNext && nextProgramLabel && (
           <div className="act-next-program-row">
             <button type="button" className="btn btn-primary" onClick={onGoNext}>
@@ -100,6 +56,10 @@ export const ActivityResultFooter: React.FC<ActivityResultFooterProps> = ({
             다시 하기
           </button>
         </div>
+
+        <p className="act-privacy-micro">
+          결과는 이 기기에만 남으며 다른 사람에게 자동 전달되지 않습니다.
+        </p>
       </section>
     </div>
   );

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ENNEAGRAM_ENABLED } from '../lib/featureFlags';
 import { SubPageHeader } from '../components/SubPageHeader';
 
 interface SharingGroup {
@@ -56,10 +55,9 @@ const ALL_SONGGU_QUESTIONS = SONGGU_YEONGSHIN_GROUPS.flatMap((g) =>
 
 interface SharingProps {
   onGoMain: () => void;
-  onGoEnneagramGuide?: () => void;
 }
 
-export const Sharing: React.FC<SharingProps> = ({ onGoMain, onGoEnneagramGuide }) => {
+export const Sharing: React.FC<SharingProps> = ({ onGoMain }) => {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const [pickedCardIdx, setPickedCardIdx] = useState<number | null>(null);
 
@@ -142,26 +140,6 @@ export const Sharing: React.FC<SharingProps> = ({ onGoMain, onGoEnneagramGuide }
               </ol>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* 마무리 축복 제안 및 목록 복귀 */}
-      <section className="card sharing-blessing-card">
-        <span className="hero-badge">마무리 축복 · 선택 나눔</span>
-        <h2>오늘 옆 사람에게 전하고 싶은 축복 한마디</h2>
-        <p className="section-sub">
-          모임을 마치며 옆 사람에게 따뜻한 격려나 2027년을 위한 짧은 축복 한마디를 건네어
-          보세요. 말로 전하거나 조용히 마음으로 기도하며 마무리해도 좋습니다.
-        </p>
-        <div className="funnel-nav-row mt-16">
-          {ENNEAGRAM_ENABLED && onGoEnneagramGuide && (
-            <button type="button" className="btn btn-secondary" onClick={onGoEnneagramGuide}>
-              에니어그램 나눔 · 성장 가이드 보기
-            </button>
-          )}
-          <button type="button" className="btn btn-primary" onClick={onGoMain}>
-            프로그램 목록으로 돌아가기
-          </button>
         </div>
       </section>
     </main>

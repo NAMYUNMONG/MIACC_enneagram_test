@@ -308,12 +308,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      {view === 'sharing' && (
-        <Sharing
-          onGoMain={() => navigateTo('main')}
-          onGoEnneagramGuide={() => navigateTo('enneagram-guide')}
-        />
-      )}
+      {view === 'sharing' && <Sharing onGoMain={() => navigateTo('main')} />}
 
       {view === 'enneagram-guide' && ENNEAGRAM_ENABLED && (
         <EnneagramGuide

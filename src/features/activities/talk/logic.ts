@@ -78,8 +78,33 @@ export function buildTalkDeck(
   orderMode: TalkOrderMode,
   rng: () => number = Math.random
 ): string[] {
-  const pool = getFilteredPool(modeFilter, stageFilter).map((q) => q.id);
-  const ordered = orderMode === 'random' ? shuffleStrings(pool, rng) : pool;
+  const poolQuestions = getFilteredPool(modeFilter, stageFilter);
+  let ordered: string[];
+
+  if (orderMode === 'random') {
+    ordered = shuffleStrings(
+      poolQuestions.map((q) => q.id),
+      rng
+    );
+  } else if (modeFilter === 'all' && stageFilter === 'ALL') {
+    // 전체 혼합 + 다 같이 같은 순서: 1~5단계에서 한 문항씩 번갈아 배치해 5/10/20개 선택 시에도 2·4지선다가 고르게 섞임
+    const buckets: Record<number, string[]> = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    for (const q of poolQuestions) {
+      buckets[q.stage].push(q.id);
+    }
+    ordered = [];
+    const maxLen = Math.max(...Object.values(buckets).map((b) => b.length));
+    for (let i = 0; i < maxLen; i++) {
+      for (const stage of [1, 2, 3, 4, 5]) {
+        if (buckets[stage][i]) {
+          ordered.push(buckets[stage][i]);
+        }
+      }
+    }
+  } else {
+    ordered = poolQuestions.map((q) => q.id);
+  }
+
   if (countOption === 'ALL' || countOption >= ordered.length) {
     return ordered;
   }

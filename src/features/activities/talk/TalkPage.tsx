@@ -330,7 +330,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 className={`pill-btn${state.modeFilter === 'all' ? ' active' : ''}`}
                 onClick={() => handleSelectMode('all')}
               >
-                전체 혼합 (밸런스 + 인생 질문 50문항 함께 진행)
+                {state.modeFilter === 'all' ? '✓ 선택됨 · ' : ''}전체 혼합 (밸런스 + 인생 질문 50문항 함께 진행)
               </button>
             </div>
           </div>
@@ -414,7 +414,12 @@ export const TalkPage: React.FC<TalkPageProps> = ({
 
           <div className="funnel-nav-row mt-16">
             <button type="button" className="btn btn-primary" onClick={handleStart}>
-              {effectiveCount === 'ALL' ? setupPoolSize : effectiveCount}문항 시작하기
+              {state.modeFilter === 'all'
+                ? '전체 혼합'
+                : state.modeFilter === 'balance'
+                  ? '밸런스 게임'
+                  : '인생 질문 카드'}{' '}
+              · {effectiveCount === 'ALL' ? setupPoolSize : effectiveCount}문항 시작하기
             </button>
             {progress.chosenCount > 0 && (
               <button
