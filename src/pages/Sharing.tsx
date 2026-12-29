@@ -10,11 +10,57 @@ const TYPE_MAP = Object.fromEntries(
   TYPE_PROFILES.map((p) => [p.id, p])
 ) as Record<EnneagramTypeId, TypeProfile>;
 
-const COMMON_SHARING_QUESTIONS = [
-  '검사 결과에서 내 평소 모습과 가장 닮았다고 느낀 부분과, 의외였던 부분은 무엇인가요?',
-  '올해 유독 지치거나 스트레스를 받았을 때 나타났던 나의 패턴은 어떤 모습이었나요?',
-  '내년에 공동체와 일상 속에서 더 살려보고 싶은 나의 강점 한 가지는 무엇인가요?'
+interface SharingGroup {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  accent: string;
+  questions: string[];
+}
+
+const SONGGU_YEONGSHIN_GROUPS: SharingGroup[] = [
+  {
+    id: 'songgu',
+    badge: '送舊 · 2026년을 보내며',
+    title: '감사와 쉼표로 돌아보는 올해',
+    subtitle: '묵은해를 따뜻하게 정리하며 마음의 짐을 내려놓는 질문입니다.',
+    accent: '#496FAE',
+    questions: [
+      '내 2026년을 한 단어(또는 노래 제목)로 요약한다면 무엇이고, 그 이유는 무엇인가요?',
+      '돌아보니 ‘이때 참 지켜주셨다’ 싶었던 감사한 순간이나 나를 버티게 해준 것은 무엇이었나요?',
+      '올해까지만 하고 2026년에 두고 가고 싶은 걱정·미련·습관 한 가지가 있다면 무엇인가요?'
+    ]
+  },
+  {
+    id: 'yeongsin',
+    badge: '迎新 · 2027년을 맞으며',
+    title: '소망과 설렘으로 여는 새해',
+    subtitle: '거창한 계획보다 마음을 설레게 하는 새해의 방향을 나눠 보세요.',
+    accent: '#529D89',
+    questions: [
+      '2027년에 꼭 해보고 싶은 나만의 ‘소소한 버킷리스트’ 1~2가지는 무엇인가요?',
+      '2027년을 채우고 싶은 ‘한 단어(키워드)’는 무엇인가요?',
+      '내년 이맘때의 나에게 미리 건네고 싶은 응원 한 문장은 무엇인가요?'
+    ]
+  },
+  {
+    id: 'youth2027',
+    badge: '공동체 · 2027년 청년부',
+    title: '함께 꿈꾸는 2027년 청년부 활동과 기도',
+    subtitle: '새해 우리 청년부가 함께 만들어 가고 싶은 모습과 기도를 나눕니다.',
+    accent: '#D9829B',
+    questions: [
+      '2027년에 우리 청년부가 꼭 함께 해봤으면 하는 주요 활동(수련회, 소모임, 봉사, 말씀·찬양 모임, 친교·야외활동 등)이 있다면 무엇인가요?',
+      '내년 우리 청년부가 서로에게 어떤 분위기, 어떤 공동체가 되면 좋을까요?',
+      '옆 사람에게 ‘올해 수고했어’ 한 마디를 전하고, 2027년 기도제목 1가지를 나누어 함께 기도해 보세요.'
+    ]
+  }
 ];
+
+const ALL_SONGGU_QUESTIONS = SONGGU_YEONGSHIN_GROUPS.flatMap((g) =>
+  g.questions.map((text) => ({ badge: g.badge, accent: g.accent, text }))
+);
 
 interface SharingProps {
   session: PersistedSession | null;
@@ -37,6 +83,7 @@ export const Sharing: React.FC<SharingProps> = ({ session, onGoMain }) => {
     detectedTypes[0] ?? 1
   );
   const [checkedByType, setCheckedByType] = useState<Record<string, boolean>>({});
+  const [pickedCardIdx, setPickedCardIdx] = useState<number | null>(null);
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -49,18 +96,90 @@ export const Sharing: React.FC<SharingProps> = ({ session, onGoMain }) => {
     setCheckedByType((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const handleDrawRandomQuestion = () => {
+    const total = ALL_SONGGU_QUESTIONS.length;
+    let next = Math.floor(Math.random() * total);
+    if (total > 1 && next === pickedCardIdx) {
+      next = (next + 1) % total;
+    }
+    setPickedCardIdx(next);
+  };
+
+  const pickedCard =
+    pickedCardIdx !== null ? ALL_SONGGU_QUESTIONS[pickedCardIdx] : null;
+
   return (
     <main className="page-container wide-container" id="main-content">
       <SubPageHeader onGoMain={onGoMain} title="나눔 페이지" />
 
+      {/* 파트 1: 송구영신 나눔 질문 카드 */}
+      <section className="card songgu-section-card">
+        <div className="songgu-head-row">
+          <div>
+            <div className="hero-badge">송구영신(送舊迎新) 나눔 카드</div>
+            <h1 ref={headingRef} tabIndex={-1} className="result-main-title">
+              2026년을 보내고, 2027년을 맞이하며
+            </h1>
+            <p className="section-sub">
+              한 해를 감사로 마무리하고, 새해의 소망과 2027년 청년부 활동을 함께 그려 보는
+              나눔 질문입니다.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-random-draw"
+            onClick={handleDrawRandomQuestion}
+          >
+            질문 카드 랜덤 뽑기
+          </button>
+        </div>
+
+        {pickedCard && (
+          <div
+            className="random-picked-card"
+            style={{ borderLeftColor: pickedCard.accent }}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="random-picked-badge" style={{ color: pickedCard.accent }}>
+              뽑힌 질문 · {pickedCard.badge}
+            </span>
+            <p className="random-picked-text">“{pickedCard.text}”</p>
+          </div>
+        )}
+
+        <div className="songgu-cards-grid">
+          {SONGGU_YEONGSHIN_GROUPS.map((group) => (
+            <article
+              key={group.id}
+              className="songgu-card"
+              style={{ borderTop: `4px solid ${group.accent}` }}
+            >
+              <span
+                className="songgu-card-badge"
+                style={{ backgroundColor: `${group.accent}18`, color: group.accent }}
+              >
+                {group.badge}
+              </span>
+              <h2>{group.title}</h2>
+              <p className="songgu-card-sub">{group.subtitle}</p>
+              <ol className="songgu-question-list">
+                {group.questions.map((q, idx) => (
+                  <li key={idx}>{q}</li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 파트 2: 에니어그램 유형별 성찰 질문 & 성장 가이드 */}
       <section className="card sharing-hero-card">
-        <div className="hero-badge">모임 나눔 가이드 · 나를 위한 성장 가이드</div>
-        <h1 ref={headingRef} tabIndex={-1} className="result-main-title">
-          유형별 성찰 질문과 실천 나눔
-        </h1>
+        <div className="hero-badge">에니어그램 나눔 · 유형별 성장 가이드</div>
+        <h2>유형별 실천 체크리스트와 자기성찰 질문</h2>
         <p className="section-sub">
-          아래에서 1~9번 유형을 선택하면 각 유형의 실천 체크리스트와 자기성찰 질문을 확인할 수
-          있습니다. 서로의 결과를 보며 편안하게 이야기를 나누어 보세요.
+          아래에서 1~9번 유형을 선택하면 각 유형의 실천 체크리스트, 자기성찰 질문, 서로의
+          사용설명서를 보며 이야기를 나눌 수 있습니다.
         </p>
 
         {detectedTypes.length > 0 && (
@@ -100,7 +219,11 @@ export const Sharing: React.FC<SharingProps> = ({ session, onGoMain }) => {
         </div>
       </section>
 
-      <section className="card" role="tabpanel" aria-label={`${activeProfile.id}번 ${activeProfile.name} 나눔 내용`}>
+      <section
+        className="card"
+        role="tabpanel"
+        aria-label={`${activeProfile.id}번 ${activeProfile.name} 나눔 내용`}
+      >
         <div className="sharing-type-head">
           <TypeSymbolSvg type={activeProfile.id} color={activeProfile.color} size={68} />
           <div>
@@ -155,18 +278,6 @@ export const Sharing: React.FC<SharingProps> = ({ session, onGoMain }) => {
           <span className="panel-label">주변 사람이 도울 수 있는 방법 (서로의 사용설명서)</span>
           <p>{activeProfile.relationships.howOthersCanHelp}</p>
         </div>
-      </section>
-
-      <section className="card">
-        <h2>함께 나누기 좋은 공통 질문</h2>
-        <p className="section-sub">
-          유형과 관계없이 모임원 모두가 돌아가며 답해 볼 수 있는 연말 회고 질문입니다.
-        </p>
-        <ol className="reflection-list">
-          {COMMON_SHARING_QUESTIONS.map((q, idx) => (
-            <li key={idx}>{q}</li>
-          ))}
-        </ol>
       </section>
     </main>
   );
