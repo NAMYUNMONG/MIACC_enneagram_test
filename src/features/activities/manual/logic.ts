@@ -33,10 +33,10 @@ export function createInitialManualState(): ManualState {
 }
 
 /**
- * 보기(A~D) 토글:
- * - 최대 2개까지 선택 가능
+ * 보기(A~D) 단일 선택:
+ * - 다른 보기를 누르면 즉시 새 보기 1개로 교체
+ * - 이미 선택된 보기를 다시 누르면 선택 해제
  * - 'PASS' 상태였다면 PASS를 해제하고 해당 보기 1개 선택으로 전환
- * - 2개 초과 시도 시 limitReached=true 반환
  */
 export function toggleManualOption(
   state: ManualState,
@@ -50,38 +50,26 @@ export function toggleManualOption(
   const prevAns = state.answers[questionId];
   const currentList: ManualOptionKey[] = Array.isArray(prevAns) ? prevAns : [];
 
-  if (currentList.includes(optKey)) {
-    const nextList = currentList.filter((k) => k !== optKey);
+  if (currentList.length === 1 && currentList[0] === optKey) {
     const nextAnswers = { ...state.answers };
-    const nextSelected = new Set(state.selectedForCard);
-    if (nextList.length === 0) {
-      delete nextAnswers[questionId];
-      nextSelected.delete(questionId);
-    } else {
-      nextAnswers[questionId] = nextList;
-    }
+    delete nextAnswers[questionId];
     return {
       state: {
         ...state,
         answers: nextAnswers,
-        selectedForCard: Array.from(nextSelected)
+        selectedForCard: state.selectedForCard.filter((id) => id !== questionId)
       },
       limitReached: false
     };
   }
 
-  if (currentList.length >= MANUAL_MAX_PICKS) {
-    return { state, limitReached: true };
-  }
-
-  const nextList = [...currentList, optKey];
   const nextSelected = new Set(state.selectedForCard);
   nextSelected.add(questionId);
 
   return {
     state: {
       ...state,
-      answers: { ...state.answers, [questionId]: nextList },
+      answers: { ...state.answers, [questionId]: [optKey] },
       selectedForCard: Array.from(nextSelected)
     },
     limitReached: false

@@ -7,13 +7,13 @@ export interface ManualChoiceQuestion {
   options: Record<ManualOptionKey, string>;
 }
 
-export const MANUAL_MAX_PICKS = 2;
+export const MANUAL_MAX_PICKS = 1;
 
 export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M01',
     title: '첫 만남',
-    prompt: '낯선 모임에서 나는?',
+    prompt: '낯선 모임에서 나의 모습과 가장 가까운 것은?',
     options: {
       A: '먼저 인사해요',
       B: '말을 걸어주면 편해요',
@@ -24,7 +24,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M02',
     title: '충전 방법',
-    prompt: '긴 하루 끝에 무엇이 좋나요?',
+    prompt: '지친 하루 끝에 가장 효과적인 충전 방법은?',
     options: {
       A: '혼자 조용히 쉬기',
       B: '가까운 사람과 수다 떨기',
@@ -35,7 +35,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M03',
     title: '방전 조건',
-    prompt: '언제 에너지가 빨리 떨어지나요?',
+    prompt: '가장 빠르게 에너지가 소진되는 상황은?',
     options: {
       A: '일정이 갑자기 바뀔 때',
       B: '만남이 연달아 있을 때',
@@ -46,7 +46,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M04',
     title: '힘이 되는 말',
-    prompt: '어떤 말을 듣고 싶나요?',
+    prompt: '힘들 때 들으면 가장 힘이 되는 말은?',
     options: {
       A: '고생 많았어',
       B: '네 덕분이야',
@@ -57,7 +57,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M05',
     title: '연락 방식',
-    prompt: '어떤 소통이 편한가요?',
+    prompt: '내가 가장 편하게 느끼는 소통 방식은?',
     options: {
       A: '짧은 메시지',
       B: '통화로 바로 이야기하기',
@@ -68,7 +68,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M06',
     title: '힘들 때 신호',
-    prompt: '마음이 힘들 때 나는?',
+    prompt: '마음이 힘들 때 가장 먼저 나타나는 변화는?',
     options: {
       A: '말수가 줄어요',
       B: '평소보다 더 떠들어요',
@@ -79,7 +79,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M07',
     title: '도움받는 법',
-    prompt: '힘들 때 어떻게 해주면 좋나요?',
+    prompt: '힘들 때 상대방에게 가장 바라는 행동은?',
     options: {
       A: '일단 들어주세요',
       B: '해결책을 같이 찾아주세요',
@@ -90,7 +90,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
   {
     id: 'M08',
     title: '숨겨진 모습',
-    prompt: '친해지면 어떤 면이 보이나요?',
+    prompt: '친해지면 알게 되는 가장 의외의 모습은?',
     options: {
       A: '장난기가 많아요',
       B: '깊은 대화를 즐겨요',

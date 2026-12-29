@@ -5,7 +5,6 @@ import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
 import {
-  MANUAL_MAX_PICKS,
   MANUAL_QUESTIONS,
   MANUAL_SHARING_QUESTIONS,
   type ManualOptionKey
@@ -36,7 +35,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
     initialLoad.current.persistedInLocalStorage
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
-  const [limitHint, setLimitHint] = useState('');
   const captureRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -53,24 +51,15 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
   const selectedCardRows = useMemo(() => getSelectedManualRows(state), [state]);
 
   const handleToggleOption = (key: ManualOptionKey) => {
-    const { state: next, limitReached } = toggleManualOption(state, currentQ.id, key);
-    if (limitReached) {
-      setLimitHint(
-        `최대 ${MANUAL_MAX_PICKS}개까지 선택할 수 있어요. 다른 보기를 고르려면 기존 선택을 한 번 더 눌러 해제해 주세요.`
-      );
-      return;
-    }
-    setLimitHint('');
+    const { state: next } = toggleManualOption(state, currentQ.id, key);
     setState(next);
   };
 
   const handlePass = () => {
-    setLimitHint('');
     setState((prev) => selectManualPass(prev, currentQ.id));
   };
 
   const handleNext = () => {
-    setLimitHint('');
     if (state.currentIndex + 1 < MANUAL_QUESTIONS.length) {
       setState((prev) => ({ ...prev, currentIndex: prev.currentIndex + 1 }));
     } else {
@@ -79,7 +68,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
   };
 
   const handlePrev = () => {
-    setLimitHint('');
     if (state.currentIndex > 0) {
       setState((prev) => ({ ...prev, currentIndex: prev.currentIndex - 1 }));
     }
@@ -101,7 +89,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
     const ok = window.confirm('사용설명서 선택 기록을 초기화하고 처음부터 다시 선택할까요?');
     if (!ok) return;
     clearActivityState('manual');
-    setLimitHint('');
     setState(createInitialManualState());
   };
 
@@ -115,7 +102,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="8가지 일상 질문에서 나와 가까운 보기를 최대 2개까지 골라 한 장의 사용설명서로 만듭니다. 키보드 입력 없이 터치만으로 진행하며, 1개만 고르거나 패스해도 넘어갈 수 있습니다."
+        description="8가지 일상 질문에서 나와 가장 가까운 보기 1개를 골라 한 장의 사용설명서로 만듭니다. 키보드 입력 없이 터치만으로 진행하며, 원하지 않는 질문은 패스할 수 있습니다."
         storageAvailable={storageAvailable}
         persistToDevice={persistToDevice}
         onTogglePersist={setPersistToDevice}
@@ -134,7 +121,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
                   className={`num-chip${isCur ? ' current' : ''}${ans ? ' done' : ''}`}
                   style={isCur ? { backgroundColor: META.accent, borderColor: META.accent, color: '#fff' } : undefined}
                   onClick={() => {
-                    setLimitHint('');
                     setState((prev) => ({ ...prev, currentIndex: idx }));
                   }}
                 >
@@ -151,20 +137,22 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
             <span>
               {isPassed
                 ? '패스 선택됨'
-                : `${currentSelectedKeys.length} / 최대 ${MANUAL_MAX_PICKS}개 선택`}
+                : currentSelectedKeys.length > 0
+                  ? '1개 선택됨'
+                  : '1개 선택'}
             </span>
           </div>
 
           <h2 className="funnel-heading">{currentQ.prompt}</h2>
 
-          <div className="choice-vertical-stack">
+          <div className="choice-vertical-stack" role="radiogroup" aria-label={currentQ.prompt}>
             {OPTION_KEYS.map((key) => {
               const selected = currentSelectedKeys.includes(key);
               return (
                 <button
                   key={key}
                   type="button"
-                  role="checkbox"
+                  role="radio"
                   aria-checked={selected}
                   className={`choice-pill-btn${selected ? ' selected' : ''}`}
                   style={selected ? { borderColor: META.accent, backgroundColor: META.softBg } : undefined}
@@ -183,7 +171,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
 
             <button
               type="button"
-              role="checkbox"
+              role="radio"
               aria-checked={isPassed}
               className={`choice-pill-btn pass-choice${isPassed ? ' selected' : ''}`}
               onClick={handlePass}
@@ -192,12 +180,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
               <span className="choice-pill-text">해당 없음 · 패스</span>
             </button>
           </div>
-
-          {limitHint && (
-            <div className="notice-banner notice-warn" role="status">
-              {limitHint}
-            </div>
-          )}
 
           <div className="funnel-nav-row mt-16">
             <button

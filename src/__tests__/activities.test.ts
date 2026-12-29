@@ -115,22 +115,24 @@ describe('03 가치관 탐색 V2 (5→3→1 터치 선택)', () => {
   });
 });
 
-describe('04 나의 사용설명서 V2 (8문항×4보기, 최대 2개)', () => {
-  it('2개 초과 방지, 패스 배타 저장, 선택 공개 행만 카드 출력', () => {
+describe('04 나의 사용설명서 V2 (8문항×4보기, 단일 선택)', () => {
+  it('단일 선택 교체, 패스 배타 저장, 선택 공개 행만 카드 출력', () => {
     expect(MANUAL_QUESTIONS).toHaveLength(8);
+    expect(MANUAL_QUESTIONS[0].prompt).toBe('낯선 모임에서 나의 모습과 가장 가까운 것은?');
+    expect(MANUAL_QUESTIONS[7].prompt).toBe('친해지면 알게 되는 가장 의외의 모습은?');
+
     let st = createInitialManualState();
 
     const r1 = toggleManualOption(st, 'M07', 'A');
     expect(r1.limitReached).toBe(false);
     st = r1.state;
+    expect(st.answers.M07).toEqual(['A']);
 
+    // 다른 보기 선택 시 기존 선택을 즉시 교체 (단일 선택)
     const r2 = toggleManualOption(st, 'M07', 'C');
     expect(r2.limitReached).toBe(false);
     st = r2.state;
-
-    // 3번째 보기 시도 -> 차단
-    const r3 = toggleManualOption(st, 'M07', 'D');
-    expect(r3.limitReached).toBe(true);
+    expect(st.answers.M07).toEqual(['C']);
 
     // 다른 문항 추가 후 패스 전환 확인
     st = toggleManualOption(st, 'M01', 'B').state;
@@ -140,7 +142,7 @@ describe('04 나의 사용설명서 V2 (8문항×4보기, 최대 2개)', () => {
     const answered = getAnsweredManualRows(st.answers);
     expect(answered).toHaveLength(1);
     expect(answered[0].question.title).toBe('도움받는 법');
-    expect(answered[0].formattedLine).toBe('일단 들어주세요 / 잠시 시간을 주세요');
+    expect(answered[0].formattedLine).toBe('잠시 시간을 주세요');
 
     // 선택 공개 필터
     expect(getSelectedManualRows(st)).toHaveLength(1);
