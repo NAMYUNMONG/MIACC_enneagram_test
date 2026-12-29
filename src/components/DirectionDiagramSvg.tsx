@@ -52,7 +52,7 @@ export const DirectionDiagramSvg: React.FC<DirectionDiagramSvgProps> = ({
         strokeDasharray="6 4"
         markerEnd="url(#arrowStress)"
       />
-      <text x="182" y="58" textAnchor="middle" fontSize="12" fontWeight="600" fill={stressColor} fontFamily="Pretendard, sans-serif">
+      <text x="182" y="58" textAnchor="middle" fontSize="12" fontWeight="600" fill={stressColor} fontFamily="Pretendard Variable, Pretendard, sans-serif">
         스트레스 방향
       </text>
 
@@ -66,17 +66,17 @@ export const DirectionDiagramSvg: React.FC<DirectionDiagramSvgProps> = ({
         strokeWidth="2.5"
         markerEnd="url(#arrowGrowth)"
       />
-      <text x="378" y="58" textAnchor="middle" fontSize="12" fontWeight="600" fill={growthColor} fontFamily="Pretendard, sans-serif">
+      <text x="378" y="58" textAnchor="middle" fontSize="12" fontWeight="600" fill={growthColor} fontFamily="Pretendard Variable, Pretendard, sans-serif">
         성장 방향
       </text>
 
       {/* 왼쪽: 스트레스 노드 */}
       <g>
         <rect x="20" y="34" width="106" height="80" rx="16" fill="#FFFFFF" stroke={stressColor} strokeWidth="2" />
-        <text x="73" y="68" textAnchor="middle" fontSize="18" fontWeight="800" fill={stressColor} fontFamily="Pretendard, sans-serif">
+        <text x="73" y="68" textAnchor="middle" fontSize="18" fontWeight="800" fill={stressColor} fontFamily="Pretendard Variable, Pretendard, sans-serif">
           {stressTo}번
         </text>
-        <text x="73" y="92" textAnchor="middle" fontSize="13" fontWeight="600" fill="#212B36" fontFamily="Pretendard, sans-serif">
+        <text x="73" y="92" textAnchor="middle" fontSize="13" fontWeight="600" fill="#212B36" fontFamily="Pretendard Variable, Pretendard, sans-serif">
           {stressName}
         </text>
       </g>
@@ -84,13 +84,13 @@ export const DirectionDiagramSvg: React.FC<DirectionDiagramSvgProps> = ({
       {/* 중앙: 기본 유형 노드 */}
       <g>
         <rect x="228" y="26" width="104" height="96" rx="18" fill={baseColor} />
-        <text x="280" y="54" textAnchor="middle" fontSize="11" fontWeight="600" fill="#FFFFFF" opacity="0.9" fontFamily="Pretendard, sans-serif">
+        <text x="280" y="54" textAnchor="middle" fontSize="11" fontWeight="600" fill="#FFFFFF" opacity="0.9" fontFamily="Pretendard Variable, Pretendard, sans-serif">
           기본 유형
         </text>
-        <text x="280" y="82" textAnchor="middle" fontSize="22" fontWeight="800" fill="#FFFFFF" fontFamily="Pretendard, sans-serif">
+        <text x="280" y="82" textAnchor="middle" fontSize="22" fontWeight="800" fill="#FFFFFF" fontFamily="Pretendard Variable, Pretendard, sans-serif">
           {baseType}번
         </text>
-        <text x="280" y="104" textAnchor="middle" fontSize="13" fontWeight="700" fill="#FFFFFF" fontFamily="Pretendard, sans-serif">
+        <text x="280" y="104" textAnchor="middle" fontSize="13" fontWeight="700" fill="#FFFFFF" fontFamily="Pretendard Variable, Pretendard, sans-serif">
           {baseName}
         </text>
       </g>
@@ -98,10 +98,10 @@ export const DirectionDiagramSvg: React.FC<DirectionDiagramSvgProps> = ({
       {/* 오른쪽: 성장 노드 */}
       <g>
         <rect x="434" y="34" width="106" height="80" rx="16" fill="#FFFFFF" stroke={growthColor} strokeWidth="2" />
-        <text x="487" y="68" textAnchor="middle" fontSize="18" fontWeight="800" fill={growthColor} fontFamily="Pretendard, sans-serif">
+        <text x="487" y="68" textAnchor="middle" fontSize="18" fontWeight="800" fill={growthColor} fontFamily="Pretendard Variable, Pretendard, sans-serif">
           {growthTo}번
         </text>
-        <text x="487" y="92" textAnchor="middle" fontSize="13" fontWeight="600" fill="#212B36" fontFamily="Pretendard, sans-serif">
+        <text x="487" y="92" textAnchor="middle" fontSize="13" fontWeight="600" fill="#212B36" fontFamily="Pretendard Variable, Pretendard, sans-serif">
           {growthName}
         </text>
       </g>

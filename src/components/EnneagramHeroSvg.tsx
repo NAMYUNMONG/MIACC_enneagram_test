@@ -85,7 +85,7 @@ export const EnneagramHeroSvg: React.FC = () => {
               fontSize="12"
               fontWeight="700"
               fill={TYPE_COLORS[n]}
-              fontFamily="Pretendard, sans-serif"
+              fontFamily="Pretendard Variable, Pretendard, sans-serif"
             >
               {n}
             </text>

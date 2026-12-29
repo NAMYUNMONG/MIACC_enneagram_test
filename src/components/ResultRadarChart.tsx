@@ -62,7 +62,7 @@ export const ResultRadarChart: React.FC<ResultRadarChartProps> = ({
           backdropColor: 'transparent',
           color: '#556274',
           font: {
-            family: 'Pretendard, sans-serif',
+            family: "'Pretendard Variable', Pretendard, sans-serif",
             size: 11
           }
         },
@@ -75,7 +75,7 @@ export const ResultRadarChart: React.FC<ResultRadarChartProps> = ({
         pointLabels: {
           color: '#212B36',
           font: {
-            family: 'Pretendard, sans-serif',
+            family: "'Pretendard Variable', Pretendard, sans-serif",
             size: 12,
             weight: 600
           }
