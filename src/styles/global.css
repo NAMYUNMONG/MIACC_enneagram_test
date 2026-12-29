@@ -110,11 +110,14 @@ body {
   justify-content: center;
   width: 100%;
   min-height: 54px;
-  padding: 14px 20px;
+  padding: 14px 18px;
   border-radius: var(--radius-md);
   font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
   cursor: pointer;
   border: 1.5px solid transparent;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
