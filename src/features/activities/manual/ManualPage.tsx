@@ -44,7 +44,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const [isAutoAdvancing, setIsAutoAdvancing] = useState(false);
 
-  const captureRef = useRef<HTMLDivElement | null>(null);
   const autoTimerRef = useRef<number | null>(null);
   const tapLockRef = useRef<boolean>(false);
 
@@ -300,7 +299,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({
           <section className="card">
             <h2>공유할 행 선택</h2>
             <p className="section-sub">
-              내가 선택한 항목만 아래 사용설명서 카드와 저장 이미지에 담깁니다.
+              내가 선택한 항목만 아래 사용설명서 카드에 표시됩니다.
             </p>
             <div className="export-select-list">
               {answeredRows.map((row) => {
@@ -322,7 +321,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({
           </section>
 
           <div
-            ref={captureRef}
             className="card export-result-sheet manual-sheet"
             style={{ borderTop: `6px solid ${META.accent}` }}
           >
@@ -355,10 +353,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({
           <ActivityResultFooter
             programTitle={META.title}
             programHashPath={META.path}
-            exportFilename="miacc-2026-my-manual.png"
-            captureRef={captureRef}
             sharingQuestions={MANUAL_SHARING_QUESTIONS}
-            disableExport={selectedCardRows.length === 0}
             onGoMain={onGoMain}
             onGoNext={onGoNext}
             nextProgramLabel={nextProgramLabel}

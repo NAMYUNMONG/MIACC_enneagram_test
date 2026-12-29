@@ -1,5 +1,3 @@
-import { toBlob } from 'html-to-image';
-
 export function buildProgramShareUrl(hashPath: string): string {
   const normalized = hashPath.startsWith('#') ? hashPath : `#${hashPath}`;
   return `${window.location.origin}${window.location.pathname}${normalized}`;
@@ -52,39 +50,4 @@ export async function shareProgramStartLink(
     url,
     message: '아래 프로그램 주소를 직접 선택해 복사해 주세요.'
   };
-}
-
-export async function renderElementToPngBlob(
-  element: HTMLElement,
-  backgroundColor = '#FFFFFF'
-): Promise<Blob> {
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
-  }
-
-  const blob = await toBlob(element, {
-    cacheBust: true,
-    pixelRatio: 2,
-    backgroundColor,
-    filter: (node) => {
-      if (node instanceof HTMLElement && node.dataset?.exportHide === 'true') {
-        return false;
-      }
-      return true;
-    }
-  });
-
-  if (!blob) {
-    throw new Error('PNG 이미지 생성에 실패했습니다.');
-  }
-  return blob;
-}
-
-export function downloadObjectUrl(objectUrl: string, filename: string): void {
-  const link = document.createElement('a');
-  link.download = filename;
-  link.href = objectUrl;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
 }

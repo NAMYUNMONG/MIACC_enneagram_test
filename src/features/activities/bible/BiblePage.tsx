@@ -121,7 +121,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
     initialLoad.current.persistedInLocalStorage
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
-  const captureRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     saveActivityState('bible', state, persistToDevice);
@@ -349,7 +348,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
         <>
           <section className="card">
             <h2>결과 카드에 담을 역할 선택</h2>
-            <p className="section-sub">내가 체크한 역할만 아래 카드와 PNG 이미지에 담깁니다.</p>
+            <p className="section-sub">내가 체크한 역할만 아래 결과 카드에 표시됩니다.</p>
             <div className="export-select-list">
               {resultRows.map((row) => {
                 const checked = state.selectedForExport.includes(row.situation.id);
@@ -373,7 +372,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
           </section>
 
           <div
-            ref={captureRef}
             className="card export-result-sheet"
             style={{ borderTop: `6px solid ${ACCENT}` }}
           >
@@ -408,10 +406,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
           <ActivityResultFooter
             programTitle="성경 인물 현대생활 시뮬레이션"
             programHashPath="#/bible"
-            exportFilename="miacc-2026-bible-modern-sim.png"
-            captureRef={captureRef}
             sharingQuestions={BIBLE_SHARING_QUESTIONS}
-            disableExport={exportRows.length === 0}
             onGoMain={onGoMain}
             onGoNext={onGoNext}
             nextProgramLabel={nextProgramLabel}

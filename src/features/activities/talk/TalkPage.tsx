@@ -74,7 +74,6 @@ export const TalkPage: React.FC<TalkPageProps> = ({
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-  const captureRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     saveActivityState('talk', state, persistToDevice);
@@ -652,9 +651,9 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               <section className="card">
                 <div className="talk-result-filter-head">
                   <div>
-                    <h2>저장 카드에 담을 항목 선택</h2>
+                    <h2>결과 카드에 표시할 항목 선택</h2>
                     <p className="section-sub">
-                      내가 체크한 항목만 아래 결과 카드와 PNG 이미지에 포함됩니다.
+                      내가 체크한 항목만 아래 결과 카드에 표시됩니다.
                     </p>
                   </div>
                   {state.favorites.length > 0 && (
@@ -698,7 +697,6 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               </section>
 
               <div
-                ref={captureRef}
                 className="card export-result-sheet"
                 style={{ borderTop: `6px solid ${META.accent}` }}
               >
@@ -742,10 +740,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               <ActivityResultFooter
                 programTitle={META.title}
                 programHashPath={META.path}
-                exportFilename="miacc-2026-talk-choices.png"
-                captureRef={captureRef}
                 sharingQuestions={TALK_SHARING_QUESTIONS}
-                disableExport={exportRows.length === 0}
                 onGoMain={onGoMain}
                 onGoNext={onGoNext}
                 nextProgramLabel={nextProgramLabel}

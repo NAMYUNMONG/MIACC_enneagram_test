@@ -59,7 +59,6 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
   const [showIdPicker, setShowIdPicker] = useState(false);
 
   const timerRef = useRef<number | null>(null);
-  const captureRef = useRef<HTMLDivElement | null>(null);
 
   const cancelCountdown = useCallback(() => {
     if (timerRef.current !== null) {
@@ -508,7 +507,6 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
       {state.step === 'result' && (
         <>
           <div
-            ref={captureRef}
             className="card export-result-sheet"
             style={{ borderTop: `6px solid ${ACCENT}` }}
           >
@@ -550,11 +548,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
           <ActivityResultFooter
             programTitle="가장 그럴 것 같은 사람"
             programHashPath="#/likely"
-            exportFilename="miacc-2026-most-likely-questions.png"
-            exportButtonLabel="함께 본 질문 이미지 저장 (질문만 PNG)"
-            captureRef={captureRef}
             sharingQuestions={LIKELY_SHARING_QUESTIONS}
-            disableExport={talkedQuestions.length === 0}
             onGoMain={onGoMain}
             onGoNext={onGoNext}
             nextProgramLabel={nextProgramLabel}

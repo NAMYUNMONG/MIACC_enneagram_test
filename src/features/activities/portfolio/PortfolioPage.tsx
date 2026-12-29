@@ -60,7 +60,6 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const [limitHint, setLimitHint] = useState('');
-  const captureRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     saveActivityState('portfolio', state, persistToDevice);
@@ -628,31 +627,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
       {/* 결과 화면 */}
       {state.step === 'result' && result && (
         <>
-          <section className="card">
-            <h2>저장 이미지 옵션</h2>
-            <p className="section-sub">
-              기본 저장 이미지에는 <strong>핵심 가치 3개와 2027년 실천 약속</strong>만 담깁니다.
-              현재 만족도는 아래에서 직접 체크한 경우에만 이미지에 포함됩니다.
-            </p>
-            <label className="check-label export-check-row">
-              <input
-                type="checkbox"
-                checked={state.includeSatisfactionInExport}
-                onChange={(e) =>
-                  setState((prev) => ({
-                    ...prev,
-                    includeSatisfactionInExport: e.target.checked
-                  }))
-                }
-              />
-              <span>
-                <strong>저장 이미지에 현재 만족도 포함</strong> (기본 꺼짐)
-              </span>
-            </label>
-          </section>
-
           <div
-            ref={captureRef}
             className="card export-result-sheet portfolio-sheet"
             style={{ borderTop: `6px solid ${META.accent}` }}
           >
@@ -683,11 +658,8 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
               </div>
             </div>
 
-            {/* 2) 처음 고른 5개 가치별 현재 만족도 (화면에서는 항상 표시, 이미지 저장 시 옵션 반영) */}
-            <div
-              className="portfolio-result-block"
-              data-export-hide={state.includeSatisfactionInExport ? undefined : 'true'}
-            >
+            {/* 2) 처음 고른 5개 가치별 현재 만족도 */}
+            <div className="portfolio-result-block">
               <span className="panel-label">처음 고른 5개 가치별 현재 만족도 (지난 한 달)</span>
               <ul className="portfolio-sat-list">
                 {result.satisfactionRows.map((row) => {
@@ -756,8 +728,6 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
           <ActivityResultFooter
             programTitle={META.title}
             programHashPath={META.path}
-            exportFilename="miacc-2026-life-portfolio.png"
-            captureRef={captureRef}
             sharingQuestions={PORTFOLIO_SHARING_QUESTIONS}
             onGoMain={onGoMain}
             onGoNext={onGoNext}
