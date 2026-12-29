@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SubPageHeader } from '../../../components/SubPageHeader';
-import { ACTIVITY_CATALOG } from '../catalog';
+import { ACTIVITY_CATALOG, TOTAL_TALK_HUB_QUESTIONS } from '../catalog';
+import { LIKELY_QUESTIONS } from '../likely/data';
+import { BIBLE_SITUATIONS } from '../bible/data';
 import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
@@ -254,7 +256,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
           <div className="setup-group">
             <div className="talk-hub-title-row">
               <h2 className="setup-label">바로 시작하는 레크리에이션</h2>
-              <span className="talk-total-pill">총 88문항 · 4가지 게임</span>
+              <span className="talk-total-pill">총 {TOTAL_TALK_HUB_QUESTIONS}문항 · 4가지 게임</span>
             </div>
             <div className="talk-four-games-grid">
               <button
@@ -263,10 +265,10 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 onClick={onOpenLikely}
               >
                 <span className="talk-game-badge" style={{ color: '#E07A38', backgroundColor: '#FEF3EA' }}>
-                  3초 카운트다운 · 30문항
+                  유형 공개 · {LIKELY_QUESTIONS.length}문항
                 </span>
                 <strong>가장 그럴 것 같은 사람 →</strong>
-                <span>이 장면에 누가 떠오르나요? 동시에 말해요</span>
+                <span>지목 후 관련 에니어그램 성향을 공개해요</span>
               </button>
 
               <button
@@ -275,7 +277,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 onClick={onOpenBible}
               >
                 <span className="talk-game-badge" style={{ color: '#496FAE', backgroundColor: '#EEF3FA' }}>
-                  6지선다 상황극 · 8문항
+                  6지선다 상황극 · {BIBLE_SITUATIONS.length}문항
                 </span>
                 <strong>성경 인물 현대생활 →</strong>
                 <span>단톡방·라이브 방송 속 내 역할을 골라요</span>

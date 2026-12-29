@@ -1,36 +1,38 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toBlob } from 'html-to-image';
 import { SubPageHeader } from '../../../components/SubPageHeader';
 import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
 import {
-  LIKELY_CATEGORIES,
-  LIKELY_CATEGORY_COLOR_MAP,
+  LIKELY_FOLLOWUP_PROMPTS,
   LIKELY_QUESTIONS,
   LIKELY_QUESTION_MAP,
-  LIKELY_SAFE_NOTICE,
-  LIKELY_SHARING_QUESTIONS
+  LIKELY_REVEAL_DISCLAIMER,
+  LIKELY_SHARING_QUESTIONS,
+  LIKELY_START_NOTICE,
+  LIKELY_TYPE_META
 } from './data';
 import {
   createInitialLikelyState,
-  getLikelyCountOptions,
   getLikelyFavoriteQuestions,
-  getLikelyPool,
   getLikelyTalkedQuestions,
   isValidLikelyState,
+  jumpToLikelyIdInDeck,
   moveLikelyIndex,
-  normalizeLikelyCount,
-  openLikelyById,
   passCurrentLikely,
+  startLikelyFavoritesSession,
   startLikelySession,
   toggleLikelyFavorite,
-  type LikelyCategoryFilter,
   type LikelyCountOption,
   type LikelyOrderMode,
   type LikelyState
 } from './logic';
 
-const ACCENT = '#E07A38';
+const NEUTRAL_ACCENT = '#D97742';
+const COUNT_OPTIONS: LikelyCountOption[] = [9, 18, 36];
+
+type PlayPhase = 'question' | 'countdown' | 'nominate' | 'typeShown';
 
 interface LikelyPageProps {
   onGoMain: () => void;
@@ -51,18 +53,36 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
 
-  // 3초 카운트다운 상태 ('idle' | 3 | 2 | 1 | 'revealed')
-  const [countdown, setCountdown] = useState<'idle' | 3 | 2 | 1 | 'revealed'>('idle');
+  // 진행 복원·새로고침·이동 시 항상 'question' 단계에서 시작 (사전 유형 노출 방지)
+  const [phase, setPhase] = useState<PlayPhase>('question');
+  const [countdownNum, setCountdownNum] = useState<3 | 2 | 1>(3);
+  const [showFollowUp, setShowFollowUp] = useState(false);
   const [showIdPicker, setShowIdPicker] = useState(false);
+  const [idNotice, setIdNotice] = useState('');
+
+  // 질문 전용 중립 PNG 저장 상태 (유형·이름·지목 정보 미포함)
+  const [pngBusy, setPngBusy] = useState(false);
+  const [pngPreviewUrl, setPngPreviewUrl] = useState<string | null>(null);
+  const [pngStatus, setPngStatus] = useState('');
 
   const timerRef = useRef<number | null>(null);
+  const nominateGuardUntilRef = useRef<number>(0);
+  const questionPngRef = useRef<HTMLDivElement | null>(null);
 
-  const cancelCountdown = useCallback(() => {
+  const resetToQuestionPhase = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    setCountdown('idle');
+    setPhase('question');
+    setCountdownNum(3);
+    setShowFollowUp(false);
+    setIdNotice('');
+    setPngStatus('');
+    setPngPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
   }, []);
 
   useEffect(() => {
@@ -74,22 +94,33 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
   }, []);
 
   useEffect(() => {
+    return () => {
+      if (pngPreviewUrl) URL.revokeObjectURL(pngPreviewUrl);
+    };
+  }, [pngPreviewUrl]);
+
+  useEffect(() => {
     saveActivityState('likely', state, true);
   }, [state]);
 
-  const poolSize = useMemo(() => getLikelyPool(state.categoryFilter).length, [state.categoryFilter]);
-  const countOptions = useMemo(() => getLikelyCountOptions(poolSize), [poolSize]);
-  const effectiveCount = normalizeLikelyCount(state.countOption, poolSize);
-
   const currentId = state.deck[state.currentIndex];
   const currentQ = currentId ? LIKELY_QUESTION_MAP.get(currentId) ?? null : null;
-  const currentColor = currentQ
-    ? LIKELY_CATEGORY_COLOR_MAP.get(currentQ.category) ?? ACCENT
-    : ACCENT;
+  const isLastQuestion = state.currentIndex + 1 >= state.deck.length;
   const isCurrentFav = currentQ ? state.favorites.includes(currentQ.id) : false;
+
+  // 유형 메타는 오직 'typeShown' 단계에서만 조회하여 화면에 표시 (사전 노출 원천 차단)
+  const revealedTypeMeta =
+    phase === 'typeShown' && currentQ && state.revealTypeEnabled
+      ? LIKELY_TYPE_META[currentQ.type]
+      : null;
 
   const talkedQuestions = useMemo(() => getLikelyTalkedQuestions(state), [state]);
   const favoriteQuestions = useMemo(() => getLikelyFavoriteQuestions(state), [state]);
+
+  const enterNominatePhase = useCallback(() => {
+    nominateGuardUntilRef.current = Date.now() + 300;
+    setPhase('nominate');
+  }, []);
 
   const handleStartCountdown = () => {
     if (timerRef.current !== null) {
@@ -97,74 +128,84 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
       timerRef.current = null;
     }
     let remaining: 3 | 2 | 1 = 3;
-    setCountdown(3);
+    setCountdownNum(3);
+    setPhase('countdown');
+
     timerRef.current = window.setInterval(() => {
       if (remaining === 3) {
         remaining = 2;
-        setCountdown(2);
+        setCountdownNum(2);
       } else if (remaining === 2) {
         remaining = 1;
-        setCountdown(1);
+        setCountdownNum(1);
       } else {
         if (timerRef.current !== null) {
           window.clearInterval(timerRef.current);
           timerRef.current = null;
         }
-        setCountdown('revealed');
+        enterNominatePhase();
       }
     }, 1000);
   };
 
-  const handleInstantReveal = () => {
+  const handleDirectNominate = () => {
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    setCountdown('revealed');
+    enterNominatePhase();
   };
 
-  const handleCategoryChange = (cat: LikelyCategoryFilter) => {
-    setState((prev) => {
-      const nextPoolSize = getLikelyPool(cat).length;
-      return {
-        ...prev,
-        categoryFilter: cat,
-        countOption: normalizeLikelyCount(prev.countOption, nextPoolSize)
-      };
-    });
+  const handleRevealType = () => {
+    // 연속 탭으로 지목 단계를 실수로 건너뛰는 현상 방지
+    if (Date.now() < nominateGuardUntilRef.current) return;
+    if (!state.revealTypeEnabled) return;
+    setShowFollowUp(false);
+    setPhase('typeShown');
   };
 
   const handleStart = (override?: {
-    category?: LikelyCategoryFilter;
     count?: LikelyCountOption;
     order?: LikelyOrderMode;
   }) => {
-    cancelCountdown();
+    resetToQuestionPhase();
     setShowIdPicker(false);
     setState((prev) =>
       startLikelySession(
         prev,
-        override?.category ?? prev.categoryFilter,
         override?.count ?? prev.countOption,
-        override?.order ?? prev.orderMode
+        override?.order ?? prev.orderMode,
+        prev.revealTypeEnabled
       )
     );
   };
 
-  const handleOpenFixedId = (id: string) => {
-    cancelCountdown();
+  const handleStartFavorites = () => {
+    resetToQuestionPhase();
     setShowIdPicker(false);
-    setState((prev) => openLikelyById(prev, id));
+    setState((prev) => startLikelyFavoritesSession(prev));
+  };
+
+  const handleJumpInDeck = (id: string) => {
+    const { state: next, found } = jumpToLikelyIdInDeck(state, id);
+    if (!found) {
+      setIdNotice(`${id} 문항은 현재 진행 중인 ${state.deck.length}문항 목록에 없습니다.`);
+      return;
+    }
+    resetToQuestionPhase();
+    setShowIdPicker(false);
+    setState(next);
   };
 
   const handlePrev = () => {
-    cancelCountdown();
+    resetToQuestionPhase();
     setState((prev) => moveLikelyIndex(prev, prev.currentIndex - 1));
   };
 
   const handleNext = () => {
-    cancelCountdown();
-    if (state.currentIndex + 1 < state.deck.length) {
+    if (phase === 'nominate' && Date.now() < nominateGuardUntilRef.current) return;
+    resetToQuestionPhase();
+    if (!isLastQuestion) {
       setState((prev) => moveLikelyIndex(prev, prev.currentIndex + 1));
     } else {
       setState((prev) => ({ ...prev, step: 'result' }));
@@ -172,26 +213,66 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
   };
 
   const handlePass = () => {
-    cancelCountdown();
+    resetToQuestionPhase();
     setState((prev) => passCurrentLikely(prev));
   };
 
-  const handleReshuffle = () => {
-    cancelCountdown();
-    setState((prev) =>
-      startLikelySession(prev, prev.categoryFilter, prev.countOption, 'random')
-    );
-  };
-
   const handleFinishEarly = () => {
-    cancelCountdown();
+    resetToQuestionPhase();
     setState((prev) => ({ ...prev, step: 'result' }));
   };
 
+  const handleToggleRevealSetting = (enabled: boolean) => {
+    setState((prev) => ({ ...prev, revealTypeEnabled: enabled }));
+    if (!enabled && phase === 'typeShown') {
+      setPhase('nominate');
+      setShowFollowUp(false);
+    }
+  };
+
+  const handleSaveQuestionPng = async () => {
+    if (!questionPngRef.current || !currentQ || pngBusy) return;
+    setPngBusy(true);
+    setPngStatus('');
+    if (pngPreviewUrl) {
+      URL.revokeObjectURL(pngPreviewUrl);
+      setPngPreviewUrl(null);
+    }
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      const blob = await toBlob(questionPngRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: '#FFFFFF'
+      });
+      if (!blob) throw new Error('PNG 생성 실패');
+      const objUrl = URL.createObjectURL(blob);
+      setPngPreviewUrl(objUrl);
+      try {
+        const link = document.createElement('a');
+        link.download = `miacc-likely-${currentQ.id.toLowerCase()}.png`;
+        link.href = objUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setPngStatus('질문 카드 이미지가 저장되었습니다. (유형·이름 정보 미포함)');
+      } catch {
+        setPngStatus('아래 미리보기 이미지를 길게 눌러 저장해 주세요.');
+      }
+    } catch {
+      setPngStatus('이미지 생성 중 일시적인 오류가 발생했습니다. 다시 시도해 주세요.');
+    } finally {
+      setPngBusy(false);
+    }
+  };
+
   const handleRestart = () => {
-    const ok = window.confirm('가장 그럴 것 같은 사람 진행 기록을 초기화할까요?');
+    const ok = window.confirm('가장 그럴 것 같은 사람 진행 기록을 초기화하고 처음부터 시작할까요?');
     if (!ok) return;
-    cancelCountdown();
+    resetToQuestionPhase();
     clearActivityState('likely');
     setState(createInitialLikelyState());
   };
@@ -205,7 +286,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
           type="button"
           className="btn-text"
           onClick={() => {
-            cancelCountdown();
+            resetToQuestionPhase();
             onGoTalk();
           }}
         >
@@ -217,88 +298,40 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
         slug="talk"
         order="05-3"
         title="가장 그럴 것 같은 사람"
-        accent={ACCENT}
-        duration="5~10분"
-        description="진행자 휴대폰 한 대로 4~8명이 둘러앉아 즐기는 좌식 대화 게임입니다. 점수나 투표 기록 없이 웃으며 서로의 장면을 떠올려 보세요."
+        accent={NEUTRAL_ACCENT}
+        duration="5~15분"
+        description={`에니어그램 9개 유형과 연결된 ${LIKELY_QUESTIONS.length}문항으로 진행하는 좌식 대화 게임입니다. 지목을 마친 뒤 진행자가 직접 눌러 관련 성향과 해설을 공개할 수 있어요.`}
         storageAvailable={storageAvailable}
-        extraNotice={LIKELY_SAFE_NOTICE}
+        extraNotice={LIKELY_START_NOTICE}
       />
 
       {state.step === 'setup' && (
         <section className="card talk-setup-card">
           <div className="setup-group">
-            <h2 className="setup-label">빠른 시작 (5개 분야 각 1장씩 섞기)</h2>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => handleStart({ category: 'ALL', count: 5, order: 'random' })}
-            >
-              5분 프로그램 빠른 시작 (5문항 · 추천)
-            </button>
-          </div>
-
-          <div className="setup-group">
-            <h2 className="setup-label">1. 카테고리 선택 (5개 분야 · 총 30문항)</h2>
-            <div className="filter-pill-row" role="radiogroup" aria-label="카테고리 선택">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={state.categoryFilter === 'ALL'}
-                className={`pill-btn${state.categoryFilter === 'ALL' ? ' active' : ''}`}
-                onClick={() => handleCategoryChange('ALL')}
-              >
-                전체 (30)
-              </button>
-              {LIKELY_CATEGORIES.map((cat) => {
-                const active = state.categoryFilter === cat.name;
+            <h2 className="setup-label">1. 진행 분량 선택 (9개 유형 균등 출제)</h2>
+            <div className="filter-pill-row" role="radiogroup" aria-label="진행 분량 선택">
+              {COUNT_OPTIONS.map((c) => {
+                const active = state.countOption === c;
+                const perType = c / 9;
                 return (
                   <button
-                    key={cat.name}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={`pill-btn${active ? ' active' : ''}`}
-                    style={
-                      active
-                        ? { backgroundColor: cat.color, borderColor: cat.color, color: '#fff' }
-                        : undefined
-                    }
-                    onClick={() => handleCategoryChange(cat.name)}
-                  >
-                    {cat.name} (6)
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="setup-group">
-            <h2 className="setup-label">2. 진행 시간 · 순서 선택</h2>
-            <div className="filter-pill-row" role="radiogroup" aria-label="진행 시간 프로그램 선택">
-              {countOptions.map((c) => {
-                const active = effectiveCount === c;
-                const label =
-                  c === 5
-                    ? '5분 프로그램 (5문항)'
-                    : c === 10
-                      ? '10분 프로그램 (10문항)'
-                      : `전체 진행 (${poolSize}문항)`;
-                return (
-                  <button
-                    key={String(c)}
+                    key={c}
                     type="button"
                     role="radio"
                     aria-checked={active}
                     className={`pill-btn${active ? ' active' : ''}`}
                     onClick={() => setState((prev) => ({ ...prev, countOption: c }))}
                   >
-                    {label}
+                    {c}문항 (유형별 {perType}개)
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            <div className="mode-toggle-row mt-12" role="radiogroup" aria-label="출제 방식">
+          <div className="setup-group">
+            <h2 className="setup-label">2. 출제 순서</h2>
+            <div className="mode-toggle-row" role="radiogroup" aria-label="출제 순서 선택">
               <button
                 type="button"
                 role="radio"
@@ -306,7 +339,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
                 className={`mode-chip${state.orderMode === 'random' ? ' active' : ''}`}
                 onClick={() => setState((prev) => ({ ...prev, orderMode: 'random' }))}
               >
-                무작위 섞기 (중복 없음)
+                무작위 섞기 (유형별 균형)
               </button>
               <button
                 type="button"
@@ -315,46 +348,40 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
                 className={`mode-chip${state.orderMode === 'sync' ? ' active' : ''}`}
                 onClick={() => setState((prev) => ({ ...prev, orderMode: 'sync' }))}
               >
-                순서대로 보기 (고정 번호)
+                같은 순서로 보기 (고정 묶음)
               </button>
             </div>
           </div>
 
-          <div className="funnel-nav-row">
-            <button type="button" className="btn btn-primary" onClick={() => handleStart()}>
-              {effectiveCount === 'ALL'
-                ? `전체 ${poolSize}문항 시작하기`
-                : `${effectiveCount}분 프로그램 시작하기 (${effectiveCount}문항)`}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              aria-expanded={showIdPicker}
-              onClick={() => setShowIdPicker((prev) => !prev)}
-            >
-              {showIdPicker ? '문항 직접 선택 닫기' : '문항 번호(ML01~ML30) 직접 열기'}
-            </button>
+          <div className="setup-group">
+            <h2 className="setup-label">3. 에니어그램 유형 공개 설정</h2>
+            <label className="check-label likely-reveal-toggle">
+              <input
+                type="checkbox"
+                checked={state.revealTypeEnabled}
+                onChange={(e) => handleToggleRevealSetting(e.target.checked)}
+              />
+              <span>
+                <strong>지목 후 유형 공개</strong>{' '}
+                <small>
+                  {state.revealTypeEnabled
+                    ? '(켜짐 · 지목 완료 후 진행자가 누를 때만 공개)'
+                    : '(꺼짐 · 유형 해설 없이 질문 게임만 진행)'}
+                </small>
+              </span>
+            </label>
           </div>
 
-          {showIdPicker && (
-            <div className="likely-id-picker-box">
-              <p className="section-sub">
-                같은 번호(ML01~ML30)는 모든 기기에서 동일한 질문을 가리킵니다.
-              </p>
-              <div className="balance-num-picker" aria-label="고정 문항 바로 열기">
-                {LIKELY_QUESTIONS.map((q) => (
-                  <button
-                    key={q.id}
-                    type="button"
-                    className="num-chip"
-                    onClick={() => handleOpenFixedId(q.id)}
-                  >
-                    {q.id}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="funnel-nav-row">
+            <button type="button" className="btn btn-primary" onClick={() => handleStart()}>
+              {state.countOption}문항 시작하기
+            </button>
+            {state.favorites.length > 0 && (
+              <button type="button" className="btn btn-secondary" onClick={handleStartFavorites}>
+                ★ 즐겨찾기만 다시 보기 ({state.favorites.length})
+              </button>
+            )}
+          </div>
         </section>
       )}
 
@@ -363,70 +390,169 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
           <div className="act-progress-meta">
             <span
               className="talk-stage-badge"
-              style={{ backgroundColor: `${currentColor}18`, color: currentColor }}
+              style={{
+                backgroundColor: `${NEUTRAL_ACCENT}18`,
+                color: NEUTRAL_ACCENT
+              }}
             >
-              {currentQ.id} · {currentQ.category}
+              {currentQ.id}
+              {state.favoritesOnlyMode ? ' · 즐겨찾기' : ''}
             </span>
             <span className="talk-progress-count">
               {state.currentIndex + 1} / {state.deck.length} · 본 질문 {state.viewedIds.length}
             </span>
           </div>
 
-          <div className="likely-card-face" style={{ borderColor: `${currentColor}45` }}>
-            <p className="likely-prompt-kicker" style={{ color: currentColor }}>
+          {/* 질문 카드 (공개 전에는 유형 색상·키워드·이유 일절 미노출) */}
+          <div
+            className="likely-card-face"
+            style={{
+              borderColor: revealedTypeMeta ? `${revealedTypeMeta.color}70` : `${NEUTRAL_ACCENT}45`
+            }}
+          >
+            <p className="likely-prompt-kicker" style={{ color: NEUTRAL_ACCENT }}>
               이 장면에 누가 떠오르나요?
             </p>
             <h2 className="likely-question-text">{currentQ.text}</h2>
+
+            {/* 단계 4: 지목 완료 후 진행자가 직접 눌렀을 때만 같은 카드에 해설 펼침 */}
+            {revealedTypeMeta && (
+              <div
+                className="likely-type-reveal-box"
+                style={{
+                  borderColor: `${revealedTypeMeta.color}45`,
+                  backgroundColor: `${revealedTypeMeta.color}0D`
+                }}
+                role="region"
+                aria-label="연결된 에니어그램 성향 해설"
+              >
+                <p className="reveal-type-headline" style={{ color: revealedTypeMeta.color }}>
+                  이 질문과 연결한 성향은 {revealedTypeMeta.type}번 {revealedTypeMeta.name}예요.
+                </p>
+                <span
+                  className="reveal-keywords-pill"
+                  style={{
+                    backgroundColor: `${revealedTypeMeta.color}1C`,
+                    color: revealedTypeMeta.color
+                  }}
+                >
+                  {revealedTypeMeta.keywords}
+                </span>
+                <p className="reveal-reason-text">{currentQ.reason}</p>
+                <p className="reveal-disclaimer-text">{LIKELY_REVEAL_DISCLAIMER}</p>
+
+                <div className="reveal-followup-wrap">
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    aria-expanded={showFollowUp}
+                    onClick={() => setShowFollowUp((prev) => !prev)}
+                  >
+                    {showFollowUp ? '추가 나눔 닫기' : '한마디 더 나누기'}
+                  </button>
+
+                  {showFollowUp && (
+                    <div className="reveal-followup-box">
+                      <ul>
+                        {LIKELY_FOLLOWUP_PROMPTS.map((p, idx) => (
+                          <li key={idx}>“{p}”</li>
+                        ))}
+                      </ul>
+                      <p className="reveal-followup-note">
+                        성경 배경 문항은 유쾌한 상상 질문이에요. 원하시면 자신의 검사 결과와
+                        비슷하거나 다른 점을 편하게 나눠 보세요.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* 3초 카운트다운 / 바로 공개 영역 */}
+          {/* 단계별 진행 컨트롤 */}
           <div className="likely-countdown-panel" aria-live="polite">
-            {countdown === 'idle' && (
+            {phase === 'question' && (
               <div className="likely-trigger-row">
                 <button
                   type="button"
                   className="btn btn-primary"
-                  style={{ backgroundColor: currentColor }}
+                  style={{ backgroundColor: NEUTRAL_ACCENT }}
                   onClick={handleStartCountdown}
                 >
-                  하나 둘 셋! (3초 카운트다운)
+                  카운트다운 시작 (3 → 2 → 1)
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={handleInstantReveal}
+                  onClick={handleDirectNominate}
                 >
-                  타이머 없이 바로 공개
+                  바로 지목하기
                 </button>
               </div>
             )}
 
-            {(countdown === 3 || countdown === 2 || countdown === 1) && (
+            {phase === 'countdown' && (
               <div className="countdown-active-box">
-                <span key={countdown} className="countdown-big-num" style={{ color: currentColor }}>
-                  {countdown}
+                <span
+                  key={countdownNum}
+                  className="countdown-big-num"
+                  style={{ color: NEUTRAL_ACCENT }}
+                >
+                  {countdownNum}
                 </span>
                 <p className="countdown-caption">마음속으로 떠오른 사람을 준비해 주세요...</p>
-                <button type="button" className="btn-text" onClick={cancelCountdown}>
-                  카운트다운 취소
+                <button type="button" className="btn-text" onClick={resetToQuestionPhase}>
+                  취소
                 </button>
               </div>
             )}
 
-            {countdown === 'revealed' && (
+            {phase === 'nominate' && (
               <div className="countdown-revealed-box" role="status">
-                <strong className="revealed-headline" style={{ color: currentColor }}>
-                  떠오른 사람을 동시에 말해 주세요!
+                <strong className="revealed-headline" style={{ color: NEUTRAL_ACCENT }}>
+                  하나, 둘, 셋! 동시에 이름을 불러 주세요.
                 </strong>
-                <p className="revealed-followup">선택 질문 · “어떤 장면이 떠올랐나요?”</p>
                 <p className="revealed-tip">
-                  지목된 분은 해명하거나 따라 하지 않아도 괜찮아요. 집중 지목이 이어지면{' '}
-                  <strong>‘다음엔 두 사람이 한 팀이라면?’</strong>으로 바꿔 보세요.
+                  떠오르는 사람이 없으면 패스해도 좋아요. 지목된 분도 편하게 듣기만 하셔도 돼요.
                 </p>
+
+                <div className="likely-trigger-row mt-12">
+                  {state.revealTypeEnabled ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleRevealType}
+                      >
+                        지목 완료 · 유형 공개
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={handleNext}
+                      >
+                        {isLastQuestion ? '공개 없이 마치기' : '공개 없이 다음으로'}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="btn btn-primary" onClick={handleNext}>
+                      {isLastQuestion ? '마치기' : '다음 질문'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {phase === 'typeShown' && (
+              <div className="likely-trigger-row">
+                <button type="button" className="btn btn-primary" onClick={handleNext}>
+                  {isLastQuestion ? '마치기' : '다음 질문'}
+                </button>
               </div>
             )}
           </div>
 
+          {/* 보조 컨트롤 */}
           <div className="talk-utility-row">
             <button
               type="button"
@@ -439,47 +565,94 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
             <button type="button" className="pill-btn" onClick={handlePass}>
               이 문항 패스
             </button>
-            <button type="button" className="pill-btn" onClick={handleReshuffle}>
-              다시 섞기
-            </button>
             <button
               type="button"
               className="pill-btn"
-              onClick={() => setShowIdPicker((prev) => !prev)}
+              onClick={() => {
+                setShowIdPicker((prev) => !prev);
+                setIdNotice('');
+              }}
             >
               번호 이동
             </button>
             <button
               type="button"
               className="pill-btn"
-              onClick={() => {
-                cancelCountdown();
-                onGoTalk();
-              }}
+              disabled={pngBusy}
+              onClick={handleSaveQuestionPng}
             >
-              다른 게임 선택
+              {pngBusy ? '이미지 생성 중...' : '질문 이미지 저장'}
+            </button>
+            <button
+              type="button"
+              className={`pill-btn${state.revealTypeEnabled ? ' active' : ''}`}
+              aria-pressed={state.revealTypeEnabled}
+              onClick={() => handleToggleRevealSetting(!state.revealTypeEnabled)}
+            >
+              유형 공개 {state.revealTypeEnabled ? 'ON' : 'OFF'}
             </button>
           </div>
 
+          {pngStatus && (
+            <p className="inline-status mt-12" role="status">
+              {pngStatus}
+            </p>
+          )}
+
+          {pngPreviewUrl && (
+            <div className="preview-modal-inline mt-12">
+              <div className="preview-header">
+                <span>질문 카드 이미지 미리보기 (유형 미포함)</span>
+                <button
+                  type="button"
+                  className="btn-text"
+                  onClick={() => {
+                    URL.revokeObjectURL(pngPreviewUrl);
+                    setPngPreviewUrl(null);
+                  }}
+                >
+                  닫기
+                </button>
+              </div>
+              <img
+                src={pngPreviewUrl}
+                alt={`${currentQ.id} 질문 카드`}
+                className="preview-img"
+              />
+            </div>
+          )}
+
           {showIdPicker && (
             <div className="likely-id-picker-box mt-12">
-              <div className="balance-num-picker" aria-label="문항 번호 바로 열기">
-                {LIKELY_QUESTIONS.map((q) => (
+              <p className="section-sub">
+                현재 진행 중인 {state.deck.length}문항 목록 안에서 바로 이동할 수 있습니다.
+              </p>
+              <div className="balance-num-picker" aria-label="진행 중인 문항 번호 바로 이동">
+                {state.deck.map((id, idx) => (
                   <button
-                    key={q.id}
+                    key={id}
                     type="button"
-                    className={`num-chip${q.id === currentQ.id ? ' current' : ''}${state.viewedIds.includes(q.id) ? ' done' : ''}`}
+                    className={`num-chip${idx === state.currentIndex ? ' current' : ''}${state.viewedIds.includes(id) ? ' done' : ''}`}
                     style={
-                      q.id === currentQ.id
-                        ? { backgroundColor: currentColor, borderColor: currentColor, color: '#fff' }
+                      idx === state.currentIndex
+                        ? {
+                            backgroundColor: NEUTRAL_ACCENT,
+                            borderColor: NEUTRAL_ACCENT,
+                            color: '#fff'
+                          }
                         : undefined
                     }
-                    onClick={() => handleOpenFixedId(q.id)}
+                    onClick={() => handleJumpInDeck(id)}
                   >
-                    {q.id}
+                    {idx + 1}. {id}
                   </button>
                 ))}
               </div>
+              {idNotice && (
+                <p className="inline-status mt-12" role="status">
+                  {idNotice}
+                </p>
+              )}
             </div>
           )}
 
@@ -490,20 +663,27 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
               disabled={state.currentIndex === 0}
               onClick={handlePrev}
             >
-              이전 문항
+              이전 질문
             </button>
-            <button type="button" className="btn btn-primary" onClick={handleNext}>
-              {state.currentIndex + 1 === state.deck.length ? '함께 본 질문 정리' : '다음 문항'}
+            <button type="button" className="btn btn-secondary" onClick={handleFinishEarly}>
+              마치기
             </button>
           </div>
 
-          {state.currentIndex + 1 < state.deck.length && (
-            <div className="mid-finish-wrap">
-              <button type="button" className="btn-text" onClick={handleFinishEarly}>
-                여기서 중간 마무리하기 →
-              </button>
+          {/* 오프스크린 중립 질문 전용 PNG 캡처 카드 (유형·키워드·해설 절대 미포함) */}
+          <div className="offscreen-capture-host" aria-hidden="true">
+            <div ref={questionPngRef} className="export-question-only-card">
+              <div className="sheet-header">
+                <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
+                <h2>가장 그럴 것 같은 사람</h2>
+                <p className="sheet-meta">{currentQ.id} · 이 장면에 누가 떠오르나요?</p>
+              </div>
+              <p className="export-likely-q-text">{currentQ.text}</p>
+              <p className="sheet-footer-note">
+                이름이나 지목 기록·유형 해설은 포함되지 않은 질문 카드입니다.
+              </p>
             </div>
-          )}
+          </div>
         </section>
       )}
 
@@ -511,11 +691,11 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
         <>
           <div
             className="card export-result-sheet"
-            style={{ borderTop: `6px solid ${ACCENT}` }}
+            style={{ borderTop: `6px solid ${NEUTRAL_ACCENT}` }}
           >
             <div className="sheet-header">
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-              <h2>가장 그럴 것 같은 사람</h2>
+              <h2>오늘 새롭게 발견한 서로의 모습이 있나요?</h2>
               <p className="sheet-meta">
                 함께 나눈 질문 {talkedQuestions.length}개 · 즐겨찾기 {favoriteQuestions.length}개
               </p>
@@ -527,12 +707,11 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
               <ul className="talk-export-list">
                 {talkedQuestions.map((q) => {
                   const isFav = state.favorites.includes(q.id);
-                  const color = LIKELY_CATEGORY_COLOR_MAP.get(q.category) ?? ACCENT;
                   return (
                     <li key={q.id} className="talk-export-item">
                       <div className="talk-export-meta">
-                        <span className="talk-export-num" style={{ color }}>
-                          {q.id} · {q.category}
+                        <span className="talk-export-num" style={{ color: NEUTRAL_ACCENT }}>
+                          {q.id}
                           {isFav ? ' ★' : ''}
                         </span>
                       </div>
@@ -544,7 +723,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
             )}
 
             <p className="sheet-footer-note">
-              이름이나 지목 기록은 저장하지 않으며, 함께 웃고 나눈 질문 목록만 담았습니다.
+              이름이나 지목 기록은 저장하지 않으며, 함께 나눈 질문 목록만 담았습니다.
             </p>
           </div>
 
@@ -556,8 +735,11 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
             onGoNext={onGoNext}
             nextProgramLabel={nextProgramLabel}
             onRestart={handleRestart}
-            onEdit={() => setState((prev) => ({ ...prev, step: 'play' }))}
-            editLabel="질문으로 돌아가기"
+            onEdit={() => {
+              resetToQuestionPhase();
+              onGoTalk();
+            }}
+            editLabel="대화 놀이터로"
           />
         </>
       )}

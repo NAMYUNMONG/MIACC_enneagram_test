@@ -1,17 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { TOTAL_TALK_HUB_QUESTIONS } from '../features/activities/catalog';
 import { TALK_QUESTIONS } from '../features/activities/talk/data';
-import { LIKELY_CATEGORIES, LIKELY_QUESTIONS } from '../features/activities/likely/data';
+import {
+  LIKELY_FIXED_BLOCKS,
+  LIKELY_QUESTIONS,
+  LIKELY_QUESTION_MAP,
+  LIKELY_TYPE_META
+} from '../features/activities/likely/data';
 import {
   buildLikelyDeck,
   createInitialLikelyState,
-  getLikelyCountOptions,
-  getLikelyPool,
   getLikelyTalkedQuestions,
   isValidLikelyState,
+  jumpToLikelyIdInDeck,
   moveLikelyIndex,
-  normalizeLikelyCount,
-  openLikelyById,
   passCurrentLikely,
+  startLikelyFavoritesSession,
   startLikelySession,
   toggleLikelyFavorite
 } from '../features/activities/likely/logic';
@@ -31,59 +35,115 @@ import {
   saveActivityState
 } from '../features/activities/storage';
 
-describe('가장 그럴 것 같은 사람 (#/likely · 5카테고리 30문항)', () => {
-  it('30개 고유 ID, 5개 카테고리 각 6장, 기존 50문항과 ID 미혼합', () => {
-    expect(LIKELY_QUESTIONS).toHaveLength(30);
-    expect(new Set(LIKELY_QUESTIONS.map((q) => q.id)).size).toBe(30);
-    expect(LIKELY_CATEGORIES).toHaveLength(5);
+function assertBalancedBlocks(deck: string[]) {
+  expect(deck.length % 9).toBe(0);
+  expect(new Set(deck).size).toBe(deck.length);
 
-    for (const cat of LIKELY_CATEGORIES) {
-      expect(LIKELY_QUESTIONS.filter((q) => q.category === cat.name)).toHaveLength(6);
+  // 각 9문항 묶음마다 1~9번 유형이 정확히 1회씩 출제
+  for (let start = 0; start < deck.length; start += 9) {
+    const block = deck.slice(start, start + 9);
+    const types = block.map((id) => LIKELY_QUESTION_MAP.get(id)!.type).sort((a, b) => a - b);
+    expect(types).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  }
+
+  // 묶음 경계에서 같은 유형 연속 금지
+  for (let i = 1; i < deck.length; i++) {
+    const prevType = LIKELY_QUESTION_MAP.get(deck[i - 1])!.type;
+    const currType = LIKELY_QUESTION_MAP.get(deck[i])!.type;
+    if (i % 9 === 0) {
+      expect(currType).not.toBe(prevType);
+    }
+  }
+}
+
+describe('가장 그럴 것 같은 사람 (#/likely · 36문항 에니어그램 연계)', () => {
+  it('고유 ID 36개, 고유 질문 36개, 유형별 4개, 비어 있지 않은 해설 및 대화 허브 총 94문항', () => {
+    expect(LIKELY_QUESTIONS).toHaveLength(36);
+    expect(new Set(LIKELY_QUESTIONS.map((q) => q.id)).size).toBe(36);
+    expect(new Set(LIKELY_QUESTIONS.map((q) => q.text)).size).toBe(36);
+
+    for (let t = 1; t <= 9; t++) {
+      const ofType = LIKELY_QUESTIONS.filter((q) => q.type === t);
+      expect(ofType).toHaveLength(4);
+      expect(LIKELY_TYPE_META[t as keyof typeof LIKELY_TYPE_META].name.length).toBeGreaterThan(0);
     }
 
-    // 기존 취향과 생각 나누기 50문항은 그대로 50개이며 ML ID가 섞이지 않음
-    expect(TALK_QUESTIONS).toHaveLength(50);
-    const talkIds = new Set(TALK_QUESTIONS.map((q) => q.id));
     for (const q of LIKELY_QUESTIONS) {
-      expect(talkIds.has(q.id)).toBe(false);
+      expect(q.id.startsWith('MLE')).toBe(true);
+      expect(q.reason.trim().length).toBeGreaterThan(5);
+    }
+
+    // MLE14 확인 (6번 충성가)
+    expect(LIKELY_QUESTION_MAP.get('MLE14')?.type).toBe(6);
+
+    // 기존 50문항과 미혼합 + 전체 합계 30+20+36+8 = 94
+    expect(TALK_QUESTIONS).toHaveLength(50);
+    expect(TOTAL_TALK_HUB_QUESTIONS).toBe(94);
+  });
+
+  it('고정(sync) 및 무작위(random) 9·18·36문항 모두 묶음별 유형 균형 및 경계 비연속 보장', () => {
+    expect(LIKELY_FIXED_BLOCKS).toHaveLength(4);
+
+    for (const count of [9, 18, 36] as const) {
+      const syncDeck = buildLikelyDeck(count, 'sync');
+      expect(syncDeck).toHaveLength(count);
+      assertBalancedBlocks(syncDeck);
+
+      for (let trial = 0; trial < 20; trial++) {
+        const randDeck = buildLikelyDeck(count, 'random');
+        expect(randDeck).toHaveLength(count);
+        assertBalancedBlocks(randDeck);
+      }
     }
   });
 
-  it('5개 빠른 시작은 5개 분야에서 1장씩 추출, 필터 경계·패스·이전 재열람 중복 방지', () => {
-    const quick5 = buildLikelyDeck('ALL', 5, 'random');
-    expect(quick5).toHaveLength(5);
-    expect(new Set(quick5).size).toBe(5);
-    const quickCats = new Set(
-      quick5.map((id) => LIKELY_QUESTIONS.find((q) => q.id === id)?.category)
-    );
-    expect(quickCats.size).toBe(5);
-
-    // 단일 카테고리(6장) 필터 시 10개 옵션 제외
-    const catPool = getLikelyPool('함께 떠난 여행');
-    expect(catPool).toHaveLength(6);
-    expect(getLikelyCountOptions(catPool.length)).toEqual([5, 'ALL']);
-    expect(normalizeLikelyCount(10, catPool.length)).toBe('ALL');
-
-    // 순서대로 시작 -> 다음 -> 이전 재열람 시 viewedIds 중복 집계 없음
+  it('진행 중 덱 범위 내 ID 이동, 패스·재열람 중복 방지, 즐겨찾기 전용 다시보기', () => {
     let st = createInitialLikelyState();
-    st = startLikelySession(st, 'ALL', 5, 'sync');
-    expect(st.viewedIds).toEqual(['ML01']);
+    st = startLikelySession(st, 9, 'sync', true);
+    expect(st.deck).toHaveLength(9);
+    expect(st.viewedIds).toEqual(['MLE01']);
+
+    // 덱 범위 내 ID(MLE04) 이동 허용, 범위 밖 ID(MLE14) 거부
+    const inRange = jumpToLikelyIdInDeck(st, 'MLE04');
+    expect(inRange.found).toBe(true);
+    expect(inRange.state.currentIndex).toBe(8);
+    expect(jumpToLikelyIdInDeck(st, 'MLE14').found).toBe(false);
+
+    // 이전 재열람 시 viewedIds 중복 집계 없음
     st = moveLikelyIndex(st, 1);
-    expect(st.viewedIds).toEqual(['ML01', 'ML02']);
     st = moveLikelyIndex(st, 0);
-    expect(st.viewedIds).toEqual(['ML01', 'ML02']);
+    expect(st.viewedIds).toEqual(['MLE01', 'MLE12']);
 
-    // 패스는 소진되며 talkedQuestions에서 제외
+    // 패스 시 talkedQuestions에서 제외
     st = passCurrentLikely(st);
-    expect(st.passedIds).toEqual(['ML01']);
-    expect(getLikelyTalkedQuestions(st).map((q) => q.id)).toEqual(['ML02']);
+    expect(st.passedIds).toEqual(['MLE01']);
+    expect(getLikelyTalkedQuestions(st).map((q) => q.id)).toEqual(['MLE12']);
 
-    // 고정 ID 바로 열기 + 즐겨찾기
-    st = openLikelyById(st, 'ML26');
-    expect(st.deck[st.currentIndex]).toBe('ML26');
-    st = toggleLikelyFavorite(st, 'ML26');
-    expect(st.favorites).toEqual(['ML26']);
-    expect(isValidLikelyState(st)).toBe(true);
+    // 즐겨찾기 전용 다시보기
+    st = toggleLikelyFavorite(st, 'MLE12');
+    const favSession = startLikelyFavoritesSession(st);
+    expect(favSession.favoritesOnlyMode).toBe(true);
+    expect(favSession.deck).toEqual(['MLE12']);
+    expect(isValidLikelyState(favSession)).toBe(true);
+  });
+
+  it('예전 ML01~ML30 저장값(v3 키)과 분리되며 구 ID는 복원 거부', () => {
+    window.localStorage.clear();
+    clearAllActivityMemoryForTest();
+
+    // 구 v3 키에 ML01 기록이 있더라도 새 v4 키로 복원되지 않음
+    window.localStorage.setItem(
+      'miacc_activities_v3_likely',
+      JSON.stringify({ version: 3, updatedAt: '2026-12-29', data: { favorites: ['ML01'] } })
+    );
+    expect(getActivityStorageKey('likely')).toBe('miacc_activities_v4_likely');
+    expect(loadActivityState('likely', isValidLikelyState).data).toBeNull();
+    // 구 v3 키는 삭제하지 않고 보존
+    expect(window.localStorage.getItem('miacc_activities_v3_likely')).not.toBeNull();
+
+    // 구 ID(ML01)를 포함한 상태는 유효성 검증 실패
+    const invalidOld = { ...createInitialLikelyState(), favorites: ['ML01'] };
+    expect(isValidLikelyState(invalidOld)).toBe(false);
   });
 });
 
@@ -96,7 +156,6 @@ describe('성경 인물 현대생활 시뮬레이션 (#/bible · 8상황×6보�
       expect(Object.keys(s.options)).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
     }
 
-    // BS06~08 지정 후속 질문 확인
     expect(BIBLE_SITUATIONS.find((s) => s.id === 'BS06')?.followUpQuestion).toBe(
       '이 방송에 제목을 붙인다면?'
     );
@@ -107,7 +166,6 @@ describe('성경 인물 현대생활 시뮬레이션 (#/bible · 8상황×6보�
       '이날의 단체 채팅방 이름은?'
     );
 
-    // 선택·수정·패스
     let st = createInitialBibleState();
     st = recordBibleAnswer(st, 'BS01', 'A');
     st = recordBibleAnswer(st, 'BS01', 'E');
@@ -125,7 +183,7 @@ describe('성경 인물 현대생활 시뮬레이션 (#/bible · 8상황×6보�
   });
 });
 
-describe('신규 모드 저장 키 격리 (miacc_activities_v3_likely / miacc_activities_v3_bible)', () => {
+describe('신규 모드 저장 키 격리 (miacc_activities_v4_likely / miacc_activities_v3_bible)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     clearAllActivityMemoryForTest();
@@ -135,8 +193,8 @@ describe('신규 모드 저장 키 격리 (miacc_activities_v3_likely / miacc_ac
     saveActivityState('likely', createInitialLikelyState(), true);
     saveActivityState('bible', createInitialBibleState(), true);
 
-    expect(window.localStorage.getItem(getActivityStorageKey('likely'))).not.toBeNull();
-    expect(window.localStorage.getItem(getActivityStorageKey('bible'))).not.toBeNull();
+    expect(window.localStorage.getItem('miacc_activities_v4_likely')).not.toBeNull();
+    expect(window.localStorage.getItem('miacc_activities_v3_bible')).not.toBeNull();
     expect(window.localStorage.getItem(getActivityStorageKey('talk'))).toBeNull();
 
     clearActivityState('likely');

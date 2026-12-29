@@ -21,6 +21,9 @@ export interface ActivityLoadResult<T> {
 const memoryStore = new Map<string, string>();
 
 export function getActivityStorageKey(slug: V3ActivitySlug): string {
+  if (slug === 'likely') {
+    return 'miacc_activities_v4_likely';
+  }
   return `miacc_activities_v3_${slug}`;
 }
 

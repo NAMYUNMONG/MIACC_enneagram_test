@@ -1,4 +1,11 @@
+import { TALK_QUESTIONS } from './talk/data';
+import { LIKELY_QUESTIONS } from './likely/data';
+import { BIBLE_SITUATIONS } from './bible/data';
+
 export type ActivitySlug = 'manual' | 'enneagram' | 'portfolio' | 'talk' | 'sharing';
+
+export const TOTAL_TALK_HUB_QUESTIONS =
+  TALK_QUESTIONS.length + LIKELY_QUESTIONS.length + BIBLE_SITUATIONS.length;
 
 export interface ActivityCatalogItem {
   id: ActivitySlug;
@@ -52,7 +59,7 @@ export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
     title: '취향과 생각 나누기',
     path: '#/talk',
     duration: '10분',
-    modeLabel: '4가지 대화 게임 · 88문항',
+    modeLabel: `4가지 대화 게임 · ${TOTAL_TALK_HUB_QUESTIONS}문항`,
     tagline: '밸런스·질문 카드·가장 그럴 것 같은 사람·성경 인물 현대생활로 가볍게 대화를 열어요.',
     accent: '#D97742',
     softBg: '#FDF3EC'
