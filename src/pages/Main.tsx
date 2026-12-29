@@ -1,5 +1,5 @@
 import React from 'react';
-import { EnneagramHeroSvg } from '../components/EnneagramHeroSvg';
+import { YearEndHeroSvg } from '../components/YearEndHeroSvg';
 import { ENNEAGRAM_ENABLED } from '../lib/featureFlags';
 import { QUESTIONS } from '../lib/score';
 import type { PersistedSession } from '../lib/types';
@@ -21,21 +21,55 @@ export const Main: React.FC<MainProps> = ({
   const isCompleted = answeredCount === QUESTIONS.length;
 
   return (
-    <main className="page-container narrow-container" id="main-content">
-      <section className="hero-card card">
-        <div className="hero-badge">성인용 에니어그램 · 송년회 프로그램</div>
-        <div className="hero-svg-wrap">
-          <EnneagramHeroSvg />
+    <main className="page-container narrow-container yearend-main" id="main-content">
+      <section className="yearend-hero-card">
+        <div className="yearend-top-ribbon">
+          <span className="church-kicker">미아중앙감리교회 청년부</span>
         </div>
-        <h1 className="hero-title">나는 어떤 사람일까?</h1>
-        <p className="hero-meta">
-          한 해를 돌아보고 새해를 맞이하며 함께 이야기를 나누는 시간
+
+        <div className="yearend-emblem-wrap">
+          <YearEndHeroSvg />
+        </div>
+
+        <h1 className="yearend-title">2026년 송년행사</h1>
+        <p className="yearend-subtitle">
+          송구영신(送舊迎新) · 감사로 한 해를 닫고, 소망으로 새해를 열며
         </p>
 
-        <div className="portal-grid">
+        <p className="yearend-invitation">
+          올 한 해 각자의 자리에서 묵묵히 걸어온 우리가 한자리에 모였습니다.
+          <br />
+          지나온 2026년의 은혜를 차분히 돌아보고, 다가오는 2027년의 걸음을 함께 축복하는
+          따뜻한 시간이 되기를 소망합니다.
+        </p>
+
+        <div className="yearend-divider" aria-hidden="true">
+          <span>PROGRAM</span>
+        </div>
+
+        <div className="yearend-program-grid">
           <button
             type="button"
-            className={`portal-card portal-primary${!ENNEAGRAM_ENABLED ? ' is-disabled' : ''}`}
+            className="yearend-program-card featured"
+            onClick={onGoSharing}
+          >
+            <div className="program-card-head">
+              <span className="program-tag active">OPEN</span>
+              <span className="program-arrow" aria-hidden="true">
+                →
+              </span>
+            </div>
+            <strong>송구영신 나눔 페이지</strong>
+            <p>
+              2026년 감사 회고, 2027년 새해 소망, 그리고 우리가 함께 그려 갈 내년 청년부
+              활동 이야기를 나눕니다.
+            </p>
+            <span className="program-cta">나눔 질문 카드 열기</span>
+          </button>
+
+          <button
+            type="button"
+            className={`yearend-program-card${!ENNEAGRAM_ENABLED ? ' is-disabled' : ''}`}
             disabled={!ENNEAGRAM_ENABLED}
             aria-disabled={!ENNEAGRAM_ENABLED}
             onClick={() => {
@@ -43,16 +77,22 @@ export const Main: React.FC<MainProps> = ({
               onGoTestIntro();
             }}
           >
-            <span className="portal-step">STEP 01</span>
-            <strong>에니어그램 테스트 진행</strong>
+            <div className="program-card-head">
+              <span className={`program-tag${ENNEAGRAM_ENABLED ? '' : ' locked'}`}>
+                {ENNEAGRAM_ENABLED ? 'TEST' : '준비 중'}
+              </span>
+              {ENNEAGRAM_ENABLED && (
+                <span className="program-arrow" aria-hidden="true">
+                  →
+                </span>
+              )}
+            </div>
+            <strong>에니어그램 성격유형검사</strong>
             <p>
               {ENNEAGRAM_ENABLED
-                ? '81문항(약 8~12분)에 응답하고 나의 대표 유형, 분포, 동기, 날개, 힘의 중심을 확인합니다.'
-                : '현재 에니어그램 테스트 기능은 일시적으로 비활성화되어 있습니다.'}
+                ? '81문항(약 8~12분)으로 나의 성향과 내면 동기를 차분히 살펴보고 서로를 깊이 이해합니다.'
+                : '현재 에니어그램 테스트 파트는 일시 비활성화되어 있습니다.'}
             </p>
-            {!ENNEAGRAM_ENABLED && (
-              <span className="portal-status locked">현재 비활성화</span>
-            )}
             {ENNEAGRAM_ENABLED && answeredCount > 0 && !isCompleted && (
               <span className="portal-status">
                 진행 중 ({answeredCount} / {QUESTIONS.length}문항)
@@ -61,19 +101,6 @@ export const Main: React.FC<MainProps> = ({
             {ENNEAGRAM_ENABLED && isCompleted && (
               <span className="portal-status done">검사 완료 · 결과 보유</span>
             )}
-          </button>
-
-          <button
-            type="button"
-            className="portal-card portal-secondary"
-            onClick={onGoSharing}
-          >
-            <span className="portal-step">STEP 02</span>
-            <strong>나눔 페이지</strong>
-            <p>
-              2026년을 보내고 2027년을 맞이하는 송구영신 나눔 질문 카드로 모임 시간을
-              진행합니다.
-            </p>
           </button>
         </div>
 
@@ -86,9 +113,10 @@ export const Main: React.FC<MainProps> = ({
         )}
       </section>
 
-      <footer className="home-footer">
-        <p>
-          응답 내용은 외부 서버에 전송되지 않으며, 현재 기기 브라우저에서만 동작합니다.
+      <footer className="yearend-footer">
+        <p className="yearend-footer-brand">미아중앙감리교회 청년부 · 2026 Year-End Gathering</p>
+        <p className="yearend-footer-note">
+          본 페이지는 송년행사 진행을 위한 웹 프로그램이며 별도 개인정보를 수집하지 않습니다.
         </p>
       </footer>
     </main>

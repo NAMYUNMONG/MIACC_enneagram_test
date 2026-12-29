@@ -1911,3 +1911,248 @@ body {
   background: #e9ece9;
   border-color: #d2d8d3;
 }
+
+/* 2026년 송년행사 · 미아중앙감리교회 청년부 에디토리얼 메인 테마 */
+.yearend-main {
+  padding-top: 24px;
+}
+
+.yearend-hero-card {
+  position: relative;
+  background: linear-gradient(180deg, #fffdf9 0%, #ffffff 55%, #faf6ee 100%);
+  border: 1px solid #e7dfd1;
+  border-radius: 26px;
+  padding: 32px 22px 28px;
+  box-shadow: 0 14px 40px rgba(36, 53, 76, 0.08);
+  text-align: center;
+  overflow: hidden;
+}
+
+.yearend-hero-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #24354c 0%, #c89b5b 50%, #24354c 100%);
+}
+
+@media (min-width: 640px) {
+  .yearend-hero-card {
+    padding: 40px 34px 36px;
+  }
+}
+
+.yearend-top-ribbon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.church-kicker {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #24354c;
+  background: #f4ece0;
+  border: 1px solid #e5d5bc;
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+.yearend-emblem-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 8px;
+}
+
+.yearend-hero-svg {
+  max-width: 240px;
+  height: auto;
+}
+
+.yearend-title {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #1c2838;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 640px) {
+  .yearend-title {
+    font-size: 2.35rem;
+  }
+}
+
+.yearend-subtitle {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #8e6634;
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+  word-break: keep-all;
+}
+
+.yearend-invitation {
+  max-width: 490px;
+  margin: 0 auto 24px;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.yearend-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 18px;
+  color: #9b8464;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.yearend-divider::before,
+.yearend-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e2d5c1, transparent);
+}
+
+.yearend-program-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  text-align: left;
+}
+
+@media (min-width: 560px) {
+  .yearend-program-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.yearend-program-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 20px;
+  border-radius: 18px;
+  border: 1.5px solid #e6ded2;
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.yearend-program-card.featured {
+  background: linear-gradient(155deg, #24354c 0%, #314764 100%);
+  border-color: #24354c;
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(36, 53, 76, 0.22);
+}
+
+.yearend-program-card.featured:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(36, 53, 76, 0.28);
+}
+
+.yearend-program-card:not(.is-disabled):not(.featured):hover {
+  transform: translateY(-2px);
+  border-color: #c89b5b;
+  box-shadow: 0 8px 20px rgba(36, 53, 76, 0.08);
+}
+
+.yearend-program-card.is-disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background: #f4f3ef;
+  border-color: #e4e0d8;
+}
+
+.program-card-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.program-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1e8da;
+  color: #8e6634;
+}
+
+.program-tag.active {
+  background: rgba(200, 155, 91, 0.24);
+  color: #f4d9ad;
+}
+
+.program-tag.locked {
+  background: #e5e3de;
+  color: #6b6b66;
+}
+
+.program-arrow {
+  font-size: 1.1rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.yearend-program-card strong {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.yearend-program-card p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.yearend-program-card.featured p {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.program-cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f4d9ad;
+}
+
+.yearend-footer {
+  margin-top: 22px;
+  text-align: center;
+  padding: 0 8px;
+}
+
+.yearend-footer-brand {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #24354c;
+  margin-bottom: 4px;
+}
+
+.yearend-footer-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
