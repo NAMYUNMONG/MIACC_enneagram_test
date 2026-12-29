@@ -1456,3 +1456,155 @@ body {
   background: #f1f5fb;
   border-color: #c8daf2;
 }
+
+/* 02 성격 분포 정렬 토글 (1~9 순서 / 고득점순) */
+.section-head-with-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-head-with-toggle .section-sub {
+  margin-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  .section-head-with-toggle {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+.sort-toggle-group {
+  display: inline-flex;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.sort-toggle-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sort-toggle-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.radar-wrapper canvas {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* 전체 결과 & 9장 개별 PNG 저장 UI */
+.full-report-capture.capturing {
+  padding: 16px;
+  background: var(--bg);
+}
+
+.hero-save-wrap {
+  margin-top: 8px;
+}
+
+.export-controller {
+  width: 100%;
+}
+
+.export-options-panel {
+  margin-top: 12px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.export-options-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  word-break: keep-all;
+}
+
+.export-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .export-mode-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.preview-gallery-box {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.preview-gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .preview-gallery-grid:not(.single) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.preview-card-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.preview-card-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.bottom-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.bottom-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .bottom-secondary-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
