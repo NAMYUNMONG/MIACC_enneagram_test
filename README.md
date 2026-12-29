@@ -1,68 +1,87 @@
-# 미아중앙감리교회 청년부 · 2026년 송년행사 웹 프로그램 (객관식 V2)
+# 미아중앙감리교회 청년부 · 2026년 송년행사 웹 프로그램 (V3)
 
-4~8명의 청년부 구성원이 각자의 스마트폰에서 **키보드 입력 없이 버튼 터치만으로** 참여할 수 있는 송구영신 나눔 + 6종 모임 프로그램 정적 웹 애플리케이션입니다.
+미아중앙감리교회 청년부 2026년 송년행사에서 참여자들이 로그인이나 별도 서버 없이 스마트폰 터치만으로 5개 프로그램에 참여하고 자연스럽게 대화를 나눌 수 있도록 구성된 정적 웹 애플리케이션입니다.
 
-- **배포 주소:** https://namyunmong.github.io/MIACC_enneagram_test/
-- **기술 스택:** React 19, TypeScript, Vite 6, Chart.js, html-to-image, Pretendard Variable (로컬 번들), Vitest
+- **운영 주소:** https://namyunmong.github.io/MIACC_enneagram_test/
+- **대상 저장소:** https://github.com/NAMYUNMONG/MIACC_enneagram_test
 
 ---
 
-## 1. 프로그램별 바로가기 경로
+## 1. 5개 프로그램 구성 및 바로가기
 
-| 구분 | 프로그램 | 해시 경로 | 진행 방식 | 현재 상태 |
+| 순서 | 프로그램 | 해시 경로 | 핵심 구성 | 모임 시간 |
 |---|---|---|---|---|
-| 메인 | 2026년 송년행사 포털 | `#/` | 송년회 허브 · 진행 가이드 | 활성 |
-| 대표 나눔 | 송구영신 나눔 페이지 | `#/sharing` | 송구·영신·청년부 카드 + 유형별 나눔 | 활성 |
-| 01 | 밸런스 게임 | `#/balance` | 12문항 A/B 선택 · 이유 말로 나누기 | 활성 |
-| 02 | 에니어그램 검사 | `#/intro` | 81문항 5점 척도 · 8개 결과 섹션 | 활성 (`ENNEAGRAM_ENABLED = true`) |
-| 03 | 가치관 탐색 | `#/values` | 15개 중 5→3→1 터치 선택 | 활성 |
-| 04 | 나의 사용설명서 | `#/manual` | 8문항 × 4보기 단일 선택 | 활성 |
-| 05 | 행복 포트폴리오 | `#/happiness` | 8영역 × 5단계 주간 빈도 비교 | 활성 |
-| 06 | 인생 질문 카드 | `#/cards` | 3단계 24장 × 4보기 질문 덱 | 활성 |
+| 01 | 취향과 생각 나누기 | `#/talk` | 5단계 50문항(2지선다 30 + 4지선다 20), 다 같이/랜덤, 선택 PNG 저장 | 10분 |
+| 02 | 에니어그램 | `#/intro` | 기존 81문항 5점 척도 검사, 8개 결과 섹션, PNG 저장 (`ENNEAGRAM_ENABLED`) | 25분 |
+| 03 | 나의 사용설명서 | `#/manual` | 8문항 × 6보기(A~F) 단일 선택, 250ms 자동 이동, 선택 행 한 장 카드 저장 | 15분 |
+| 04 | 나의 인생 포트폴리오 | `#/portfolio` | 15가치 5→3→1 선택 + 5개 만족도 + 핵심 3개 2027년 실천 목표 + 결과 카드 | 15분 |
+| 05 | 송구영신 나눔 | `#/sharing` | 2026 감사·회고, 2027 소망·청년부 활동 질문, 유형별 가이드, 마무리 축복 | 15분 |
+
+### 기존(V2) 링크 호환 매핑
+구 링크로 접속해도 뒤로가기 루프 없이(`history.replaceState`) 통합된 V3 화면으로 연결됩니다.
+
+- `#/balance` → `#/talk` (밸런스 게임 모드 프리셋)
+- `#/cards` → `#/talk` (인생 질문 카드 모드 프리셋)
+- `#/values`, `#/happiness` → `#/portfolio` (나의 인생 포트폴리오)
+- `#/`, `#/intro`, `#/test`, `#/review`, `#/result`, `#/sharing`, `#main-content` → 기존 의미 유지
 
 ---
 
-## 2. 에니어그램 공개 설정
+## 2. 프로그램별 콘텐츠 수정 위치
 
-`src/lib/featureFlags.ts`의 `ENNEAGRAM_ENABLED` 값으로 제어합니다.
-- `true` (현재): 6개 프로그램 전체와 나눔 페이지의 에니어그램 유형별 성장 가이드가 모두 활성화됩니다.
-- `false`: 메인 카드가 `준비 중`으로 비활성화되고 `#/intro`, `#/test`, `#/review`, `#/result` 직접 진입이 `#/`로 차단됩니다. 나머지 5개 프로그램과 `#/sharing`은 항상 정상 동작합니다.
-
----
-
-## 3. 콘텐츠 수정 위치
-
-- **공통 카탈로그 · 진행 가이드:** `src/features/activities/catalog.ts`
-- **01 밸런스 게임:** `src/features/activities/balance/data.ts`
-- **02 에니어그램:** `src/data/{questions,types,wings,centers,directions}.json`
-- **03 가치관 탐색:** `src/features/activities/values/data.ts`
-- **04 나의 사용설명서:** `src/features/activities/manual/data.ts`
-- **05 행복 포트폴리오:** `src/features/activities/happiness/data.ts`
-- **06 인생 질문 카드:** `src/features/activities/cards/data.ts`
-- **송구영신 나눔 카드:** `src/pages/Sharing.tsx`
+- **프로그램 목록·순서·진행자 가이드:** `src/features/activities/catalog.ts`
+- **에니어그램 활성화 토글 (`true`/`false`):** `src/lib/featureFlags.ts` (`ENNEAGRAM_ENABLED`)
+- **01 취향과 생각 나누기 (50문항):** `src/features/activities/talk/data.ts` (원본 재활용: `balance/data.ts`, `cards/data.ts`)
+- **02 에니어그램 (81문항·해설):** `src/data/questions.json`, `src/data/types.json`, `src/data/axes.json`
+- **03 나의 사용설명서 (8문항×6보기):** `src/features/activities/manual/data.ts`
+- **04 나의 인생 포트폴리오 (15가치×75행동):** `src/features/activities/portfolio/data.ts`
+- **05 송구영신 나눔:** `src/pages/Sharing.tsx`
 
 ---
 
-## 4. 로컬 저장 범위 및 개인정보 보호 (V2)
+## 3. 데이터 저장 및 개인정보 보호 방식
 
-- 모든 응답과 결과는 외부 서버로 전송되지 않으며 현재 기기 브라우저에서만 동작합니다.
-- **에니어그램:** `miacc_enneagram_v1_session` (신규 활동과 완전 격리)
-- **신규 5개 프로그램:** 기본은 **현재 탭 메모리 보관**이며, 각 화면 상단의 `이 기기에 저장` 체크를 켠 경우에만 `miacc_activities_v2_<slug>` 키로 `localStorage`에 지속 저장됩니다. (구버전 `v1` 응답과 에니어그램 세션은 건드리지 않습니다.)
-- 각 활동의 ‘다시 하기’는 해당 프로그램 키만 삭제하며 `localStorage.clear()`를 사용하지 않습니다.
+- 모든 응답과 결과는 외부 서버·분석 도구·URL 쿼리로 전송되지 않으며 브라우저 안에서만 동작합니다.
+- **V3 신규 활동 (`talk`, `manual`, `portfolio`):**
+  - 기본값은 **현재 탭 메모리 보관**입니다.
+  - 사용자가 **‘이 기기에 저장’**을 켠 경우에만 `miacc_activities_v3_<slug>` 키로 `localStorage`에 저장됩니다.
+  - 기존 `miacc_activities_v2_*` 기록과 에니어그램 세션(`miacc_enneagram_v1_session`)은 삭제하거나 덮어쓰지 않습니다.
+  - ‘다시 하기’는 해당 활동의 기록만 초기화합니다.
+- **결과 이미지 저장(PNG):** 로컬 번들된 `Pretendard Variable` 폰트 로딩 완료 후 사용자가 직접 선택한 항목만 PNG로 생성합니다. 포트폴리오의 현재 만족도는 기본 제외되며 사용자가 명시적으로 체크한 경우에만 포함됩니다.
 
 ---
 
-## 5. 로컬 실행, 테스트, 배포 및 롤백
+## 4. 진행자 가이드 (4~8명 좌식 소그룹 기준)
+
+- **에니어그램 활성 시 (90분 추천 코스):**
+  0~5분 접속·안내 → 5~15분 취향과 생각 나누기(5문제) → 15~25분 에니어그램 검사 → 25~40분 검사 결과 공유 → 40~55분 나의 사용설명서 → 55~70분 나의 인생 포트폴리오 → 70~85분 송구영신 나눔 → 85~90분 축복·기도
+- **에니어그램 비활성 시 (65분 추천 코스):**
+  `ENNEAGRAM_ENABLED = false`로 전환하면 에니어그램 단계가 자동으로 제외되며 나머지 4개 프로그램과 송구영신 일반 나눔은 정상 운영됩니다.
+
+---
+
+## 5. 로컬 실행 및 검증 방법
 
 ```bash
 npm ci
-npm run dev          # 로컬 개발 서버
-npm run lint         # ESLint 검사
-npm run typecheck    # TypeScript 타입 검사
-npm test -- --run    # Vitest 단위 테스트
-npm run build        # 프로덕션 빌드 (dist/)
-npm run preview      # /MIACC_enneagram_test/ 하위 경로 미리보기
+npm run dev        # 개발 서버 실행
+npm run lint       # ESLint 검사
+npm run typecheck  # TypeScript 검사
+npm test -- --run  # Vitest 단위 테스트 실행
+npm run build      # 프로덕션 번들 빌드 (base: /MIACC_enneagram_test/)
+npm run preview    # 빌드 결과 로컬 미리보기
 ```
 
-- **자동 배포:** `main` 브랜치 푸시 시 `.github/workflows/pages.yml`이 `lint → typecheck → test → build` 통과 후 `dist/`를 GitHub Pages에 자동 배포합니다.
-- **롤백:** `git revert <commit>` 후 `main`에 푸시하면 이전 버전이 자동 재배포됩니다.
+---
+
+## 6. 배포 및 롤백 방법
+
+- **자동 배포:** `main` 브랜치에 푸시하면 `.github/workflows/pages.yml`이 `lint → typecheck → test → build` 검증 후 GitHub Pages에 자동 배포합니다.
+- **에니어그램만 빠르게 끄기:** `src/lib/featureFlags.ts`의 `ENNEAGRAM_ENABLED = false`로 변경 후 커밋·푸시하면 검사 경로와 유형별 나눔만 즉시 숨겨집니다.
+- **이전 버전으로 롤백:**
+  ```bash
+  git log --oneline -n 10
+  git revert <되돌릴_커밋_해시>
+  git push origin main
+  ```
+  (강제 푸시 대신 `git revert`를 사용해 안전하게 이전 배포 상태로 복구합니다.)

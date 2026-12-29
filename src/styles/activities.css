@@ -1523,3 +1523,419 @@
   gap: 12px;
   margin-top: 12px;
 }
+
+/* =========================================================
+   V3 5-Programs Unified Styles (Mobile-first 360px+)
+   ========================================================= */
+
+.hero-safe-notice {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: #f6f4ee;
+  border: 1px solid #e7e1d4;
+  color: #5a5245;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.five-programs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .five-programs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .five-programs-grid .hub-program-card.is-finale {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 920px) {
+  .five-programs-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .five-programs-grid .hub-program-card:nth-child(1),
+  .five-programs-grid .hub-program-card:nth-child(2),
+  .five-programs-grid .hub-program-card:nth-child(3) {
+    grid-column: span 2;
+  }
+  .five-programs-grid .hub-program-card:nth-child(4),
+  .five-programs-grid .hub-program-card:nth-child(5) {
+    grid-column: span 3;
+  }
+}
+
+/* 01 취향과 생각 나누기 */
+.talk-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setup-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setup-label {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.talk-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .talk-mode-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.talk-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.talk-mode-btn strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.talk-mode-btn span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.talk-stage-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.talk-progress-count {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.talk-question-box {
+  margin: 12px 0 14px;
+}
+
+.talk-stage-hint {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.choice-selected-mark {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.spoken-followup-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: #f5f7f3;
+  border-left: 4px solid #529d89;
+}
+
+.spoken-followup-box strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #2f7d6d;
+  margin-bottom: 4px;
+}
+
+.spoken-followup-box p {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.talk-utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.mid-finish-wrap {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.talk-result-filter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.talk-export-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.talk-export-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #f9faf8;
+  border: 1px solid #e7ece6;
+}
+
+.talk-export-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.talk-export-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.talk-export-q {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.talk-export-answer {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+/* 03 나의 사용설명서 보조 패스 행 */
+.manual-aux-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* 04 나의 인생 포트폴리오 */
+.portfolio-stepper {
+  gap: 6px;
+}
+
+.portfolio-values-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (min-width: 520px) {
+  .portfolio-values-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.portfolio-val-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.portfolio-val-name {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+  word-break: keep-all;
+}
+
+.portfolio-val-check {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio-kicker {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.portfolio-result-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.portfolio-result-block:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.portfolio-sat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.portfolio-sat-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #f9faf8;
+  border: 1px solid #e7ece6;
+}
+
+.portfolio-sat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.portfolio-sat-head strong {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.portfolio-sat-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.portfolio-sat-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.sat-segment {
+  height: 8px;
+  border-radius: 999px;
+  background: #e3e8e2;
+}
+
+.portfolio-action-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.portfolio-action-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #f9faf8;
+  border: 1px solid #e7ece6;
+}
+
+.portfolio-action-item.is-passed {
+  opacity: 0.72;
+}
+
+.portfolio-action-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.portfolio-action-text {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+/* 05 송구영신 나눔 마무리 축복 카드 */
+.sharing-blessing-card {
+  border-top: 4px solid #b8546c;
+  text-align: center;
+}
+
+.sharing-blessing-card .section-sub {
+  margin-top: 6px;
+}
+
+/* 결과 푸터 다음 프로그램 버튼 */
+.act-next-program-row {
+  margin-top: 12px;
+}
+
+/* 움직임 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

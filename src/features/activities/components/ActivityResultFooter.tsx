@@ -14,6 +14,8 @@ interface ActivityResultFooterProps {
   exportButtonLabel?: string;
   disableExport?: boolean;
   onGoMain: () => void;
+  onGoNext?: () => void;
+  nextProgramLabel?: string;
   onRestart: () => void;
   onEdit?: () => void;
   editLabel?: string;
@@ -28,6 +30,8 @@ export const ActivityResultFooter: React.FC<ActivityResultFooterProps> = ({
   exportButtonLabel = '내 결과 이미지 저장 (PNG)',
   disableExport = false,
   onGoMain,
+  onGoNext,
+  nextProgramLabel,
   onRestart,
   onEdit,
   editLabel = '되돌아가 수정하기'
@@ -163,6 +167,14 @@ export const ActivityResultFooter: React.FC<ActivityResultFooterProps> = ({
                 다시 저장
               </a>
             </div>
+          </div>
+        )}
+
+        {onGoNext && nextProgramLabel && (
+          <div className="act-next-program-row">
+            <button type="button" className="btn btn-primary" onClick={onGoNext}>
+              다음 프로그램: {nextProgramLabel} →
+            </button>
           </div>
         )}
 

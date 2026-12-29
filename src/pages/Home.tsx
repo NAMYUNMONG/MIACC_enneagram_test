@@ -9,6 +9,7 @@ interface HomeProps {
   storageAvailable: boolean;
   corruptedNotice: boolean;
   onGoMain: () => void;
+  onGoNext?: () => void;
   onStartNew: () => void;
   onResume: () => void;
   onViewResult: () => void;
@@ -20,6 +21,7 @@ export const Home: React.FC<HomeProps> = ({
   storageAvailable,
   corruptedNotice,
   onGoMain,
+  onGoNext,
   onStartNew,
   onResume,
   onViewResult,
@@ -107,6 +109,12 @@ export const Home: React.FC<HomeProps> = ({
           >
             {showIntro ? '에니어그램 소개 닫기' : '에니어그램 소개'}
           </button>
+
+          {onGoNext && (
+            <button type="button" className="btn btn-secondary" onClick={onGoNext}>
+              다음 프로그램: 03 나의 사용설명서 →
+            </button>
+          )}
 
           {hasRecord && (
             <button

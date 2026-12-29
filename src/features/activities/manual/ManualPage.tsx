@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SubPageHeader } from '../../../components/SubPageHeader';
 import { ACTIVITY_CATALOG } from '../catalog';
 import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
 import {
+  MANUAL_OPTION_KEYS,
   MANUAL_QUESTIONS,
   MANUAL_SHARING_QUESTIONS,
   type ManualOptionKey
@@ -20,13 +21,19 @@ import {
 } from './logic';
 
 const META = ACTIVITY_CATALOG.find((c) => c.id === 'manual')!;
-const OPTION_KEYS: ManualOptionKey[] = ['A', 'B', 'C', 'D'];
+const AUTO_ADVANCE_MS = 250;
 
 interface ManualPageProps {
   onGoMain: () => void;
+  onGoNext?: () => void;
+  nextProgramLabel?: string;
 }
 
-export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
+export const ManualPage: React.FC<ManualPageProps> = ({
+  onGoMain,
+  onGoNext,
+  nextProgramLabel
+}) => {
   const initialLoad = useRef(loadActivityState<ManualState>('manual', isValidManualState));
   const [state, setState] = useState<ManualState>(
     () => initialLoad.current.data ?? createInitialManualState()
@@ -35,7 +42,28 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
     initialLoad.current.persistedInLocalStorage
   );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
+  const [isAutoAdvancing, setIsAutoAdvancing] = useState(false);
+
   const captureRef = useRef<HTMLDivElement | null>(null);
+  const autoTimerRef = useRef<number | null>(null);
+  const tapLockRef = useRef<boolean>(false);
+
+  const cancelAutoAdvance = useCallback(() => {
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    tapLockRef.current = false;
+    setIsAutoAdvancing(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (autoTimerRef.current !== null) {
+        window.clearTimeout(autoTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     saveActivityState('manual', state, persistToDevice);
@@ -50,16 +78,43 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
   const answeredRows = useMemo(() => getAnsweredManualRows(state.answers), [state.answers]);
   const selectedCardRows = useMemo(() => getSelectedManualRows(state), [state]);
 
-  const handleToggleOption = (key: ManualOptionKey) => {
+  const scheduleAutoAdvance = (fromIndex: number) => {
+    cancelAutoAdvance();
+    tapLockRef.current = true;
+    setIsAutoAdvancing(true);
+    autoTimerRef.current = window.setTimeout(() => {
+      autoTimerRef.current = null;
+      tapLockRef.current = false;
+      setIsAutoAdvancing(false);
+      setState((prev) => {
+        if (prev.step !== 'quiz' || prev.currentIndex !== fromIndex) return prev;
+        if (prev.currentIndex + 1 < MANUAL_QUESTIONS.length) {
+          return { ...prev, currentIndex: prev.currentIndex + 1 };
+        }
+        return { ...prev, step: 'preview' };
+      });
+    }, AUTO_ADVANCE_MS);
+  };
+
+  const handleSelectOption = (key: ManualOptionKey) => {
+    if (tapLockRef.current) {
+      return;
+    }
+    const wasSelected = currentSelectedKeys.length === 1 && currentSelectedKeys[0] === key;
     const { state: next } = toggleManualOption(state, currentQ.id, key);
     setState(next);
+    if (!wasSelected) {
+      scheduleAutoAdvance(state.currentIndex);
+    }
   };
 
   const handlePass = () => {
+    cancelAutoAdvance();
     setState((prev) => selectManualPass(prev, currentQ.id));
   };
 
   const handleNext = () => {
+    cancelAutoAdvance();
     if (state.currentIndex + 1 < MANUAL_QUESTIONS.length) {
       setState((prev) => ({ ...prev, currentIndex: prev.currentIndex + 1 }));
     } else {
@@ -68,9 +123,15 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
   };
 
   const handlePrev = () => {
+    cancelAutoAdvance();
     if (state.currentIndex > 0) {
       setState((prev) => ({ ...prev, currentIndex: prev.currentIndex - 1 }));
     }
+  };
+
+  const handleJumpIndex = (idx: number) => {
+    cancelAutoAdvance();
+    setState((prev) => ({ ...prev, currentIndex: idx }));
   };
 
   const handleToggleCardRow = (qid: string) => {
@@ -88,13 +149,14 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
   const handleRestart = () => {
     const ok = window.confirm('사용설명서 선택 기록을 초기화하고 처음부터 다시 선택할까요?');
     if (!ok) return;
+    cancelAutoAdvance();
     clearActivityState('manual');
     setState(createInitialManualState());
   };
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="04 · 나의 사용설명서" />
+      <SubPageHeader onGoMain={onGoMain} title="03 · 나의 사용설명서" />
 
       <ActivityIntroBanner
         slug="manual"
@@ -102,7 +164,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="8가지 일상 질문에서 나와 가장 가까운 보기 1개를 골라 한 장의 사용설명서로 만듭니다. 키보드 입력 없이 터치만으로 진행하며, 원하지 않는 질문은 패스할 수 있습니다."
+        description="8가지 일상 질문에서 나와 가장 가까운 보기 1개를 골라 한 장의 사용설명서로 만듭니다. 보기를 누르면 잠시 후 다음 문항으로 부드럽게 넘어가며, 언제든 되돌아가 수정하거나 패스할 수 있습니다."
         storageAvailable={storageAvailable}
         persistToDevice={persistToDevice}
         onTogglePersist={setPersistToDevice}
@@ -118,11 +180,13 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
                 <button
                   key={q.id}
                   type="button"
-                  className={`num-chip${isCur ? ' current' : ''}${ans ? ' done' : ''}`}
-                  style={isCur ? { backgroundColor: META.accent, borderColor: META.accent, color: '#fff' } : undefined}
-                  onClick={() => {
-                    setState((prev) => ({ ...prev, currentIndex: idx }));
-                  }}
+                  className={`num-chip${isCur ? ' current' : ''}${ans && ans !== 'PASS' ? ' done' : ''}${ans === 'PASS' ? ' passed' : ''}`}
+                  style={
+                    isCur
+                      ? { backgroundColor: META.accent, borderColor: META.accent, color: '#fff' }
+                      : undefined
+                  }
+                  onClick={() => handleJumpIndex(idx)}
                 >
                   {q.title}
                 </button>
@@ -139,14 +203,14 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
                 ? '패스 선택됨'
                 : currentSelectedKeys.length > 0
                   ? '1개 선택됨'
-                  : '1개 선택'}
+                  : '6개 중 1개 선택'}
             </span>
           </div>
 
           <h2 className="funnel-heading">{currentQ.prompt}</h2>
 
           <div className="choice-vertical-stack" role="radiogroup" aria-label={currentQ.prompt}>
-            {OPTION_KEYS.map((key) => {
+            {MANUAL_OPTION_KEYS.map((key) => {
               const selected = currentSelectedKeys.includes(key);
               return (
                 <button
@@ -155,8 +219,12 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
                   role="radio"
                   aria-checked={selected}
                   className={`choice-pill-btn${selected ? ' selected' : ''}`}
-                  style={selected ? { borderColor: META.accent, backgroundColor: META.softBg } : undefined}
-                  onClick={() => handleToggleOption(key)}
+                  style={
+                    selected
+                      ? { borderColor: META.accent, backgroundColor: META.softBg }
+                      : undefined
+                  }
+                  onClick={() => handleSelectOption(key)}
                 >
                   <span
                     className="choice-key-badge"
@@ -168,17 +236,22 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
                 </button>
               );
             })}
+          </div>
 
+          <div className="manual-aux-row">
             <button
               type="button"
-              role="radio"
-              aria-checked={isPassed}
-              className={`choice-pill-btn pass-choice${isPassed ? ' selected' : ''}`}
+              className={`pill-btn${isPassed ? ' active' : ''}`}
+              aria-pressed={isPassed}
               onClick={handlePass}
             >
-              <span className="choice-key-badge">−</span>
-              <span className="choice-pill-text">해당 없음 · 패스</span>
+              {isPassed ? '✓ 해당 없음 · 패스됨' : '해당 없음 · 패스'}
             </button>
+            {isAutoAdvancing && (
+              <button type="button" className="btn-text" onClick={cancelAutoAdvance}>
+                이동 취소
+              </button>
+            )}
           </div>
 
           <div className="funnel-nav-row mt-16">
@@ -256,7 +329,9 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
             <div className="sheet-header">
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
               <h2>나의 사용설명서</h2>
-              <p className="sheet-meta">나와 편하게 지내는 방법 · 선택 항목 {selectedCardRows.length}개</p>
+              <p className="sheet-meta">
+                나와 편하게 지내는 방법 · 선택 항목 {selectedCardRows.length}개
+              </p>
             </div>
 
             {selectedCardRows.length === 0 ? (
@@ -285,6 +360,8 @@ export const ManualPage: React.FC<ManualPageProps> = ({ onGoMain }) => {
             sharingQuestions={MANUAL_SHARING_QUESTIONS}
             disableExport={selectedCardRows.length === 0}
             onGoMain={onGoMain}
+            onGoNext={onGoNext}
+            nextProgramLabel={nextProgramLabel}
             onRestart={handleRestart}
             onEdit={() => setState((prev) => ({ ...prev, step: 'quiz' }))}
           />

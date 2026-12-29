@@ -1,6 +1,6 @@
-export const ACTIVITY_STORAGE_VERSION = 2;
+export const ACTIVITY_STORAGE_VERSION = 3;
 
-export type NewActivitySlug = 'balance' | 'values' | 'manual' | 'happiness' | 'cards';
+export type V3ActivitySlug = 'talk' | 'manual' | 'portfolio';
 
 export interface ActivityEnvelope<T> {
   version: number;
@@ -8,22 +8,25 @@ export interface ActivityEnvelope<T> {
   data: T;
 }
 
+export type ActivityLoadIssue = 'none' | 'corrupted' | 'outdated' | 'storage_unavailable';
+
 export interface ActivityLoadResult<T> {
   data: T | null;
   storageAvailable: boolean;
   persistedInLocalStorage: boolean;
   corruptedOrOutdated: boolean;
+  issue: ActivityLoadIssue;
 }
 
 const memoryStore = new Map<string, string>();
 
-export function getActivityStorageKey(slug: NewActivitySlug): string {
-  return `miacc_activities_v2_${slug}`;
+export function getActivityStorageKey(slug: V3ActivitySlug): string {
+  return `miacc_activities_v3_${slug}`;
 }
 
 export function isStorageAccessible(): boolean {
   try {
-    const probe = 'miacc_activities_v2_probe';
+    const probe = 'miacc_activities_v3_probe';
     window.localStorage.setItem(probe, '1');
     window.localStorage.removeItem(probe);
     return true;
@@ -33,7 +36,7 @@ export function isStorageAccessible(): boolean {
 }
 
 export function loadActivityState<T>(
-  slug: NewActivitySlug,
+  slug: V3ActivitySlug,
   validator: (raw: unknown) => raw is T
 ): ActivityLoadResult<T> {
   const key = getActivityStorageKey(slug);
@@ -58,7 +61,8 @@ export function loadActivityState<T>(
           data: parsed.data,
           storageAvailable: available,
           persistedInLocalStorage: hasPersisted,
-          corruptedOrOutdated: false
+          corruptedOrOutdated: false,
+          issue: available ? 'none' : 'storage_unavailable'
         };
       }
     } catch {
@@ -72,11 +76,12 @@ export function loadActivityState<T>(
       data: null,
       storageAvailable: false,
       persistedInLocalStorage: false,
-      corruptedOrOutdated: false
+      corruptedOrOutdated: false,
+      issue: 'storage_unavailable'
     };
   }
 
-  // 2) '이 기기에 저장'을 켜두었던 localStorage 복원
+  // 2) '이 기기에 저장'을 켜두었던 V3 localStorage 복원 (V2 키와 에니어그램 키는 절대 건드리지 않음)
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) {
@@ -84,21 +89,39 @@ export function loadActivityState<T>(
         data: null,
         storageAvailable: true,
         persistedInLocalStorage: false,
-        corruptedOrOutdated: false
+        corruptedOrOutdated: false,
+        issue: 'none'
       };
     }
     const parsed = JSON.parse(raw) as ActivityEnvelope<unknown>;
-    if (
-      parsed &&
-      parsed.version === ACTIVITY_STORAGE_VERSION &&
-      validator(parsed.data)
-    ) {
+    if (!parsed || typeof parsed !== 'object') {
+      window.localStorage.removeItem(key);
+      return {
+        data: null,
+        storageAvailable: true,
+        persistedInLocalStorage: false,
+        corruptedOrOutdated: true,
+        issue: 'corrupted'
+      };
+    }
+    if (parsed.version !== ACTIVITY_STORAGE_VERSION) {
+      window.localStorage.removeItem(key);
+      return {
+        data: null,
+        storageAvailable: true,
+        persistedInLocalStorage: false,
+        corruptedOrOutdated: true,
+        issue: 'outdated'
+      };
+    }
+    if (validator(parsed.data)) {
       memoryStore.set(key, raw);
       return {
         data: parsed.data,
         storageAvailable: true,
         persistedInLocalStorage: true,
-        corruptedOrOutdated: false
+        corruptedOrOutdated: false,
+        issue: 'none'
       };
     }
     window.localStorage.removeItem(key);
@@ -106,7 +129,8 @@ export function loadActivityState<T>(
       data: null,
       storageAvailable: true,
       persistedInLocalStorage: false,
-      corruptedOrOutdated: true
+      corruptedOrOutdated: true,
+      issue: 'corrupted'
     };
   } catch {
     try {
@@ -118,19 +142,20 @@ export function loadActivityState<T>(
       data: null,
       storageAvailable: true,
       persistedInLocalStorage: false,
-      corruptedOrOutdated: true
+      corruptedOrOutdated: true,
+      issue: 'corrupted'
     };
   }
 }
 
 /**
- * V2 저장 정책:
+ * V3 저장 정책:
  * - 항상 현재 탭 메모리에 보관하여 탭 내 이어하기를 지원
- * - persistToDevice === true 일 때만 miacc_activities_v2_<slug> 키로 localStorage에 지속 저장
- * - persistToDevice === false 일 때는 localStorage에서 해당 키만 제거
+ * - persistToDevice === true 일 때만 miacc_activities_v3_<slug> 키로 localStorage에 지속 저장
+ * - persistToDevice === false 일 때는 해당 V3 키만 제거 (V2 키와 에니어그램 세션은 유지)
  */
 export function saveActivityState<T>(
-  slug: NewActivitySlug,
+  slug: V3ActivitySlug,
   data: T,
   persistToDevice = false
 ): boolean {
@@ -163,7 +188,7 @@ export function saveActivityState<T>(
   }
 }
 
-export function clearActivityState(slug: NewActivitySlug): void {
+export function clearActivityState(slug: V3ActivitySlug): void {
   const key = getActivityStorageKey(slug);
   memoryStore.delete(key);
   try {
@@ -179,7 +204,7 @@ export function clearAllActivityMemoryForTest(): void {
 
 export type ActivityProgressBadge = 'none' | 'in-progress' | 'completed';
 
-export function getActivityBadge(slug: NewActivitySlug): ActivityProgressBadge {
+export function getActivityBadge(slug: V3ActivitySlug): ActivityProgressBadge {
   const key = getActivityStorageKey(slug);
   let raw: string | null = memoryStore.get(key) ?? null;
   if (!raw) {
@@ -197,32 +222,20 @@ export function getActivityBadge(slug: NewActivitySlug): ActivityProgressBadge {
       return 'none';
     }
     const d = parsed.data;
-    if (slug === 'balance') {
-      if (d.completed === true) return 'completed';
+    if (slug === 'talk') {
+      if (d.step === 'result') return 'completed';
       const answers = d.answers as Record<string, unknown> | undefined;
       return answers && Object.keys(answers).length > 0 ? 'in-progress' : 'none';
-    }
-    if (slug === 'values') {
-      if (d.step === 'result') return 'completed';
-      const pick5 = d.pick5 as string[] | undefined;
-      return pick5 && pick5.length > 0 ? 'in-progress' : 'none';
     }
     if (slug === 'manual') {
       if (d.step === 'preview') return 'completed';
       const answers = d.answers as Record<string, unknown> | undefined;
       return answers && Object.keys(answers).length > 0 ? 'in-progress' : 'none';
     }
-    if (slug === 'happiness') {
+    if (slug === 'portfolio') {
       if (d.step === 'result') return 'completed';
-      const responses = d.responses as Record<string, unknown> | undefined;
-      return responses && Object.keys(responses).length > 0 ? 'in-progress' : 'none';
-    }
-    if (slug === 'cards') {
-      if (d.completed === true) return 'completed';
-      const answers = d.answers as Record<string, unknown> | undefined;
-      if (answers && Object.keys(answers).length > 0) return 'in-progress';
-      const drawn = d.drawnIds as string[] | undefined;
-      return drawn && drawn.length > 1 ? 'in-progress' : 'none';
+      const pick5 = d.pick5 as string[] | undefined;
+      return pick5 && pick5.length > 0 ? 'in-progress' : 'none';
     }
   } catch {
     return 'none';

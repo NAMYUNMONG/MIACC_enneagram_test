@@ -111,19 +111,20 @@ export const Sharing: React.FC<SharingProps> = ({ session, onGoMain }) => {
 
   return (
     <main className="page-container wide-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="나눔 페이지" />
+      <SubPageHeader onGoMain={onGoMain} title="05 · 송구영신 나눔" />
 
       {/* 파트 1: 송구영신 나눔 질문 카드 */}
       <section className="card songgu-section-card">
         <div className="songgu-head-row">
           <div>
-            <div className="hero-badge">송구영신(送舊迎新) 나눔 카드</div>
+            <div className="hero-badge">PROGRAM 05 · 송구영신(送舊迎新) 나눔</div>
             <h1 ref={headingRef} tabIndex={-1} className="result-main-title">
               2026년을 보내고, 2027년을 맞이하며
             </h1>
             <p className="section-sub">
               한 해를 감사로 마무리하고, 새해의 소망과 2027년 청년부 활동을 함께 그려 보는
-              나눔 질문입니다.
+              나눔 질문입니다. 나누고 싶은 만큼만 이야기해 주세요. 답하기 어려운 질문은 지나가도
+              괜찮아요.
             </p>
           </div>
           <button
@@ -284,6 +285,21 @@ export const Sharing: React.FC<SharingProps> = ({ session, onGoMain }) => {
           </section>
         </>
       )}
+
+      {/* 마무리 축복 제안 및 목록 복귀 */}
+      <section className="card sharing-blessing-card">
+        <span className="hero-badge">마무리 축복 · 선택 나눔</span>
+        <h2>오늘 옆 사람에게 전하고 싶은 축복 한마디</h2>
+        <p className="section-sub">
+          모임을 마치며 옆 사람에게 따뜻한 격려나 2027년을 위한 짧은 축복 한마디를 건네어
+          보세요. 말로 전하거나 조용히 마음으로 기도하며 마무리해도 좋습니다.
+        </p>
+        <div className="funnel-nav-row mt-16">
+          <button type="button" className="btn btn-primary" onClick={onGoMain}>
+            프로그램 목록으로 돌아가기
+          </button>
+        </div>
+      </section>
     </main>
   );
 };

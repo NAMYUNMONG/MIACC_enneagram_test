@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseHashToRoute, resolveAllowedRoute, routeToHash } from '../lib/router';
+import {
+  parseHashToRoute,
+  parseHashWithMeta,
+  resolveAllowedRoute,
+  routeToHash
+} from '../lib/router';
 import { QUESTIONS, TEST_VERSION } from '../lib/score';
 import { createStratifiedOrder } from '../lib/shuffle';
 import type { AnswersMap, PersistedSession } from '../lib/types';
@@ -20,23 +25,44 @@ function makeCompletedSession(): PersistedSession {
   };
 }
 
-describe('라우터 및 ENNEAGRAM_ENABLED false/true 양쪽 검증', () => {
-  it('#main-content 스킵 앵커는 라우트를 변경하지 않음(null 반환)', () => {
+describe('V3 라우터, 레거시 경로 리다이렉트 및 ENNEAGRAM_ENABLED 양쪽 검증', () => {
+  it('#main-content 스킵 앵커 유지 및 구 경로 4개(balance/cards/values/happiness) 매핑', () => {
     expect(parseHashToRoute('#main-content')).toBeNull();
-    expect(parseHashToRoute('#/balance')).toBe('balance');
-    expect(parseHashToRoute('#/values')).toBe('values');
-    expect(parseHashToRoute('#/manual')).toBe('manual');
-    expect(parseHashToRoute('#/happiness')).toBe('happiness');
-    expect(parseHashToRoute('#/cards')).toBe('cards');
-    expect(parseHashToRoute('#/sharing')).toBe('sharing');
+    expect(parseHashToRoute('#/')).toBe('main');
+    expect(parseHashToRoute('#/talk')).toBe('talk');
     expect(parseHashToRoute('#/intro')).toBe('home');
-    expect(routeToHash('balance')).toBe('#/balance');
+    expect(parseHashToRoute('#/manual')).toBe('manual');
+    expect(parseHashToRoute('#/portfolio')).toBe('portfolio');
+    expect(parseHashToRoute('#/sharing')).toBe('sharing');
+
+    // 구 경로 4개 매핑 확인
+    expect(parseHashWithMeta('#/balance')).toEqual({
+      view: 'talk',
+      talkPreset: 'balance',
+      legacyRedirected: true
+    });
+    expect(parseHashWithMeta('#/cards')).toEqual({
+      view: 'talk',
+      talkPreset: 'cards',
+      legacyRedirected: true
+    });
+    expect(parseHashWithMeta('#/values')).toEqual({
+      view: 'portfolio',
+      legacyRedirected: true
+    });
+    expect(parseHashWithMeta('#/happiness')).toEqual({
+      view: 'portfolio',
+      legacyRedirected: true
+    });
+
+    expect(routeToHash('talk')).toBe('#/talk');
+    expect(routeToHash('portfolio')).toBe('#/portfolio');
     expect(routeToHash('home')).toBe('#/intro');
   });
 
-  it('ENNEAGRAM_ENABLED=false일 때 신규 5개 + #/sharing 허용, 에니어그램 전용 경로 차단', () => {
+  it('ENNEAGRAM_ENABLED=false일 때 4개 활동 + #/sharing 허용, 에니어그램 전용 경로 차단', () => {
     const completed = makeCompletedSession();
-    for (const view of ['main', 'sharing', 'balance', 'values', 'manual', 'happiness', 'cards'] as const) {
+    for (const view of ['main', 'talk', 'manual', 'portfolio', 'sharing'] as const) {
       expect(resolveAllowedRoute(view, completed, false)).toBe(view);
     }
     for (const blocked of ['home', 'test', 'review', 'result'] as const) {

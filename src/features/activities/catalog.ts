@@ -1,10 +1,4 @@
-export type ActivitySlug =
-  | 'balance'
-  | 'enneagram'
-  | 'values'
-  | 'manual'
-  | 'happiness'
-  | 'cards';
+export type ActivitySlug = 'talk' | 'enneagram' | 'manual' | 'portfolio' | 'sharing';
 
 export interface ActivityCatalogItem {
   id: ActivitySlug;
@@ -20,83 +14,141 @@ export interface ActivityCatalogItem {
 
 export const ACTIVITY_CATALOG: ActivityCatalogItem[] = [
   {
-    id: 'balance',
+    id: 'talk',
     order: '01',
-    title: '밸런스 게임',
-    path: '#/balance',
-    duration: '5~10분',
-    modeLabel: '함께 · 개인',
-    tagline: '둘 중 하나를 고르고 서로의 이유를 들어봐요.',
+    title: '취향과 생각 나누기',
+    path: '#/talk',
+    duration: '10분',
+    modeLabel: '50문항 · 2·4지선다',
+    tagline: '가벼운 선택에서 시작해 서로의 이야기를 들어봐요.',
     accent: '#D97742',
     softBg: '#FDF3EC'
   },
   {
     id: 'enneagram',
     order: '02',
-    title: '에니어그램 검사',
+    title: '에니어그램',
     path: '#/intro',
-    duration: '검사 8~12분',
-    modeLabel: '개인 검사',
-    tagline: '내 행동과 감정에 담긴 동기를 돌아봐요.',
+    duration: '25분',
+    modeLabel: '81문항 개인 검사',
+    tagline: '내가 자주 보이는 행동과 그 이유를 돌아봐요.',
     accent: '#34568B',
     softBg: '#EEF3FA'
   },
   {
-    id: 'values',
-    order: '03',
-    title: '가치관 탐색',
-    path: '#/values',
-    duration: '10~15분',
-    modeLabel: '5→3→1 선택',
-    tagline: '소중한 가치 5개를 고르고 3개, 1개로 좁혀 봐요.',
-    accent: '#2F7D6D',
-    softBg: '#EDF7F4'
-  },
-  {
     id: 'manual',
-    order: '04',
+    order: '03',
     title: '나의 사용설명서',
     path: '#/manual',
-    duration: '10~15분',
-    modeLabel: '한 장 카드',
-    tagline: '나와 편하게 지내는 방법을 한 장으로 만들어요.',
+    duration: '15분',
+    modeLabel: '8문항 · 한 장 카드',
+    tagline: '나에게 힘이 되는 말과 배려를 한 장에 담아요.',
     accent: '#7D5BA6',
     softBg: '#F4EFFA'
   },
   {
-    id: 'happiness',
-    order: '05',
-    title: '행복 포트폴리오',
-    path: '#/happiness',
-    duration: '10~15분',
-    modeLabel: '현재 vs 희망',
-    tagline: '지금과 바라는 일상의 차이를 비교해요.',
-    accent: '#C48A2C',
-    softBg: '#FCF6E8'
+    id: 'portfolio',
+    order: '04',
+    title: '나의 인생 포트폴리오',
+    path: '#/portfolio',
+    duration: '15분',
+    modeLabel: '가치·만족도·새해 실천',
+    tagline: '소중한 가치와 현재의 만족도를 돌아보고 새해의 행동을 골라요.',
+    accent: '#2F7D6D',
+    softBg: '#EDF7F4'
   },
   {
-    id: 'cards',
-    order: '06',
-    title: '인생 질문 카드',
-    path: '#/cards',
-    duration: '10~20분',
-    modeLabel: '24장 질문 덱',
-    tagline: '원하는 깊이의 질문을 한 장씩 뽑아 나눠요.',
+    id: 'sharing',
+    order: '05',
+    title: '송구영신 나눔',
+    path: '#/sharing',
+    duration: '15분',
+    modeLabel: '2026 회고 · 2027 소망',
+    tagline: '2026년의 감사와 2027년의 소망을 함께 나눠요.',
     accent: '#B8546C',
     softBg: '#FBF0F3'
   }
 ];
 
-export const FACILITATOR_TIMELINE = [
-  { step: '오프닝 안내', minutes: '3분', detail: '진행 방식과 자유로운 나눔·패스 원칙 안내' },
-  { step: '01 밸런스 게임', minutes: '7분', detail: '‘다 같이 같은 질문’으로 가볍게 아이스브레이킹' },
-  {
-    step: '02 에니어그램 검사 (또는 송구영신 나눔)',
-    minutes: '15분',
-    detail: '81문항 검사 후 대표 유형 확인 및 송구영신 나눔 카드와 함께 대화하기'
-  },
-  { step: '03 가치관 탐색', minutes: '10분', detail: '15개 가치에서 5→3→1 터치 선택으로 핵심 가치 좁히기' },
-  { step: '04 나의 사용설명서', minutes: '10분', detail: '내가 고른 항목만 공개하며 배려 방법 공유' },
-  { step: '05 행복 포트폴리오', minutes: '10분', detail: '현재와 희망의 차이를 보며 이번 주 한 걸음 정하기' },
-  { step: '06 인생 질문 카드', minutes: '5분', detail: '마무리 축복 질문(C08 등) 한 장 뽑아 기도하며 정리' }
-];
+export interface FacilitatorStep {
+  minutes: string;
+  step: string;
+  detail: string;
+}
+
+export function getFacilitatorTimeline(enneagramEnabled: boolean): FacilitatorStep[] {
+  if (enneagramEnabled) {
+    return [
+      { minutes: '0~5분', step: '접속·안내', detail: '진행 방식과 자유로운 나눔·패스 원칙 안내' },
+      {
+        minutes: '5~15분',
+        step: '01 취향과 생각 나누기',
+        detail: '가벼운 선택 5문제로 부담 없이 대화 열기'
+      },
+      {
+        minutes: '15~25분',
+        step: '02 에니어그램 검사',
+        detail: '각자 스마트폰으로 81문항 개인 검사 진행'
+      },
+      {
+        minutes: '25~40분',
+        step: '02 에니어그램 결과 공유',
+        detail: '대표 유형과 공감이 갔던 문장 한 가지씩 나누기'
+      },
+      {
+        minutes: '40~55분',
+        step: '03 나의 사용설명서',
+        detail: '8문항 선택 후 내가 공개하고 싶은 행만 카드로 공유'
+      },
+      {
+        minutes: '55~70분',
+        step: '04 나의 인생 포트폴리오',
+        detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
+      },
+      {
+        minutes: '70~85분',
+        step: '05 송구영신 나눔',
+        detail: '2026년 감사 회고와 2027년 청년부 소망 이야기'
+      },
+      {
+        minutes: '85~90분',
+        step: '축복·기도',
+        detail: '옆 사람에게 축복 한마디를 전하고 함께 기도하며 마무리'
+      }
+    ];
+  }
+
+  return [
+    { minutes: '0~5분', step: '접속·안내', detail: '진행 방식과 자유로운 나눔·패스 원칙 안내' },
+    {
+      minutes: '5~15분',
+      step: '01 취향과 생각 나누기',
+      detail: '가벼운 선택 5~10문제로 부담 없이 대화 열기'
+    },
+    {
+      minutes: '15~30분',
+      step: '03 나의 사용설명서',
+      detail: '8문항 선택 후 내가 공개하고 싶은 행만 카드로 공유'
+    },
+    {
+      minutes: '30~45분',
+      step: '04 나의 인생 포트폴리오',
+      detail: '소중한 가치와 만족도를 돌아보고 2027년 실천 1~3개 나누기'
+    },
+    {
+      minutes: '45~60분',
+      step: '05 송구영신 나눔',
+      detail: '2026년 감사 회고와 2027년 청년부 소망 이야기'
+    },
+    {
+      minutes: '60~65분',
+      step: '축복·기도',
+      detail: '옆 사람에게 축복 한마디를 전하고 함께 기도하며 마무리'
+    }
+  ];
+}
+
+export const FACILITATOR_TIMELINE = getFacilitatorTimeline(true);
+
+export const SAFE_SPACE_NOTICE =
+  '나누고 싶은 만큼만 이야기해 주세요. 답하기 어려운 질문은 지나가도 괜찮아요.';

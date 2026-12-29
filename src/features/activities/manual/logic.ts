@@ -1,5 +1,6 @@
 import {
   MANUAL_MAX_PICKS,
+  MANUAL_OPTION_KEYS,
   MANUAL_QUESTIONS,
   type ManualChoiceQuestion,
   type ManualOptionKey
@@ -17,11 +18,11 @@ export interface ManualState {
 export interface ManualRowDisplay {
   question: ManualChoiceQuestion;
   chosenTexts: string[];
-  formattedLine: string; // 예: "일단 들어주세요 / 잠시 시간을 주세요"
+  formattedLine: string;
 }
 
 const VALID_IDS = new Set(MANUAL_QUESTIONS.map((q) => q.id));
-const VALID_OPT_KEYS = new Set<ManualOptionKey>(['A', 'B', 'C', 'D']);
+const VALID_OPT_KEYS = new Set<ManualOptionKey>(MANUAL_OPTION_KEYS);
 
 export function createInitialManualState(): ManualState {
   return {

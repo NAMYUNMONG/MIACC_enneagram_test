@@ -4,9 +4,14 @@ import { ENNEAGRAM_ENABLED } from '../lib/featureFlags';
 import { QUESTIONS } from '../lib/score';
 import type { RouteView } from '../lib/router';
 import type { PersistedSession } from '../lib/types';
-import { ACTIVITY_CATALOG, FACILITATOR_TIMELINE, type ActivitySlug } from '../features/activities/catalog';
+import {
+  ACTIVITY_CATALOG,
+  SAFE_SPACE_NOTICE,
+  getFacilitatorTimeline,
+  type ActivitySlug
+} from '../features/activities/catalog';
 import { ActivityIcon } from '../features/activities/components/ActivityIcons';
-import { getActivityBadge, type NewActivitySlug } from '../features/activities/storage';
+import { getActivityBadge, type V3ActivitySlug } from '../features/activities/storage';
 
 interface MainProps {
   session: PersistedSession | null;
@@ -28,10 +33,12 @@ export const Main: React.FC<MainProps> = ({
 
   const answeredCount = session ? Object.keys(session.answers).length : 0;
   const isEnneagramCompleted = answeredCount === QUESTIONS.length;
+  const timeline = getFacilitatorTimeline(ENNEAGRAM_ENABLED);
+  const totalMinutesLabel = ENNEAGRAM_ENABLED ? '90분 추천 코스' : '65분 추천 코스';
 
   return (
     <main className="page-container wide-container yearend-main" id="main-content">
-      {/* 상단 송년행사 에디토리얼 히어로 + 대표 송구영신 나눔 카드 */}
+      {/* 상단 송년행사 에디토리얼 히어로 */}
       <section className="yearend-hero-card">
         <div className="yearend-top-ribbon">
           <span className="church-kicker">미아중앙감리교회 청년부</span>
@@ -53,26 +60,7 @@ export const Main: React.FC<MainProps> = ({
           따뜻한 시간이 되기를 소망합니다.
         </p>
 
-        <div className="featured-sharing-wrap">
-          <button
-            type="button"
-            className="yearend-program-card featured featured-full"
-            onClick={() => onNavigate('sharing')}
-          >
-            <div className="program-card-head">
-              <span className="program-tag active">대표 나눔 · OPEN</span>
-              <span className="program-arrow" aria-hidden="true">
-                →
-              </span>
-            </div>
-            <strong>송구영신 나눔 페이지</strong>
-            <p>
-              2026년 감사 회고, 2027년 새해 소망, 그리고 우리가 함께 그려 갈 내년 청년부 활동
-              이야기를 나눕니다.
-            </p>
-            <span className="program-cta">송구영신 나눔 카드 열기</span>
-          </button>
-        </div>
+        <p className="hero-safe-notice">{SAFE_SPACE_NOTICE}</p>
 
         {ENNEAGRAM_ENABLED && isEnneagramCompleted && (
           <div className="portal-quick-result">
@@ -83,7 +71,7 @@ export const Main: React.FC<MainProps> = ({
         )}
       </section>
 
-      {/* 함께하는 프로그램 6종 */}
+      {/* 함께하는 프로그램 5종 */}
       <section className="programs-hub-section" aria-labelledby="programs-hub-heading">
         <div className="programs-hub-head">
           <div className="yearend-divider" aria-hidden="true">
@@ -91,12 +79,12 @@ export const Main: React.FC<MainProps> = ({
           </div>
           <h2 id="programs-hub-heading">함께하는 프로그램</h2>
           <p className="section-sub">
-            번호는 추천 순서이며, 모임 분위기에 따라 원하는 프로그램부터 자유롭게 들어갈 수
+            번호는 추천 순서이며, 모임 분위기에 따라 원하는 프로그램부터 자유롭게 참여할 수
             있습니다.
           </p>
         </div>
 
-        <div className="six-programs-grid">
+        <div className="five-programs-grid">
           {ACTIVITY_CATALOG.map((item) => {
             const isEnneagram = item.id === 'enneagram';
             const disabled = isEnneagram && !ENNEAGRAM_ENABLED;
@@ -115,8 +103,8 @@ export const Main: React.FC<MainProps> = ({
                 badgeLabel = '이어하기';
                 badgeType = 'in-progress';
               }
-            } else {
-              const st = getActivityBadge(item.id as NewActivitySlug);
+            } else if (item.id === 'talk' || item.id === 'manual' || item.id === 'portfolio') {
+              const st = getActivityBadge(item.id as V3ActivitySlug);
               if (st === 'completed') {
                 badgeLabel = '완료';
                 badgeType = 'completed';
@@ -130,7 +118,7 @@ export const Main: React.FC<MainProps> = ({
               <button
                 key={item.id}
                 type="button"
-                className={`hub-program-card${disabled ? ' is-disabled' : ''}`}
+                className={`hub-program-card${disabled ? ' is-disabled' : ''}${item.id === 'sharing' ? ' is-finale' : ''}`}
                 disabled={disabled}
                 aria-disabled={disabled}
                 style={{ '--card-accent': item.accent } as React.CSSProperties}
@@ -140,7 +128,11 @@ export const Main: React.FC<MainProps> = ({
                 }}
               >
                 <div className="hub-card-top">
-                  <ActivityIcon slug={item.id} color={disabled ? '#8B949E' : item.accent} size={44} />
+                  <ActivityIcon
+                    slug={item.id}
+                    color={disabled ? '#8B949E' : item.accent}
+                    size={44}
+                  />
                   <div className="hub-card-badges">
                     <span className="hub-order-num">{item.order}</span>
                     {badgeLabel && (
@@ -175,7 +167,7 @@ export const Main: React.FC<MainProps> = ({
           aria-expanded={showGuide}
           onClick={() => setShowGuide((prev) => !prev)}
         >
-          <span>진행자용 진행 가이드 (60분 추천 코스)</span>
+          <span>진행자용 진행 가이드 ({totalMinutesLabel})</span>
           <span className="accordion-icon" aria-hidden="true">
             {showGuide ? '−' : '+'}
           </span>
@@ -184,11 +176,11 @@ export const Main: React.FC<MainProps> = ({
         {showGuide && (
           <div className="facilitator-body">
             <p className="section-sub">
-              4~8명이 둘러앉아 각자 스마트폰을 사용하거나 진행자 화면을 함께 보며 진행할 수
-              있습니다. {!ENNEAGRAM_ENABLED && '현재 에니어그램 검사는 비활성화되어 있으므로 해당 15분은 상단 ‘송구영신 나눔 페이지’로 진행하시면 좋습니다.'}
+              4~8명이 자리에 둘러앉아 스마트폰 터치만으로 함께 진행할 수 있습니다. 각 모임 시간은
+              개인 응답과 대화를 합친 예시입니다.
             </p>
             <ol className="facilitator-timeline">
-              {FACILITATOR_TIMELINE.map((t, idx) => (
+              {timeline.map((t, idx) => (
                 <li key={idx}>
                   <span className="timeline-min">{t.minutes}</span>
                   <div>

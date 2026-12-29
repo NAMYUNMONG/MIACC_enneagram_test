@@ -4,10 +4,11 @@ import { createStratifiedOrder } from './lib/shuffle';
 import { clearSession, loadSession, saveSession } from './lib/storage';
 import { ENNEAGRAM_ENABLED } from './lib/featureFlags';
 import {
-  parseHashToRoute,
+  parseHashWithMeta,
   resolveAllowedRoute,
   routeToHash,
-  type RouteView
+  type RouteView,
+  type TalkPresetMode
 } from './lib/router';
 import type { PersistedSession, ScoreValue } from './lib/types';
 import { Main } from './pages/Main';
@@ -16,47 +17,61 @@ import { Test } from './pages/Test';
 import { Review } from './pages/Review';
 import { Result } from './pages/Result';
 import { Sharing } from './pages/Sharing';
-import { BalancePage } from './features/activities/balance/BalancePage';
-import { ValuesPage } from './features/activities/values/ValuesPage';
+import { TalkPage } from './features/activities/talk/TalkPage';
 import { ManualPage } from './features/activities/manual/ManualPage';
-import { HappinessPage } from './features/activities/happiness/HappinessPage';
-import { CardsPage } from './features/activities/cards/CardsPage';
+import { PortfolioPage } from './features/activities/portfolio/PortfolioPage';
 
 const QUESTION_MAP = new Map(QUESTIONS.map((q) => [q.id, q]));
 
 export const App: React.FC = () => {
   const initialRead = useMemo(() => loadSession(), []);
+  const initialHashMeta = useMemo(() => parseHashWithMeta(window.location.hash), []);
+
   const [session, setSession] = useState<PersistedSession | null>(initialRead.session);
   const [storageAvailable] = useState<boolean>(initialRead.storageAvailable);
   const [corruptedNotice, setCorruptedNotice] = useState<boolean>(
     initialRead.corruptedOrOutdated
   );
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
+  const [talkPreset, setTalkPreset] = useState<TalkPresetMode>(
+    initialHashMeta?.talkPreset ?? 'all'
+  );
 
   const [view, setView] = useState<RouteView>(() => {
-    const parsed = parseHashToRoute(window.location.hash) ?? 'main';
-    return resolveAllowedRoute(parsed, initialRead.session, ENNEAGRAM_ENABLED);
+    const requested = initialHashMeta?.view ?? 'main';
+    return resolveAllowedRoute(requested, initialRead.session, ENNEAGRAM_ENABLED);
   });
 
   const sessionRef = useRef<PersistedSession | null>(session);
   sessionRef.current = session;
+  const replaceHashNextRef = useRef<boolean>(Boolean(initialHashMeta?.legacyRedirected));
 
   useEffect(() => {
     const targetHash = routeToHash(view);
     if (window.location.hash !== targetHash && window.location.hash !== '#main-content') {
-      window.location.hash = targetHash;
+      if (replaceHashNextRef.current) {
+        // 구 경로(#/balance, #/cards, #/values, #/happiness) 정규화 시 뒤로가기 루프 방지
+        window.history.replaceState(null, '', targetHash);
+      } else {
+        window.location.hash = targetHash;
+      }
     }
+    replaceHashNextRef.current = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [view]);
 
   useEffect(() => {
     const onHashChange = () => {
-      const parsed = parseHashToRoute(window.location.hash);
+      const parsed = parseHashWithMeta(window.location.hash);
       if (parsed === null) {
         // #main-content 등 접근성 앵커 이동 시 라우트 유지
         return;
       }
-      setView(resolveAllowedRoute(parsed, sessionRef.current, ENNEAGRAM_ENABLED));
+      if (parsed.talkPreset) {
+        setTalkPreset(parsed.talkPreset);
+      }
+      replaceHashNextRef.current = parsed.legacyRedirected;
+      setView(resolveAllowedRoute(parsed.view, sessionRef.current, ENNEAGRAM_ENABLED));
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -87,6 +102,10 @@ export const App: React.FC = () => {
 
   const navigateTo = (target: RouteView) => {
     setEditingFromReview(false);
+    if (target === 'talk') {
+      setTalkPreset('all');
+    }
+    replaceHashNextRef.current = false;
     setView(resolveAllowedRoute(target, sessionRef.current, ENNEAGRAM_ENABLED));
   };
 
@@ -221,15 +240,34 @@ export const App: React.FC = () => {
         />
       )}
 
+      {view === 'talk' && (
+        <TalkPage
+          initialPresetMode={talkPreset}
+          onGoMain={() => navigateTo('main')}
+          onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
+          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
+        />
+      )}
+
+      {view === 'manual' && (
+        <ManualPage
+          onGoMain={() => navigateTo('main')}
+          onGoNext={() => navigateTo('portfolio')}
+          nextProgramLabel="04 나의 인생 포트폴리오"
+        />
+      )}
+
+      {view === 'portfolio' && (
+        <PortfolioPage
+          onGoMain={() => navigateTo('main')}
+          onGoNext={() => navigateTo('sharing')}
+          nextProgramLabel="05 송구영신 나눔"
+        />
+      )}
+
       {view === 'sharing' && (
         <Sharing session={session} onGoMain={() => navigateTo('main')} />
       )}
-
-      {view === 'balance' && <BalancePage onGoMain={() => navigateTo('main')} />}
-      {view === 'values' && <ValuesPage onGoMain={() => navigateTo('main')} />}
-      {view === 'manual' && <ManualPage onGoMain={() => navigateTo('main')} />}
-      {view === 'happiness' && <HappinessPage onGoMain={() => navigateTo('main')} />}
-      {view === 'cards' && <CardsPage onGoMain={() => navigateTo('main')} />}
 
       {view === 'home' && ENNEAGRAM_ENABLED && (
         <Home
@@ -237,6 +275,7 @@ export const App: React.FC = () => {
           storageAvailable={storageAvailable}
           corruptedNotice={corruptedNotice}
           onGoMain={() => navigateTo('main')}
+          onGoNext={() => navigateTo('manual')}
           onStartNew={handleStartNew}
           onResume={handleResume}
           onViewResult={handleViewResult}

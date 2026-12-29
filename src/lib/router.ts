@@ -3,51 +3,73 @@ import type { PersistedSession } from './types';
 
 export type RouteView =
   | 'main'
-  | 'sharing'
+  | 'talk'
   | 'home'
   | 'test'
   | 'review'
   | 'result'
-  | 'balance'
-  | 'values'
   | 'manual'
-  | 'happiness'
-  | 'cards';
+  | 'portfolio'
+  | 'sharing';
 
-const NEW_ACTIVITY_VIEWS: Set<RouteView> = new Set([
-  'balance',
-  'values',
+export type TalkPresetMode = 'all' | 'balance' | 'cards';
+
+export interface ParsedHashRoute {
+  view: RouteView;
+  talkPreset?: TalkPresetMode;
+  legacyRedirected: boolean;
+}
+
+const ALWAYS_ALLOWED_VIEWS: Set<RouteView> = new Set([
+  'main',
+  'talk',
   'manual',
-  'happiness',
-  'cards'
+  'portfolio',
+  'sharing'
 ]);
 
 /**
- * URL 해시를 화면 종류로 변환합니다.
+ * URL 해시를 화면 종류 및 레거시 진입 프리셋으로 변환합니다.
  * #main-content 같은 접근성 스킵 앵커는 null을 반환해 현재 화면을 유지합니다.
  */
-export function parseHashToRoute(rawHash: string): RouteView | null {
+export function parseHashWithMeta(rawHash: string): ParsedHashRoute | null {
   const cleaned = rawHash.replace(/^#/, '').trim();
   if (cleaned === 'main-content') {
     return null;
   }
   const normalized = cleaned.replace(/^\/?/, '').trim();
-  if (normalized === '' || normalized === '/') return 'main';
-  if (normalized === 'intro') return 'home';
+  if (normalized === '' || normalized === '/') {
+    return { view: 'main', legacyRedirected: false };
+  }
+  if (normalized === 'intro') {
+    return { view: 'home', legacyRedirected: false };
+  }
+  if (normalized === 'balance') {
+    return { view: 'talk', talkPreset: 'balance', legacyRedirected: true };
+  }
+  if (normalized === 'cards') {
+    return { view: 'talk', talkPreset: 'cards', legacyRedirected: true };
+  }
+  if (normalized === 'values' || normalized === 'happiness') {
+    return { view: 'portfolio', legacyRedirected: true };
+  }
   if (
+    normalized === 'talk' ||
+    normalized === 'manual' ||
+    normalized === 'portfolio' ||
     normalized === 'sharing' ||
     normalized === 'test' ||
     normalized === 'review' ||
-    normalized === 'result' ||
-    normalized === 'balance' ||
-    normalized === 'values' ||
-    normalized === 'manual' ||
-    normalized === 'happiness' ||
-    normalized === 'cards'
+    normalized === 'result'
   ) {
-    return normalized;
+    return { view: normalized, legacyRedirected: false };
   }
-  return 'main';
+  return { view: 'main', legacyRedirected: normalized !== '' };
+}
+
+export function parseHashToRoute(rawHash: string): RouteView | null {
+  const parsed = parseHashWithMeta(rawHash);
+  return parsed ? parsed.view : null;
 }
 
 export function routeToHash(view: RouteView): string {
@@ -58,7 +80,7 @@ export function routeToHash(view: RouteView): string {
 
 /**
  * 허용 경로 판정:
- * - main, sharing, 신규 5개 프로그램은 항상 허용
+ * - main, talk, manual, portfolio, sharing은 항상 허용
  * - 에니어그램 전용 경로(home/intro, test, review, result)만 enneagramEnabled 플래그를 확인
  */
 export function resolveAllowedRoute(
@@ -66,7 +88,7 @@ export function resolveAllowedRoute(
   session: PersistedSession | null,
   enneagramEnabled: boolean
 ): RouteView {
-  if (requested === 'main' || requested === 'sharing' || NEW_ACTIVITY_VIEWS.has(requested)) {
+  if (ALWAYS_ALLOWED_VIEWS.has(requested)) {
     return requested;
   }
 

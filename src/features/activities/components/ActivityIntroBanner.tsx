@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ActivitySlug } from '../catalog';
+import { SAFE_SPACE_NOTICE, type ActivitySlug } from '../catalog';
 import { ActivityIcon } from './ActivityIcons';
 
 interface ActivityIntroBannerProps {
@@ -40,10 +40,7 @@ export const ActivityIntroBanner: React.FC<ActivityIntroBannerProps> = ({
       </div>
 
       <p className="act-intro-desc">{description}</p>
-      <p className="act-safe-rule">
-        참여자 간 공유는 자유이며, 말하기 어려운 질문은 언제든 건너뛸 수 있습니다. 결과는 다른
-        사람에게 자동으로 전달되지 않습니다.
-      </p>
+      <p className="act-safe-rule">{SAFE_SPACE_NOTICE}</p>
 
       {onTogglePersist && (
         <div className="persist-toggle-bar">

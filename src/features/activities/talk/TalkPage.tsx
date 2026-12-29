@@ -1,0 +1,673 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { SubPageHeader } from '../../../components/SubPageHeader';
+import { ACTIVITY_CATALOG } from '../catalog';
+import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
+import { ActivityResultFooter } from '../components/ActivityResultFooter';
+import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
+import {
+  TALK_QUESTION_MAP,
+  TALK_SHARING_QUESTIONS,
+  TALK_STAGES,
+  TALK_STAGE_MAP,
+  type TalkOptionKey
+} from './data';
+import {
+  createInitialTalkState,
+  getAvailableCountOptions,
+  getFilteredPool,
+  getTalkProgress,
+  getTalkResultRows,
+  isValidTalkState,
+  normalizeCountOption,
+  recordTalkAnswer,
+  startTalkSession,
+  toggleTalkFavorite,
+  type TalkCountOption,
+  type TalkModeFilter,
+  type TalkOrderMode,
+  type TalkStageFilter,
+  type TalkState
+} from './logic';
+
+const META = ACTIVITY_CATALOG.find((c) => c.id === 'talk')!;
+
+interface TalkPageProps {
+  initialPresetMode?: TalkModeFilter;
+  onGoMain: () => void;
+  onGoNext?: () => void;
+  nextProgramLabel?: string;
+}
+
+export const TalkPage: React.FC<TalkPageProps> = ({
+  initialPresetMode,
+  onGoMain,
+  onGoNext,
+  nextProgramLabel
+}) => {
+  const initialLoad = useRef(loadActivityState<TalkState>('talk', isValidTalkState));
+  const [state, setState] = useState<TalkState>(() => {
+    const saved = initialLoad.current.data;
+    if (saved) {
+      if (initialPresetMode && initialPresetMode !== 'all' && saved.step === 'setup') {
+        return { ...saved, modeFilter: initialPresetMode, stageFilter: 'ALL' };
+      }
+      return saved;
+    }
+    return createInitialTalkState(initialPresetMode ?? 'all');
+  });
+  const [persistToDevice, setPersistToDevice] = useState<boolean>(
+    initialLoad.current.persistedInLocalStorage
+  );
+  const [storageAvailable] = useState(initialLoad.current.storageAvailable);
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const captureRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    saveActivityState('talk', state, persistToDevice);
+  }, [state, persistToDevice]);
+
+  // Setup-stage derived values
+  const visibleStages = useMemo(
+    () =>
+      TALK_STAGES.filter(
+        (s) => state.modeFilter === 'all' || s.choiceType === state.modeFilter
+      ),
+    [state.modeFilter]
+  );
+
+  const setupPoolSize = useMemo(
+    () => getFilteredPool(state.modeFilter, state.stageFilter).length,
+    [state.modeFilter, state.stageFilter]
+  );
+
+  const countOptions = useMemo(() => getAvailableCountOptions(setupPoolSize), [setupPoolSize]);
+
+  const effectiveCount = normalizeCountOption(state.countOption, setupPoolSize);
+
+  const currentId = state.deck[state.currentIndex];
+  const currentQ = currentId ? TALK_QUESTION_MAP.get(currentId) ?? null : null;
+  const currentStageMeta = currentQ ? TALK_STAGE_MAP.get(currentQ.stage) ?? null : null;
+  const currentAns = currentQ ? state.answers[currentQ.id] : undefined;
+  const isCurrentFav = currentQ ? state.favorites.includes(currentQ.id) : false;
+
+  const progress = useMemo(() => getTalkProgress(state), [state]);
+  const resultRows = useMemo(() => getTalkResultRows(state), [state]);
+  const exportRows = useMemo(
+    () => resultRows.filter((r) => state.selectedForExport.includes(r.question.id)),
+    [resultRows, state.selectedForExport]
+  );
+
+  const handleSelectMode = (mode: TalkModeFilter) => {
+    setState((prev) => {
+      const nextStage: TalkStageFilter =
+        mode === 'all'
+          ? prev.stageFilter
+          : prev.stageFilter !== 'ALL' &&
+              TALK_STAGE_MAP.get(prev.stageFilter)?.choiceType !== mode
+            ? 'ALL'
+            : prev.stageFilter;
+      const poolSize = getFilteredPool(mode, nextStage).length;
+      return {
+        ...prev,
+        modeFilter: mode,
+        stageFilter: nextStage,
+        countOption: normalizeCountOption(prev.countOption, poolSize)
+      };
+    });
+  };
+
+  const handleSelectStage = (stage: TalkStageFilter) => {
+    setState((prev) => {
+      const poolSize = getFilteredPool(prev.modeFilter, stage).length;
+      return {
+        ...prev,
+        stageFilter: stage,
+        countOption: normalizeCountOption(prev.countOption, poolSize)
+      };
+    });
+  };
+
+  const handleSelectCount = (count: TalkCountOption) => {
+    setState((prev) => ({ ...prev, countOption: count }));
+  };
+
+  const handleSelectOrder = (orderMode: TalkOrderMode) => {
+    setState((prev) => ({ ...prev, orderMode }));
+  };
+
+  const handleStart = () => {
+    setState((prev) =>
+      startTalkSession(
+        prev,
+        prev.modeFilter,
+        prev.stageFilter,
+        prev.countOption,
+        prev.orderMode
+      )
+    );
+  };
+
+  const handlePickOption = (optKey: TalkOptionKey) => {
+    if (!currentQ) return;
+    setState((prev) => recordTalkAnswer(prev, currentQ.id, optKey));
+  };
+
+  const handlePass = () => {
+    if (!currentQ) return;
+    setState((prev) => recordTalkAnswer(prev, currentQ.id, 'PASS'));
+  };
+
+  const handleNext = () => {
+    if (state.currentIndex + 1 < state.deck.length) {
+      setState((prev) => ({ ...prev, currentIndex: prev.currentIndex + 1 }));
+    } else {
+      setState((prev) => ({ ...prev, step: 'result' }));
+    }
+  };
+
+  const handlePrev = () => {
+    if (state.currentIndex > 0) {
+      setState((prev) => ({ ...prev, currentIndex: prev.currentIndex - 1 }));
+    }
+  };
+
+  const handleToggleFav = () => {
+    if (!currentQ) return;
+    setState((prev) => toggleTalkFavorite(prev, currentQ.id));
+  };
+
+  const handleToggleExportRow = (qid: string) => {
+    setState((prev) => {
+      const exists = prev.selectedForExport.includes(qid);
+      return {
+        ...prev,
+        selectedForExport: exists
+          ? prev.selectedForExport.filter((id) => id !== qid)
+          : [...prev.selectedForExport, qid]
+      };
+    });
+  };
+
+  const handleRestart = () => {
+    const ok = window.confirm('취향과 생각 나누기 진행 기록을 초기화하고 처음부터 시작할까요?');
+    if (!ok) return;
+    clearActivityState('talk');
+    setShowFavoritesOnly(false);
+    setState(createInitialTalkState('all'));
+  };
+
+  return (
+    <main className="page-container narrow-container" id="main-content">
+      <SubPageHeader onGoMain={onGoMain} title="01 · 취향과 생각 나누기" />
+
+      <ActivityIntroBanner
+        slug="talk"
+        order={META.order}
+        title={META.title}
+        accent={META.accent}
+        duration={META.duration}
+        description="밸런스 게임(2지선다 30문항)과 인생 질문 카드(4지선다 20문항)를 한곳에서 즐깁니다. 선택 후 서로 이야기를 나누고 다음으로 넘겨 보세요."
+        storageAvailable={storageAvailable}
+        persistToDevice={persistToDevice}
+        onTogglePersist={setPersistToDevice}
+      />
+
+      {state.step === 'setup' && (
+        <section className="card talk-setup-card">
+          <div className="setup-group">
+            <h2 className="setup-label">1. 진행 모드 선택</h2>
+            <div className="talk-mode-grid" role="radiogroup" aria-label="진행 모드 선택">
+              {(
+                [
+                  { id: 'all', title: '전체 혼합', desc: '2·4지선다 50문항' },
+                  { id: 'balance', title: '밸런스 게임', desc: '2지선다 30문항' },
+                  { id: 'cards', title: '인생 질문 카드', desc: '4지선다 20문항' }
+                ] as const
+              ).map((m) => {
+                const active = state.modeFilter === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`talk-mode-btn${active ? ' active' : ''}`}
+                    style={
+                      active
+                        ? { borderColor: META.accent, backgroundColor: META.softBg }
+                        : undefined
+                    }
+                    onClick={() => handleSelectMode(m.id)}
+                  >
+                    <strong>{m.title}</strong>
+                    <span>{m.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="setup-group">
+            <h2 className="setup-label">2. 주제 단계 필터</h2>
+            <div className="filter-pill-row" role="radiogroup" aria-label="주제 단계 필터">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={state.stageFilter === 'ALL'}
+                className={`pill-btn${state.stageFilter === 'ALL' ? ' active' : ''}`}
+                onClick={() => handleSelectStage('ALL')}
+              >
+                전체 ({getFilteredPool(state.modeFilter, 'ALL').length})
+              </button>
+              {visibleStages.map((s) => {
+                const active = state.stageFilter === s.stage;
+                return (
+                  <button
+                    key={s.stage}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`pill-btn${active ? ' active' : ''}`}
+                    style={
+                      active
+                        ? { backgroundColor: s.color, borderColor: s.color, color: '#fff' }
+                        : undefined
+                    }
+                    onClick={() => handleSelectStage(s.stage)}
+                  >
+                    {s.stage}단계 {s.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="setup-group">
+            <h2 className="setup-label">3. 문항 수 · 진행 순서</h2>
+            <div className="filter-pill-row" role="radiogroup" aria-label="문항 수 선택">
+              {countOptions.map((c) => {
+                const active = effectiveCount === c;
+                return (
+                  <button
+                    key={String(c)}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`pill-btn${active ? ' active' : ''}`}
+                    onClick={() => handleSelectCount(c)}
+                  >
+                    {c === 'ALL' ? `전체 (${setupPoolSize}개)` : `${c}개`}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mode-toggle-row mt-12" role="radiogroup" aria-label="진행 순서 선택">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={state.orderMode === 'sync'}
+                className={`mode-chip${state.orderMode === 'sync' ? ' active' : ''}`}
+                onClick={() => handleSelectOrder('sync')}
+              >
+                다 같이 같은 순서 (번호 이동)
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={state.orderMode === 'random'}
+                className={`mode-chip${state.orderMode === 'random' ? ' active' : ''}`}
+                onClick={() => handleSelectOrder('random')}
+              >
+                랜덤 섞기 (중복 없음)
+              </button>
+            </div>
+          </div>
+
+          <div className="funnel-nav-row mt-16">
+            <button type="button" className="btn btn-primary" onClick={handleStart}>
+              {effectiveCount === 'ALL' ? setupPoolSize : effectiveCount}문항 시작하기
+            </button>
+            {progress.chosenCount > 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setState((prev) => ({ ...prev, step: 'result' }))}
+              >
+                이전 결과 보기 ({progress.chosenCount}개)
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {state.step === 'play' && currentQ && currentStageMeta && (
+        <section className="card talk-play-card">
+          <div className="act-progress-meta">
+            <span
+              className="talk-stage-badge"
+              style={{
+                backgroundColor: `${currentStageMeta.color}18`,
+                color: currentStageMeta.color
+              }}
+            >
+              {currentQ.id} · {currentStageMeta.stage}단계 {currentStageMeta.name} (
+              {currentStageMeta.choiceLabel})
+            </span>
+            <span className="talk-progress-count">
+              {state.currentIndex + 1} / {state.deck.length} · 진행 {progress.progressedCount}
+            </span>
+          </div>
+
+          {state.orderMode === 'sync' && (
+            <div className="balance-num-picker" aria-label="문항 번호 바로 이동">
+              {state.deck.map((id, idx) => {
+                const ans = state.answers[id];
+                const isCur = idx === state.currentIndex;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`num-chip${isCur ? ' current' : ''}${ans && ans !== 'PASS' ? ' done' : ''}${ans === 'PASS' ? ' passed' : ''}`}
+                    style={
+                      isCur
+                        ? {
+                            backgroundColor: currentStageMeta.color,
+                            borderColor: currentStageMeta.color,
+                            color: '#fff'
+                          }
+                        : undefined
+                    }
+                    onClick={() => setState((prev) => ({ ...prev, currentIndex: idx }))}
+                  >
+                    {id}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="talk-question-box">
+            <h2 className="funnel-heading">{currentQ.prompt}</h2>
+            {currentStageMeta.hint && (
+              <p className="talk-stage-hint">{currentStageMeta.hint}</p>
+            )}
+          </div>
+
+          <div
+            className={
+              currentQ.choiceType === 'balance' ? 'balance-ab-grid' : 'choice-vertical-stack'
+            }
+            role="radiogroup"
+            aria-label={`${currentQ.id} 선택지`}
+          >
+            {currentQ.options.map((opt) => {
+              const selected = currentAns === opt.key;
+              if (currentQ.choiceType === 'balance') {
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={`balance-choice-btn${selected ? ' selected' : ''}`}
+                    style={
+                      selected
+                        ? {
+                            borderColor: currentStageMeta.color,
+                            backgroundColor: `${currentStageMeta.color}14`
+                          }
+                        : undefined
+                    }
+                    onClick={() => handlePickOption(opt.key)}
+                  >
+                    <span
+                      className="choice-key-badge"
+                      style={
+                        selected
+                          ? { backgroundColor: currentStageMeta.color, color: '#fff' }
+                          : undefined
+                      }
+                    >
+                      {opt.key}
+                    </span>
+                    <span className="balance-choice-text">{opt.text}</span>
+                    {selected && <span className="choice-selected-mark">선택됨</span>}
+                  </button>
+                );
+              }
+
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className={`choice-pill-btn${selected ? ' selected' : ''}`}
+                  style={
+                    selected
+                      ? {
+                          borderColor: currentStageMeta.color,
+                          backgroundColor: `${currentStageMeta.color}14`
+                        }
+                      : undefined
+                  }
+                  onClick={() => handlePickOption(opt.key)}
+                >
+                  <span
+                    className="choice-key-badge"
+                    style={
+                      selected
+                        ? { backgroundColor: currentStageMeta.color, color: '#fff' }
+                        : undefined
+                    }
+                  >
+                    {opt.key}
+                  </span>
+                  <span className="choice-pill-text">{opt.text}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {currentAns && currentAns !== 'PASS' && (
+            <div className="spoken-followup-box" role="status" aria-live="polite">
+              <strong>대화 이어가기</strong>
+              <p>{currentQ.followUpPrompt}</p>
+            </div>
+          )}
+
+          {currentAns === 'PASS' && (
+            <div className="notice-banner notice-info" role="status">
+              이 문항은 패스했습니다. 결과 카드에는 포함되지 않으며 언제든 다시 선택할 수 있어요.
+            </div>
+          )}
+
+          <div className="talk-utility-row">
+            <button
+              type="button"
+              className={`pill-btn${isCurrentFav ? ' active' : ''}`}
+              aria-pressed={isCurrentFav}
+              onClick={handleToggleFav}
+            >
+              {isCurrentFav ? '★ 즐겨찾기됨' : '☆ 즐겨찾기'} ({state.favorites.length})
+            </button>
+            <button
+              type="button"
+              className={`pill-btn${currentAns === 'PASS' ? ' active' : ''}`}
+              onClick={handlePass}
+            >
+              이 문항 패스
+            </button>
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={() => setState((prev) => ({ ...prev, step: 'setup' }))}
+            >
+              필터 변경
+            </button>
+          </div>
+
+          <div className="funnel-nav-row mt-16">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={state.currentIndex === 0}
+              onClick={handlePrev}
+            >
+              이전
+            </button>
+            <button type="button" className="btn btn-primary" onClick={handleNext}>
+              {state.currentIndex + 1 === state.deck.length ? '결과 보기' : '다음 문항'}
+            </button>
+          </div>
+
+          {progress.chosenCount > 0 && state.currentIndex + 1 < state.deck.length && (
+            <div className="mid-finish-wrap">
+              <button
+                type="button"
+                className="btn-text"
+                onClick={() => setState((prev) => ({ ...prev, step: 'result' }))}
+              >
+                지금까지 고른 {progress.chosenCount}개로 중간 마무리하기 →
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {state.step === 'result' && (
+        <>
+          {resultRows.length === 0 ? (
+            <section className="card notice-select-card">
+              <h2>선택한 답변이 없습니다</h2>
+              <p className="section-sub">
+                모든 문항을 패스했거나 아직 고른 항목이 없습니다. 마음에 드는 질문을 하나 이상
+                골라 나만의 기록을 만들어 보세요.
+              </p>
+              <div className="funnel-nav-row mt-16">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setState((prev) => ({ ...prev, step: 'play', currentIndex: 0 }))}
+                >
+                  문항으로 돌아가기
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={onGoMain}>
+                  프로그램 목록
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
+              <section className="card">
+                <div className="talk-result-filter-head">
+                  <div>
+                    <h2>저장 카드에 담을 항목 선택</h2>
+                    <p className="section-sub">
+                      내가 체크한 항목만 아래 결과 카드와 PNG 이미지에 포함됩니다.
+                    </p>
+                  </div>
+                  {state.favorites.length > 0 && (
+                    <button
+                      type="button"
+                      className={`pill-btn${showFavoritesOnly ? ' active' : ''}`}
+                      onClick={() => setShowFavoritesOnly((prev) => !prev)}
+                    >
+                      ★ 즐겨찾기만 ({state.favorites.length})
+                    </button>
+                  )}
+                </div>
+
+                <div className="export-select-list">
+                  {resultRows
+                    .filter(
+                      (row) => !showFavoritesOnly || state.favorites.includes(row.question.id)
+                    )
+                    .map((row) => {
+                      const checked = state.selectedForExport.includes(row.question.id);
+                      const isFav = state.favorites.includes(row.question.id);
+                      return (
+                        <label key={row.question.id} className="check-label export-check-row">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => handleToggleExportRow(row.question.id)}
+                          />
+                          <span>
+                            <strong>
+                              {row.question.id}
+                              {isFav ? ' ★' : ''}
+                            </strong>{' '}
+                            {row.question.choiceType === 'cards' ? `${row.question.prompt} · ` : ''}
+                            {row.chosenText}
+                          </span>
+                        </label>
+                      );
+                    })}
+                </div>
+              </section>
+
+              <div
+                ref={captureRef}
+                className="card export-result-sheet"
+                style={{ borderTop: `6px solid ${META.accent}` }}
+              >
+                <div className="sheet-header">
+                  <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
+                  <h2>취향과 생각 나누기</h2>
+                  <p className="sheet-meta">내가 선택한 이야기 · {exportRows.length}개</p>
+                </div>
+
+                {exportRows.length === 0 ? (
+                  <p className="muted-text">위 목록에서 카드에 담을 항목을 하나 이상 선택해 주세요.</p>
+                ) : (
+                  <ul className="talk-export-list">
+                    {exportRows.map((row) => {
+                      const stageMeta = TALK_STAGE_MAP.get(row.question.stage);
+                      return (
+                        <li key={row.question.id} className="talk-export-item">
+                          <div className="talk-export-meta">
+                            <span
+                              className="talk-export-num"
+                              style={{ color: stageMeta?.color ?? META.accent }}
+                            >
+                              {row.question.id}
+                            </span>
+                            {row.question.choiceType === 'cards' && (
+                              <span className="talk-export-q">{row.question.prompt}</span>
+                            )}
+                          </div>
+                          <p className="talk-export-answer">{row.chosenText}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+
+                <p className="sheet-footer-note">
+                  성격이나 신앙을 평가하는 점수가 아니라 서로를 알아가기 위해 고른 기록입니다.
+                </p>
+              </div>
+
+              <ActivityResultFooter
+                programTitle={META.title}
+                programHashPath={META.path}
+                exportFilename="miacc-2026-talk-choices.png"
+                captureRef={captureRef}
+                sharingQuestions={TALK_SHARING_QUESTIONS}
+                disableExport={exportRows.length === 0}
+                onGoMain={onGoMain}
+                onGoNext={onGoNext}
+                nextProgramLabel={nextProgramLabel}
+                onRestart={handleRestart}
+                onEdit={() => setState((prev) => ({ ...prev, step: 'play' }))}
+                editLabel="문항으로 돌아가기"
+              />
+            </>
+          )}
+        </>
+      )}
+    </main>
+  );
+};
