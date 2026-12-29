@@ -183,7 +183,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
 
       <div className="sub-back-bar">
         <button type="button" className="btn-text" onClick={onGoTalk}>
-          ← 취향과 생각 나누기 (4가지 게임)로 돌아가기
+          ← 4가지 게임 선택으로 돌아가기
         </button>
       </div>
 
@@ -293,6 +293,9 @@ export const BiblePage: React.FC<BiblePageProps> = ({
               onClick={handlePass}
             >
               {currentAns === 'PASS' ? '✓ 이 상황 패스됨' : '이 상황 패스'}
+            </button>
+            <button type="button" className="pill-btn" onClick={onGoTalk}>
+              다른 게임 선택
             </button>
           </div>
 

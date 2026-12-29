@@ -43,6 +43,7 @@ export const App: React.FC = () => {
   const [talkPreset, setTalkPreset] = useState<'all' | 'balance' | 'cards'>(
     toTalkModeFilter(initialHashMeta?.talkPreset)
   );
+  const [talkOpenSetup, setTalkOpenSetup] = useState<boolean>(false);
 
   const [view, setView] = useState<RouteView>(() => {
     const requested = initialHashMeta?.view ?? 'main';
@@ -76,6 +77,7 @@ export const App: React.FC = () => {
       }
       if (parsed.view === 'talk') {
         setTalkPreset(toTalkModeFilter(parsed.talkPreset));
+        setTalkOpenSetup(false);
       }
       const allowed = resolveAllowedRoute(parsed.view, sessionRef.current, ENNEAGRAM_ENABLED);
       if (parsed.legacyRedirected) {
@@ -115,6 +117,8 @@ export const App: React.FC = () => {
     setEditingFromReview(false);
     if (target === 'talk') {
       setTalkPreset('all');
+    } else {
+      setTalkOpenSetup(false);
     }
     replaceHashNextRef.current = false;
     setView(resolveAllowedRoute(target, sessionRef.current, ENNEAGRAM_ENABLED));
@@ -254,6 +258,7 @@ export const App: React.FC = () => {
       {view === 'talk' && (
         <TalkPage
           initialPresetMode={talkPreset}
+          openInSetup={talkOpenSetup}
           onGoMain={() => navigateTo('main')}
           onOpenLikely={() => navigateTo('likely')}
           onOpenBible={() => navigateTo('bible')}
@@ -265,7 +270,10 @@ export const App: React.FC = () => {
       {view === 'likely' && (
         <LikelyPage
           onGoMain={() => navigateTo('main')}
-          onGoTalk={() => navigateTo('talk')}
+          onGoTalk={() => {
+            setTalkOpenSetup(true);
+            navigateTo('talk');
+          }}
           onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
           nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
         />
@@ -274,7 +282,10 @@ export const App: React.FC = () => {
       {view === 'bible' && (
         <BiblePage
           onGoMain={() => navigateTo('main')}
-          onGoTalk={() => navigateTo('talk')}
+          onGoTalk={() => {
+            setTalkOpenSetup(true);
+            navigateTo('talk');
+          }}
           onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'manual')}
           nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '03 나의 사용설명서'}
         />

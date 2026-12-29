@@ -205,8 +205,15 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
       <SubPageHeader onGoMain={onGoMain} title="01 · 가장 그럴 것 같은 사람" />
 
       <div className="sub-back-bar">
-        <button type="button" className="btn-text" onClick={onGoTalk}>
-          ← 취향과 생각 나누기 (4가지 게임)로 돌아가기
+        <button
+          type="button"
+          className="btn-text"
+          onClick={() => {
+            cancelCountdown();
+            onGoTalk();
+          }}
+        >
+          ← 4가지 게임 선택으로 돌아가기
         </button>
       </div>
 
@@ -439,6 +446,16 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
               onClick={() => setShowIdPicker((prev) => !prev)}
             >
               번호 이동
+            </button>
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={() => {
+                cancelCountdown();
+                onGoTalk();
+              }}
+            >
+              다른 게임 선택
             </button>
           </div>
 

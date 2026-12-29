@@ -33,6 +33,7 @@ const META = ACTIVITY_CATALOG.find((c) => c.id === 'talk')!;
 
 interface TalkPageProps {
   initialPresetMode?: TalkModeFilter;
+  openInSetup?: boolean;
   onGoMain: () => void;
   onOpenLikely: () => void;
   onOpenBible: () => void;
@@ -42,6 +43,7 @@ interface TalkPageProps {
 
 export const TalkPage: React.FC<TalkPageProps> = ({
   initialPresetMode,
+  openInSetup = false,
   onGoMain,
   onOpenLikely,
   onOpenBible,
@@ -52,6 +54,14 @@ export const TalkPage: React.FC<TalkPageProps> = ({
   const [state, setState] = useState<TalkState>(() => {
     const saved = initialLoad.current.data;
     if (saved) {
+      if (openInSetup) {
+        return {
+          ...saved,
+          step: 'setup',
+          modeFilter: initialPresetMode ?? saved.modeFilter,
+          stageFilter: 'ALL'
+        };
+      }
       if (initialPresetMode && saved.step === 'setup') {
         return { ...saved, modeFilter: initialPresetMode, stageFilter: 'ALL' };
       }
@@ -219,6 +229,18 @@ export const TalkPage: React.FC<TalkPageProps> = ({
   return (
     <main className="page-container narrow-container" id="main-content">
       <SubPageHeader onGoMain={onGoMain} title="01 · 취향과 생각 나누기" />
+
+      {state.step !== 'setup' && (
+        <div className="sub-back-bar">
+          <button
+            type="button"
+            className="btn-text"
+            onClick={() => setState((prev) => ({ ...prev, step: 'setup' }))}
+          >
+            ← 4가지 게임 선택으로 돌아가기
+          </button>
+        </div>
+      )}
 
       <ActivityIntroBanner
         slug="talk"
@@ -571,7 +593,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               className="pill-btn"
               onClick={() => setState((prev) => ({ ...prev, step: 'setup' }))}
             >
-              필터 변경
+              다른 게임 선택
             </button>
           </div>
 
