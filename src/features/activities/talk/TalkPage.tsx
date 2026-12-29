@@ -66,6 +66,21 @@ export const TalkPage: React.FC<TalkPageProps> = ({
     saveActivityState('talk', state, persistToDevice);
   }, [state, persistToDevice]);
 
+  useEffect(() => {
+    if (!initialPresetMode || initialPresetMode === 'all') return;
+    setState((prev) => {
+      if (prev.modeFilter === initialPresetMode && prev.step === 'setup') return prev;
+      const poolSize = getFilteredPool(initialPresetMode, 'ALL').length;
+      return {
+        ...prev,
+        step: 'setup',
+        modeFilter: initialPresetMode,
+        stageFilter: 'ALL',
+        countOption: normalizeCountOption(prev.countOption, poolSize)
+      };
+    });
+  }, [initialPresetMode]);
+
   // Setup-stage derived values
   const visibleStages = useMemo(
     () =>

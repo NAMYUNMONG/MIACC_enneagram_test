@@ -70,8 +70,12 @@ export const App: React.FC = () => {
       if (parsed.talkPreset) {
         setTalkPreset(parsed.talkPreset);
       }
+      const allowed = resolveAllowedRoute(parsed.view, sessionRef.current, ENNEAGRAM_ENABLED);
+      if (parsed.legacyRedirected) {
+        window.history.replaceState(null, '', routeToHash(allowed));
+      }
       replaceHashNextRef.current = parsed.legacyRedirected;
-      setView(resolveAllowedRoute(parsed.view, sessionRef.current, ENNEAGRAM_ENABLED));
+      setView(allowed);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
