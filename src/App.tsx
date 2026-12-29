@@ -17,6 +17,7 @@ import { Test } from './pages/Test';
 import { Review } from './pages/Review';
 import { Result } from './pages/Result';
 import { Sharing } from './pages/Sharing';
+import { EnneagramGuide } from './pages/EnneagramGuide';
 import { TalkPage } from './features/activities/talk/TalkPage';
 import { LikelyPage } from './features/activities/likely/LikelyPage';
 import { BiblePage } from './features/activities/bible/BiblePage';
@@ -308,7 +309,18 @@ export const App: React.FC = () => {
       )}
 
       {view === 'sharing' && (
-        <Sharing session={session} onGoMain={() => navigateTo('main')} />
+        <Sharing
+          onGoMain={() => navigateTo('main')}
+          onGoEnneagramGuide={() => navigateTo('enneagram-guide')}
+        />
+      )}
+
+      {view === 'enneagram-guide' && ENNEAGRAM_ENABLED && (
+        <EnneagramGuide
+          session={session}
+          onGoMain={() => navigateTo('main')}
+          onGoTest={() => navigateTo('home')}
+        />
       )}
 
       {view === 'home' && ENNEAGRAM_ENABLED && (
@@ -361,7 +373,7 @@ export const App: React.FC = () => {
             order={session.order}
             activeSeconds={session.activeSeconds}
             onGoMain={() => navigateTo('main')}
-            onGoSharing={() => navigateTo('sharing')}
+            onGoSharing={() => navigateTo('enneagram-guide')}
             onRestartNew={handleStartNew}
             onClearRecord={handleClearRecord}
           />

@@ -84,7 +84,7 @@ export const Main: React.FC<MainProps> = ({
           </p>
         </div>
 
-        <div className="five-programs-grid">
+        <div className="six-programs-grid">
           {ACTIVITY_CATALOG.map((item) => {
             const isEnneagram = item.id === 'enneagram';
             const disabled = isEnneagram && !ENNEAGRAM_ENABLED;
@@ -128,45 +128,87 @@ export const Main: React.FC<MainProps> = ({
             }
 
             return (
-              <button
-                key={item.id}
-                type="button"
-                className={`hub-program-card${disabled ? ' is-disabled' : ''}${item.id === 'sharing' ? ' is-finale' : ''}`}
-                disabled={disabled}
-                aria-disabled={disabled}
-                style={{ '--card-accent': item.accent } as React.CSSProperties}
-                onClick={() => {
-                  if (disabled) return;
-                  onNavigate(slugToView(item.id));
-                }}
-              >
-                <div className="hub-card-top">
-                  <ActivityIcon
-                    slug={item.id}
-                    color={disabled ? '#8B949E' : item.accent}
-                    size={44}
-                  />
-                  <div className="hub-card-badges">
-                    <span className="hub-order-num">{item.order}</span>
-                    {badgeLabel && (
-                      <span className={`hub-status-pill ${badgeType}`}>{badgeLabel}</span>
-                    )}
+              <React.Fragment key={item.id}>
+                <button
+                  type="button"
+                  className={`hub-program-card${disabled ? ' is-disabled' : ''}`}
+                  disabled={disabled}
+                  aria-disabled={disabled}
+                  style={{ '--card-accent': item.accent } as React.CSSProperties}
+                  onClick={() => {
+                    if (disabled) return;
+                    onNavigate(slugToView(item.id));
+                  }}
+                >
+                  <div className="hub-card-top">
+                    <ActivityIcon
+                      slug={item.id}
+                      color={disabled ? '#8B949E' : item.accent}
+                      size={44}
+                    />
+                    <div className="hub-card-badges">
+                      <span className="hub-order-num">{item.order}</span>
+                      {badgeLabel && (
+                        <span className={`hub-status-pill ${badgeType}`}>{badgeLabel}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <h3 className="hub-card-title">{item.title}</h3>
-                <p className="hub-card-desc">
-                  {disabled
-                    ? '현재 에니어그램 검사는 일시적으로 비활성화되어 있습니다.'
-                    : item.tagline}
-                </p>
+                  <h3 className="hub-card-title">{item.title}</h3>
+                  <p className="hub-card-desc">
+                    {disabled
+                      ? '현재 에니어그램 검사는 일시적으로 비활성화되어 있습니다.'
+                      : item.tagline}
+                  </p>
 
-                <div className="hub-card-meta">
-                  <span>{item.duration}</span>
-                  <span>·</span>
-                  <span>{item.modeLabel}</span>
-                </div>
-              </button>
+                  <div className="hub-card-meta">
+                    <span>{item.duration}</span>
+                    <span>·</span>
+                    <span>{item.modeLabel}</span>
+                  </div>
+                </button>
+
+                {isEnneagram && (
+                  <button
+                    type="button"
+                    className={`hub-program-card${!ENNEAGRAM_ENABLED ? ' is-disabled' : ''}`}
+                    disabled={!ENNEAGRAM_ENABLED}
+                    aria-disabled={!ENNEAGRAM_ENABLED}
+                    style={{ '--card-accent': '#496FAE' } as React.CSSProperties}
+                    onClick={() => {
+                      if (!ENNEAGRAM_ENABLED) return;
+                      onNavigate('enneagram-guide');
+                    }}
+                  >
+                    <div className="hub-card-top">
+                      <ActivityIcon
+                        slug="enneagram"
+                        color={!ENNEAGRAM_ENABLED ? '#8B949E' : '#496FAE'}
+                        size={44}
+                      />
+                      <div className="hub-card-badges">
+                        <span className="hub-order-num">GUIDE</span>
+                        {!ENNEAGRAM_ENABLED && (
+                          <span className="hub-status-pill locked">준비 중</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 className="hub-card-title">에니어그램 나눔 · 성장 가이드</h3>
+                    <p className="hub-card-desc">
+                      {!ENNEAGRAM_ENABLED
+                        ? '현재 에니어그램 나눔 파트는 일시적으로 비활성화되어 있습니다.'
+                        : '1~9번 유형별 실천 체크리스트, 자기성찰 질문과 서로의 사용설명서를 함께 나눠요.'}
+                    </p>
+
+                    <div className="hub-card-meta">
+                      <span>15분</span>
+                      <span>·</span>
+                      <span>1~9유형 나눔 · 가이드</span>
+                    </div>
+                  </button>
+                )}
+              </React.Fragment>
             );
           })}
         </div>

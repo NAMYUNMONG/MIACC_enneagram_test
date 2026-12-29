@@ -10,6 +10,7 @@ export type RouteView =
   | 'test'
   | 'review'
   | 'result'
+  | 'enneagram-guide'
   | 'manual'
   | 'portfolio'
   | 'sharing';
@@ -35,6 +36,7 @@ const ALWAYS_ALLOWED_VIEWS: Set<RouteView> = new Set([
 /**
  * URL 해시를 화면 종류 및 진입 프리셋으로 변환합니다.
  * - #/likely, #/bible은 각각 신규 대화 게임 모드로 직접 연결됩니다.
+ * - #/enneagram-guide는 에니어그램 나눔 및 유형별 성장 가이드로 직접 연결됩니다.
  * - #/balance, #/cards는 #/talk의 해당 모드 프리셋으로 연결됩니다.
  * - #/values, #/happiness는 #/portfolio로 연결됩니다.
  * - #main-content 같은 접근성 스킵 앵커는 null을 반환해 현재 화면을 유지합니다.
@@ -70,6 +72,7 @@ export function parseHashWithMeta(rawHash: string): ParsedHashRoute | null {
     return { view: 'talk', talkPreset: 'all', legacyRedirected: false };
   }
   if (
+    normalized === 'enneagram-guide' ||
     normalized === 'manual' ||
     normalized === 'portfolio' ||
     normalized === 'sharing' ||
@@ -96,7 +99,7 @@ export function routeToHash(view: RouteView): string {
 /**
  * 허용 경로 판정:
  * - main, talk, likely, bible, manual, portfolio, sharing은 에니어그램 플래그와 무관하게 항상 허용
- * - 에니어그램 전용 경로(home/intro, test, review, result)만 enneagramEnabled 플래그를 확인
+ * - 에니어그램 전용 경로(home/intro, test, review, result, enneagram-guide)만 enneagramEnabled 플래그를 확인
  */
 export function resolveAllowedRoute(
   requested: RouteView,
@@ -111,8 +114,8 @@ export function resolveAllowedRoute(
     return 'main';
   }
 
-  if (requested === 'home') {
-    return 'home';
+  if (requested === 'home' || requested === 'enneagram-guide') {
+    return requested;
   }
   if (requested === 'result') {
     return session && validateAnswers(session.answers).valid ? 'result' : 'main';

@@ -68,9 +68,11 @@ describe('V3 라우터, 레거시 경로 리다이렉트 및 ENNEAGRAM_ENABLED �
       legacyRedirected: false
     });
 
+    expect(parseHashToRoute('#/enneagram-guide')).toBe('enneagram-guide');
     expect(routeToHash('talk')).toBe('#/talk');
     expect(routeToHash('likely')).toBe('#/likely');
     expect(routeToHash('bible')).toBe('#/bible');
+    expect(routeToHash('enneagram-guide')).toBe('#/enneagram-guide');
     expect(routeToHash('portfolio')).toBe('#/portfolio');
     expect(routeToHash('home')).toBe('#/intro');
   });
@@ -88,7 +90,7 @@ describe('V3 라우터, 레거시 경로 리다이렉트 및 ENNEAGRAM_ENABLED �
     ] as const) {
       expect(resolveAllowedRoute(view, completed, false)).toBe(view);
     }
-    for (const blocked of ['home', 'test', 'review', 'result'] as const) {
+    for (const blocked of ['home', 'test', 'review', 'result', 'enneagram-guide'] as const) {
       expect(resolveAllowedRoute(blocked, completed, false)).toBe('main');
     }
   });
@@ -96,6 +98,7 @@ describe('V3 라우터, 레거시 경로 리다이렉트 및 ENNEAGRAM_ENABLED �
   it('ENNEAGRAM_ENABLED=true일 때 에니어그램 경로 허용 및 미완료 시 result 차단', () => {
     const completed = makeCompletedSession();
     expect(resolveAllowedRoute('home', null, true)).toBe('home');
+    expect(resolveAllowedRoute('enneagram-guide', null, true)).toBe('enneagram-guide');
     expect(resolveAllowedRoute('result', null, true)).toBe('main');
     expect(resolveAllowedRoute('result', completed, true)).toBe('result');
     expect(resolveAllowedRoute('test', completed, true)).toBe('test');
