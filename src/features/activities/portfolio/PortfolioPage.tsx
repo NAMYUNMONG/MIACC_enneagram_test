@@ -55,15 +55,12 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
   const [state, setState] = useState<PortfolioState>(
     () => initialLoad.current.data ?? createInitialPortfolioState()
   );
-  const [persistToDevice, setPersistToDevice] = useState<boolean>(
-    initialLoad.current.persistedInLocalStorage
-  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const [limitHint, setLimitHint] = useState('');
 
   useEffect(() => {
-    saveActivityState('portfolio', state, persistToDevice);
-  }, [state, persistToDevice]);
+    saveActivityState('portfolio', state, true);
+  }, [state]);
 
   const orderedCore3Ids = useMemo(() => getOrderedCore3Ids(state), [state]);
   const result = useMemo(() => getPortfolioResult(state), [state]);
@@ -166,8 +163,6 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
         duration={META.duration}
         description="15가지 가치 중 소중한 5개 → 3개 → 핵심 1개를 고르고, 지난 한 달의 만족도와 2027년 실천 목표를 한 장의 포트폴리오로 정리합니다."
         storageAvailable={storageAvailable}
-        persistToDevice={persistToDevice}
-        onTogglePersist={setPersistToDevice}
       />
 
       {state.step !== 'result' && (
@@ -737,6 +732,14 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
             editLabel="선택 수정하기"
           />
         </>
+      )}
+
+      {state.step !== 'result' && (
+        <div className="page-bottom-reset">
+          <button type="button" className="btn btn-danger-ghost" onClick={handleRestart}>
+            기록 초기화 (처음부터 다시)
+          </button>
+        </div>
       )}
     </main>
   );

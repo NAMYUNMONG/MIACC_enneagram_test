@@ -49,9 +49,6 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
   const [state, setState] = useState<LikelyState>(
     () => initialLoad.current.data ?? createInitialLikelyState()
   );
-  const [persistToDevice, setPersistToDevice] = useState<boolean>(
-    initialLoad.current.persistedInLocalStorage
-  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
 
   // 3초 카운트다운 상태 ('idle' | 3 | 2 | 1 | 'revealed')
@@ -77,8 +74,8 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
   }, []);
 
   useEffect(() => {
-    saveActivityState('likely', state, persistToDevice);
-  }, [state, persistToDevice]);
+    saveActivityState('likely', state, true);
+  }, [state]);
 
   const poolSize = useMemo(() => getLikelyPool(state.categoryFilter).length, [state.categoryFilter]);
   const countOptions = useMemo(() => getLikelyCountOptions(poolSize), [poolSize]);
@@ -224,8 +221,6 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
         duration="5~10분"
         description="진행자 휴대폰 한 대로 4~8명이 둘러앉아 즐기는 좌식 대화 게임입니다. 점수나 투표 기록 없이 웃으며 서로의 장면을 떠올려 보세요."
         storageAvailable={storageAvailable}
-        persistToDevice={persistToDevice}
-        onTogglePersist={setPersistToDevice}
         extraNotice={LIKELY_SAFE_NOTICE}
       />
 
@@ -565,6 +560,14 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
             editLabel="질문으로 돌아가기"
           />
         </>
+      )}
+
+      {state.step !== 'result' && (
+        <div className="page-bottom-reset">
+          <button type="button" className="btn btn-danger-ghost" onClick={handleRestart}>
+            기록 초기화 (처음부터 다시)
+          </button>
+        </div>
       )}
     </main>
   );

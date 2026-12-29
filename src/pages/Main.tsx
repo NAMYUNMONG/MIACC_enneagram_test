@@ -1,15 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { YearEndHeroSvg } from '../components/YearEndHeroSvg';
 import { ENNEAGRAM_ENABLED } from '../lib/featureFlags';
 import { QUESTIONS } from '../lib/score';
 import type { RouteView } from '../lib/router';
 import type { PersistedSession } from '../lib/types';
-import {
-  ACTIVITY_CATALOG,
-  SAFE_SPACE_NOTICE,
-  getFacilitatorTimeline,
-  type ActivitySlug
-} from '../features/activities/catalog';
+import { ACTIVITY_CATALOG, type ActivitySlug } from '../features/activities/catalog';
 import { ActivityIcon } from '../features/activities/components/ActivityIcons';
 import { getActivityBadge, type V3ActivitySlug } from '../features/activities/storage';
 
@@ -29,12 +24,8 @@ export const Main: React.FC<MainProps> = ({
   onNavigate,
   onGoResultDirect
 }) => {
-  const [showGuide, setShowGuide] = useState(false);
-
   const answeredCount = session ? Object.keys(session.answers).length : 0;
   const isEnneagramCompleted = answeredCount === QUESTIONS.length;
-  const timeline = getFacilitatorTimeline(ENNEAGRAM_ENABLED);
-  const totalMinutesLabel = ENNEAGRAM_ENABLED ? '90분 추천 코스' : '65분 추천 코스';
 
   return (
     <main className="page-container wide-container yearend-main" id="main-content">
@@ -49,18 +40,6 @@ export const Main: React.FC<MainProps> = ({
         </div>
 
         <h1 className="yearend-title">2026년 송년행사</h1>
-        <p className="yearend-subtitle">
-          송구영신(送舊迎新) · 감사로 한 해를 닫고, 소망으로 새해를 열며
-        </p>
-
-        <p className="yearend-invitation">
-          올 한 해 각자의 자리에서 묵묵히 걸어온 우리가 한자리에 모였습니다.
-          <br />
-          지나온 2026년의 은혜를 차분히 돌아보고, 다가오는 2027년의 걸음을 함께 축복하는
-          따뜻한 시간이 되기를 소망합니다.
-        </p>
-
-        <p className="hero-safe-notice">{SAFE_SPACE_NOTICE}</p>
 
         {ENNEAGRAM_ENABLED && isEnneagramCompleted && (
           <div className="portal-quick-result">
@@ -71,17 +50,13 @@ export const Main: React.FC<MainProps> = ({
         )}
       </section>
 
-      {/* 함께하는 프로그램 5종 */}
+      {/* 함께하는 프로그램 */}
       <section className="programs-hub-section" aria-labelledby="programs-hub-heading">
         <div className="programs-hub-head">
           <div className="yearend-divider" aria-hidden="true">
             <span>PROGRAMS</span>
           </div>
           <h2 id="programs-hub-heading">함께하는 프로그램</h2>
-          <p className="section-sub">
-            번호는 추천 순서이며, 모임 분위기에 따라 원하는 프로그램부터 자유롭게 참여할 수
-            있습니다.
-          </p>
         </div>
 
         <div className="six-programs-grid">
@@ -212,41 +187,6 @@ export const Main: React.FC<MainProps> = ({
             );
           })}
         </div>
-      </section>
-
-      {/* 진행자용 접이식 진행 가이드 */}
-      <section className="card facilitator-guide-card">
-        <button
-          type="button"
-          className="accordion-trigger facilitator-trigger"
-          aria-expanded={showGuide}
-          onClick={() => setShowGuide((prev) => !prev)}
-        >
-          <span>진행자용 진행 가이드 ({totalMinutesLabel})</span>
-          <span className="accordion-icon" aria-hidden="true">
-            {showGuide ? '−' : '+'}
-          </span>
-        </button>
-
-        {showGuide && (
-          <div className="facilitator-body">
-            <p className="section-sub">
-              4~8명이 자리에 둘러앉아 스마트폰 터치만으로 함께 진행할 수 있습니다. 각 모임 시간은
-              개인 응답과 대화를 합친 예시입니다.
-            </p>
-            <ol className="facilitator-timeline">
-              {timeline.map((t, idx) => (
-                <li key={idx}>
-                  <span className="timeline-min">{t.minutes}</span>
-                  <div>
-                    <strong>{t.step}</strong>
-                    <p>{t.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
       </section>
 
       <footer className="yearend-footer">

@@ -69,15 +69,12 @@ export const TalkPage: React.FC<TalkPageProps> = ({
     }
     return createInitialTalkState(initialPresetMode ?? 'all');
   });
-  const [persistToDevice, setPersistToDevice] = useState<boolean>(
-    initialLoad.current.persistedInLocalStorage
-  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
 
   useEffect(() => {
-    saveActivityState('talk', state, persistToDevice);
-  }, [state, persistToDevice]);
+    saveActivityState('talk', state, true);
+  }, [state]);
 
   useEffect(() => {
     if (!initialPresetMode) return;
@@ -247,10 +244,8 @@ export const TalkPage: React.FC<TalkPageProps> = ({
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="밸런스 게임(30문항), 인생 질문 카드(20문항), 가장 그럴 것 같은 사람(30문항), 성경 인물 현대생활(8문항)까지 총 4가지 게임 · 88문항을 한곳에서 즐길 수 있습니다."
+        description="4가지 대화 게임으로 각자의 취향과 생각을 가볍게 나누어요."
         storageAvailable={storageAvailable}
-        persistToDevice={persistToDevice}
-        onTogglePersist={setPersistToDevice}
       />
 
       {state.step === 'setup' && (
@@ -778,6 +773,14 @@ export const TalkPage: React.FC<TalkPageProps> = ({
             </>
           )}
         </>
+      )}
+
+      {state.step !== 'result' && (
+        <div className="page-bottom-reset">
+          <button type="button" className="btn btn-danger-ghost" onClick={handleRestart}>
+            기록 초기화 (처음부터 다시)
+          </button>
+        </div>
       )}
     </main>
   );

@@ -61,9 +61,7 @@ export const Home: React.FC<HomeProps> = ({
         <p className="hero-meta">성인용 · 81문항 · 약 8~12분</p>
 
         <blockquote className="guide-quote">
-          정답이나 오답은 없습니다. 이상적인 모습이나 다른 사람이 기대하는 모습보다 지난 몇
-          년간 평소 자연스럽게 반복해 온 생각과 행동을 떠올려 주세요. 각 문항에서 자신에게
-          가장 가까운 답을 하나 선택해 주세요.
+          각 문항에서 자신에게 가장 가까운 답을 하나 선택해 주세요. 정답이나 오답은 없습니다.
         </blockquote>
 
         {!storageAvailable && (

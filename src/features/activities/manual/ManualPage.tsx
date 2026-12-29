@@ -37,9 +37,6 @@ export const ManualPage: React.FC<ManualPageProps> = ({
   const [state, setState] = useState<ManualState>(
     () => initialLoad.current.data ?? createInitialManualState()
   );
-  const [persistToDevice, setPersistToDevice] = useState<boolean>(
-    initialLoad.current.persistedInLocalStorage
-  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
   const [isAutoAdvancing, setIsAutoAdvancing] = useState(false);
 
@@ -64,8 +61,8 @@ export const ManualPage: React.FC<ManualPageProps> = ({
   }, []);
 
   useEffect(() => {
-    saveActivityState('manual', state, persistToDevice);
-  }, [state, persistToDevice]);
+    saveActivityState('manual', state, true);
+  }, [state]);
 
   const currentQ = MANUAL_QUESTIONS[state.currentIndex];
   const currentAns = state.answers[currentQ.id];
@@ -149,10 +146,8 @@ export const ManualPage: React.FC<ManualPageProps> = ({
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="8가지 일상 질문에서 나와 가장 가까운 보기 1개를 골라 한 장의 사용설명서로 만듭니다. 보기를 누르면 잠시 후 다음 문항으로 부드럽게 넘어가며, 언제든 되돌아가 수정하거나 패스할 수 있습니다."
+        description="8가지 일상 질문에서 나와 가장 가까운 보기 1개를 골라 한 장의 사용설명서로 만듭니다."
         storageAvailable={storageAvailable}
-        persistToDevice={persistToDevice}
-        onTogglePersist={setPersistToDevice}
       />
 
       {state.step === 'quiz' ? (
@@ -257,6 +252,12 @@ export const ManualPage: React.FC<ManualPageProps> = ({
               {state.currentIndex + 1 === MANUAL_QUESTIONS.length
                 ? '사용설명서 미리보기'
                 : '다음 문항'}
+            </button>
+          </div>
+
+          <div className="page-bottom-reset">
+            <button type="button" className="btn btn-danger-ghost" onClick={handleRestart}>
+              기록 초기화 (처음부터 다시)
             </button>
           </div>
         </section>

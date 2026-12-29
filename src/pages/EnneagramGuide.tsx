@@ -54,8 +54,7 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
           유형별 실천 체크리스트와 자기성찰 질문
         </h1>
         <p className="section-sub">
-          아래에서 1~9번 유형을 선택하면 각 유형의 실천 체크리스트, 자기성찰 질문, 서로의
-          사용설명서를 보며 이야기를 나눌 수 있습니다.
+          자신의 유형을 선택하여 설명을 읽고 이야기를 나누어요.
         </p>
 
         {detectedTypes.length > 0 && (

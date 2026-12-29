@@ -117,14 +117,11 @@ export const BiblePage: React.FC<BiblePageProps> = ({
   const [state, setState] = useState<BibleState>(
     () => initialLoad.current.data ?? createInitialBibleState()
   );
-  const [persistToDevice, setPersistToDevice] = useState<boolean>(
-    initialLoad.current.persistedInLocalStorage
-  );
   const [storageAvailable] = useState(initialLoad.current.storageAvailable);
 
   useEffect(() => {
-    saveActivityState('bible', state, persistToDevice);
-  }, [state, persistToDevice]);
+    saveActivityState('bible', state, true);
+  }, [state]);
 
   const currentSit = BIBLE_SITUATIONS[state.currentIndex];
   const currentAns = state.answers[currentSit.id];
@@ -178,8 +175,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
         duration="5~10분"
         description="8가지 성경 속 장면에 현대 일상을 더한 상상 게임입니다. 가장 먼저 하고 싶은 행동 1가지를 고르고 서로의 역할을 나눠 보세요."
         storageAvailable={storageAvailable}
-        persistToDevice={persistToDevice}
-        onTogglePersist={setPersistToDevice}
         extraNotice={BIBLE_IMAGINATION_NOTICE}
       />
 
@@ -370,6 +365,14 @@ export const BiblePage: React.FC<BiblePageProps> = ({
             editLabel="상황으로 돌아가기"
           />
         </>
+      )}
+
+      {state.step === 'play' && (
+        <div className="page-bottom-reset">
+          <button type="button" className="btn btn-danger-ghost" onClick={handleRestart}>
+            기록 초기화 (처음부터 다시)
+          </button>
+        </div>
       )}
     </main>
   );

@@ -2488,3 +2488,8 @@
   line-height: 1.5;
   word-break: keep-all;
 }
+
+/* 각 페이지 하단 기록 초기화 버튼 */
+.page-bottom-reset {
+  margin-top: 16px;
+}

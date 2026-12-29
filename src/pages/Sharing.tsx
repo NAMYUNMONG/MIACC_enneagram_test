@@ -91,8 +91,7 @@ export const Sharing: React.FC<SharingProps> = ({ onGoMain }) => {
             </h1>
             <p className="section-sub">
               한 해를 감사로 마무리하고, 새해의 소망과 2027년 청년부 활동을 함께 그려 보는
-              나눔 질문입니다. 나누고 싶은 만큼만 이야기해 주세요. 답하기 어려운 질문은 지나가도
-              괜찮아요.
+              나눔 질문입니다.
             </p>
           </div>
           <button
