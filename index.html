@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>에니어그램 성격유형검사</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 인트로 화면 -->
+    <main id="screen-intro" class="screen active">
+      <header class="hero">
+        <span class="badge">송년회 자기이해 프로그램</span>
+        <h1>에니어그램 성격유형검사</h1>
+        <p class="hero-desc">
+          올 한 해를 차분히 돌아보며, 평소 나의 생각·감정·행동의 경향을 알아보는 시간입니다.
+        </p>
+        <div class="meta-chips">
+          <span>총 81문항 (9단계)</span>
+          <span>5점 척도</span>
+          <span>약 10~15분 소요</span>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>검사 안내</h2>
+        <ul class="guide-list">
+          <li>각 문항에는 정답이나 오답이 없습니다.</li>
+          <li>바라는 이상적인 모습보다 <strong>평소 자연스럽게 나타나는 모습</strong>을 떠올리며 답해주세요.</li>
+          <li>최근의 일시적인 감정보다 <strong>지난 몇 년간 반복적으로 나타난 경향</strong>을 기준으로 선택해 주세요.</li>
+          <li>되도록 <strong>‘보통이다(3점)’</strong>를 지나치게 자주 고르기보다 조금이라도 가까운 쪽을 선택하면 결과가 더 또렷해집니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>응답 기준</h2>
+        <div class="scale-guide">
+          <div class="scale-row"><span class="scale-num">1</span><div><strong>전혀 그렇지 않다</strong><small>나에게 거의 해당하지 않는다.</small></div></div>
+          <div class="scale-row"><span class="scale-num">2</span><div><strong>대체로 그렇지 않다</strong><small>나에게 해당하지 않는 경우가 더 많다.</small></div></div>
+          <div class="scale-row"><span class="scale-num">3</span><div><strong>보통이다</strong><small>어느 쪽에도 가깝지 않다.</small></div></div>
+          <div class="scale-row"><span class="scale-num">4</span><div><strong>대체로 그렇다</strong><small>나에게 해당하는 경우가 더 많다.</small></div></div>
+          <div class="scale-row"><span class="scale-num">5</span><div><strong>매우 그렇다</strong><small>나의 평소 모습과 매우 가깝다.</small></div></div>
+        </div>
+      </section>
+
+      <div class="intro-actions">
+        <button id="btn-resume" class="btn btn-secondary hidden" type="button">
+          이전 응답 이어서 하기 (<span id="resume-count">0</span>/81)
+        </button>
+        <button id="btn-start" class="btn btn-primary" type="button">검사 시작하기</button>
+      </div>
+
+      <p class="footnote">
+        본 검사는 자기이해와 모임 나눔을 위한 참고 자료이며, 응답 내용은 서버에 저장되지 않고 현재 기기에서만 계산됩니다.
+      </p>
+    </main>
+
+    <!-- 검사 화면 -->
+    <main id="screen-quiz" class="screen">
+      <div class="sticky-header">
+        <div class="progress-meta">
+          <span id="page-indicator" class="step-label">1 / 9 단계</span>
+          <span id="answered-indicator" class="answered-label">0 / 81 완료</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="quiz-legend">
+        <span>1 전혀 그렇지 않다</span>
+        <span>3 보통이다</span>
+        <span>5 매우 그렇다</span>
+      </div>
+
+      <div id="questions-container" class="questions-container"></div>
+
+      <div id="validation-msg" class="validation-msg hidden" role="alert">
+        아직 선택하지 않은 문항이 있습니다. 표시된 문항에 응답해 주세요.
+      </div>
+
+      <div class="quiz-nav">
+        <button id="btn-prev" class="btn btn-secondary" type="button">이전 단계</button>
+        <button id="btn-next" class="btn btn-primary" type="button">다음 단계</button>
+      </div>
+    </main>
+
+    <!-- 결과 화면 -->
+    <main id="screen-result" class="screen">
+      <header class="result-hero">
+        <span class="badge">검사 결과</span>
+        <h1>나의 상위 3개 유형</h1>
+        <p class="hero-desc">
+          각 유형별 9문항 합산 점수(9~45점)를 기준으로 나에게 가장 두드러지게 나타난 상위 3개 유형입니다.
+        </p>
+      </header>
+
+      <section id="top3-cards" class="top3-grid"></section>
+
+      <section class="card">
+        <div class="detail-header">
+          <h2>상위 유형 자세히 보기</h2>
+          <p class="sub-hint">탭을 눌러 상위 3개 유형의 특징을 각각 확인해 보세요.</p>
+        </div>
+        <div id="detail-tabs" class="detail-tabs" role="tablist"></div>
+        <div id="detail-panel" class="detail-panel"></div>
+      </section>
+
+      <section class="card">
+        <div class="chart-header">
+          <div>
+            <h2>9개 유형별 점수 분포</h2>
+            <p class="sub-hint">유형당 최대 45점 (전체 총점은 판정에 사용하지 않습니다)</p>
+          </div>
+          <button id="btn-toggle-sort" class="btn-chip" type="button">1~9번 순으로 보기</button>
+        </div>
+        <div id="score-chart" class="score-chart"></div>
+      </section>
+
+      <section class="card sharing-card">
+        <h2>오늘 모임에서 나눠볼 질문</h2>
+        <p class="sub-hint">1위 유형을 바탕으로 준비된 연말 회고 질문입니다.</p>
+        <ul id="sharing-questions" class="sharing-list"></ul>
+      </section>
+
+      <div class="result-actions">
+        <button id="btn-copy" class="btn btn-primary" type="button">결과 요약 복사하기</button>
+        <button id="btn-restart" class="btn btn-secondary" type="button">처음부터 다시 하기</button>
+      </div>
+      <div id="copy-toast" class="copy-toast hidden" role="status">결과 요약이 클립보드에 복사되었습니다.</div>
+
+      <p class="footnote">
+        본 결과는 1차 파일럿 문항을 기반으로 한 자기이해 참고 자료입니다. 상위 3개 유형 중 평소 자신의 내면 동기와 가장 맞닿아 있는 유형을 중심으로 편안하게 이야기를 나누어 보세요.
+      </p>
+    </main>
+  </div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/types.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
