@@ -153,7 +153,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="05 · 나의 인생 포트폴리오" />
+      <SubPageHeader onGoMain={onGoMain} title="05 · 2027 갓생 버킷 보드" />
 
       <ActivityIntroBanner
         slug="portfolio"
@@ -612,7 +612,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
               onClick={handleNextAction}
             >
               {state.actIndex + 1 === orderedCore3Ids.length
-                ? '나의 인생 포트폴리오 보기'
+                ? '2027 갓생 버킷 보드 보기'
                 : '다음 가치'}
             </button>
           </div>
@@ -628,7 +628,7 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
           >
             <div className="sheet-header">
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-              <h2>나의 인생 포트폴리오</h2>
+              <h2>2027 갓생 버킷 보드</h2>
               <p className="sheet-meta">2026년의 나를 돌아보고, 2027년의 한 걸음을 고르다</p>
             </div>
 

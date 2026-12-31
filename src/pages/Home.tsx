@@ -51,7 +51,7 @@ export const Home: React.FC<HomeProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="에니어그램 테스트" />
+      <SubPageHeader onGoMain={onGoMain} title="02 · 성격 DNA 분석 : 에니어그램" />
       <section className="hero-card card">
         <div className="hero-badge">1차 파일럿 V1.0 · 자기이해 참고 검사</div>
         <div className="hero-svg-wrap">
@@ -110,7 +110,7 @@ export const Home: React.FC<HomeProps> = ({
 
           {onGoNext && (
             <button type="button" className="btn btn-secondary" onClick={onGoNext}>
-              다음 프로그램: 03 에니어그램 나눔 · 성장 가이드 →
+              다음 프로그램: 03 우리끼리 유형 언박싱 →
             </button>
           )}
 

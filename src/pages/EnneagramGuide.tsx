@@ -46,10 +46,10 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
 
   return (
     <main className="page-container wide-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="03 · 에니어그램 나눔 · 성장 가이드" />
+      <SubPageHeader onGoMain={onGoMain} title="03 · 우리끼리 유형 언박싱" />
 
       <section className="card sharing-hero-card">
-        <div className="hero-badge">PROGRAM 03 · 에니어그램 나눔 · 유형별 성장 가이드</div>
+        <div className="hero-badge">PROGRAM 03 · 우리끼리 유형 언박싱</div>
         <h1 ref={headingRef} tabIndex={-1} className="result-main-title">
           유형별 실천 체크리스트와 자기성찰 질문
         </h1>
@@ -147,7 +147,7 @@ export const EnneagramGuide: React.FC<EnneagramGuideProps> = ({
           </button>
           {onGoNext ? (
             <button type="button" className="btn btn-primary" onClick={onGoNext}>
-              다음 프로그램: 04 취향과 생각 나누기 →
+              다음 프로그램: 04 텐션 업! 4종 미니게임 →
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={onGoMain}>

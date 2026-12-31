@@ -1,9 +1,8 @@
 import React from 'react';
-import type { ActivitySlug } from '../catalog';
-import { ActivityIcon } from './ActivityIcons';
+import { ActivityIcon, type ActivityIconSlug } from './ActivityIcons';
 
 interface ActivityIntroBannerProps {
-  slug: ActivitySlug;
+  slug: ActivityIconSlug;
   order: string;
   title: string;
   accent: string;

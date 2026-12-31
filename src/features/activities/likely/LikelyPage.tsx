@@ -279,7 +279,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="04 · 가장 그럴 것 같은 사람" />
+      <SubPageHeader onGoMain={onGoMain} title="04 · 3초 지목! 찐 주인공 찾기" />
 
       <div className="sub-back-bar">
         <button
@@ -290,14 +290,14 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
             onGoTalk();
           }}
         >
-          ← 4가지 게임 선택으로 돌아가기
+          ← 4종 미니게임 선택으로 돌아가기
         </button>
       </div>
 
       <ActivityIntroBanner
-        slug="talk"
+        slug="likely"
         order="04-3"
-        title="가장 그럴 것 같은 사람"
+        title="3초 지목! 찐 주인공 찾기"
         accent={NEUTRAL_ACCENT}
         duration="5~15분"
         description={`에니어그램 9개 유형과 연결된 ${LIKELY_QUESTIONS.length}문항으로 진행하는 좌식 대화 게임입니다. 지목을 마친 뒤 진행자가 직접 눌러 관련 성향과 해설을 공개할 수 있어요.`}
@@ -674,7 +674,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
             <div ref={questionPngRef} className="export-question-only-card">
               <div className="sheet-header">
                 <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-                <h2>가장 그럴 것 같은 사람</h2>
+                <h2>3초 지목! 찐 주인공 찾기</h2>
                 <p className="sheet-meta">{currentQ.id} · 이 장면에 누가 떠오르나요?</p>
               </div>
               <p className="export-likely-q-text">{currentQ.text}</p>
@@ -727,7 +727,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
           </div>
 
           <ActivityResultFooter
-            programTitle="가장 그럴 것 같은 사람"
+            programTitle="3초 지목! 찐 주인공 찾기"
             programHashPath="#/likely"
             sharingQuestions={LIKELY_SHARING_QUESTIONS}
             onGoMain={onGoMain}
@@ -738,7 +738,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
               resetToQuestionPhase();
               onGoTalk();
             }}
-            editLabel="대화 놀이터로"
+            editLabel="4종 미니게임으로"
           />
         </>
       )}

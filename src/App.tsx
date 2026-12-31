@@ -264,7 +264,7 @@ export const App: React.FC = () => {
           onOpenLikely={() => navigateTo('likely')}
           onOpenBible={() => navigateTo('bible')}
           onGoNext={() => navigateTo('portfolio')}
-          nextProgramLabel="05 나의 인생 포트폴리오"
+          nextProgramLabel="05 2027 갓생 버킷 보드"
         />
       )}
 
@@ -276,7 +276,7 @@ export const App: React.FC = () => {
             navigateTo('talk');
           }}
           onGoNext={() => navigateTo('portfolio')}
-          nextProgramLabel="05 나의 인생 포트폴리오"
+          nextProgramLabel="05 2027 갓생 버킷 보드"
         />
       )}
 
@@ -288,7 +288,7 @@ export const App: React.FC = () => {
             navigateTo('talk');
           }}
           onGoNext={() => navigateTo('portfolio')}
-          nextProgramLabel="05 나의 인생 포트폴리오"
+          nextProgramLabel="05 2027 갓생 버킷 보드"
         />
       )}
 
@@ -296,7 +296,9 @@ export const App: React.FC = () => {
         <ManualPage
           onGoMain={() => navigateTo('main')}
           onGoNext={() => navigateTo(ENNEAGRAM_ENABLED ? 'home' : 'talk')}
-          nextProgramLabel={ENNEAGRAM_ENABLED ? '02 에니어그램' : '04 취향과 생각 나누기'}
+          nextProgramLabel={
+            ENNEAGRAM_ENABLED ? '02 성격 DNA 분석 : 에니어그램' : '04 텐션 업! 4종 미니게임'
+          }
         />
       )}
 
@@ -304,7 +306,7 @@ export const App: React.FC = () => {
         <PortfolioPage
           onGoMain={() => navigateTo('main')}
           onGoNext={() => navigateTo('sharing')}
-          nextProgramLabel="06 송구영신 나눔"
+          nextProgramLabel="06 2026 엔딩 크레딧 & 2027 예고편"
         />
       )}
 

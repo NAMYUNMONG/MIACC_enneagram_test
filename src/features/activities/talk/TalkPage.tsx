@@ -4,6 +4,7 @@ import { ACTIVITY_CATALOG, TOTAL_TALK_HUB_QUESTIONS } from '../catalog';
 import { LIKELY_QUESTIONS } from '../likely/data';
 import { BIBLE_SITUATIONS } from '../bible/data';
 import { ActivityIntroBanner } from '../components/ActivityIntroBanner';
+import { ActivityIcon } from '../components/ActivityIcons';
 import { ActivityResultFooter } from '../components/ActivityResultFooter';
 import { clearActivityState, loadActivityState, saveActivityState } from '../storage';
 import {
@@ -226,7 +227,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="04 · 취향과 생각 나누기" />
+      <SubPageHeader onGoMain={onGoMain} title="04 · 텐션 업! 4종 미니게임" />
 
       {state.step !== 'setup' && (
         <div className="sub-back-bar">
@@ -235,7 +236,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
             className="btn-text"
             onClick={() => setState((prev) => ({ ...prev, step: 'setup' }))}
           >
-            ← 4가지 게임 선택으로 돌아가기
+            ← 4종 미니게임 선택으로 돌아가기
           </button>
         </div>
       )}
@@ -246,7 +247,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
         title={META.title}
         accent={META.accent}
         duration={META.duration}
-        description="4가지 대화 게임으로 각자의 취향과 생각을 가볍게 나누어요."
+        description="4가지 미니게임으로 각자의 취향과 생각을 가볍게 나누어요."
         storageAvailable={storageAvailable}
       />
 
@@ -264,10 +265,16 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 className="talk-game-card is-standalone"
                 onClick={onOpenLikely}
               >
-                <span className="talk-game-badge" style={{ color: '#E07A38', backgroundColor: '#FEF3EA' }}>
-                  유형 공개 · {LIKELY_QUESTIONS.length}문항
-                </span>
-                <strong>가장 그럴 것 같은 사람 →</strong>
+                <div className="talk-game-card-top">
+                  <ActivityIcon slug="likely" color="#E07A38" size={38} />
+                  <span
+                    className="talk-game-badge"
+                    style={{ color: '#E07A38', backgroundColor: '#FEF3EA' }}
+                  >
+                    유형 공개 · {LIKELY_QUESTIONS.length}문항
+                  </span>
+                </div>
+                <strong>3초 지목! 찐 주인공 찾기 →</strong>
                 <span>지목 후 관련 에니어그램 성향을 공개해요</span>
               </button>
 
@@ -276,10 +283,16 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 className="talk-game-card is-standalone"
                 onClick={onOpenBible}
               >
-                <span className="talk-game-badge" style={{ color: '#496FAE', backgroundColor: '#EEF3FA' }}>
-                  6지선다 상황극 · {BIBLE_SITUATIONS.length}문항
-                </span>
-                <strong>성경 인물 현대생활 →</strong>
+                <div className="talk-game-card-top">
+                  <ActivityIcon slug="bible" color="#496FAE" size={38} />
+                  <span
+                    className="talk-game-badge"
+                    style={{ color: '#496FAE', backgroundColor: '#EEF3FA' }}
+                  >
+                    6지선다 상황극 · {BIBLE_SITUATIONS.length}문항
+                  </span>
+                </div>
+                <strong>성경 패러디! 오늘의 캐스팅 →</strong>
                 <span>단톡방·라이브 방송 속 내 역할을 골라요</span>
               </button>
             </div>
@@ -287,7 +300,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
 
           {/* 선택형 대화 게임 (밸런스 · 인생 질문 · 전체 혼합) */}
           <div className="setup-group">
-            <h2 className="setup-label">1. 선택형 대화 게임 고르기 (50문항)</h2>
+            <h2 className="setup-label">1. 선택형 미니게임 고르기 (50문항)</h2>
             <div className="talk-four-games-grid">
               <button
                 type="button"
@@ -300,10 +313,16 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 }
                 onClick={() => handleSelectMode('balance')}
               >
-                <span className="talk-game-badge" style={{ color: '#D97742', backgroundColor: '#FDF3EC' }}>
-                  {state.modeFilter === 'balance' ? '✓ 선택됨 · ' : ''}2지선다 · 30문항
-                </span>
-                <strong>밸런스 게임</strong>
+                <div className="talk-game-card-top">
+                  <ActivityIcon slug="balance" color="#D97742" size={38} />
+                  <span
+                    className="talk-game-badge"
+                    style={{ color: '#D97742', backgroundColor: '#FDF3EC' }}
+                  >
+                    {state.modeFilter === 'balance' ? '✓ 선택됨 · ' : ''}2지선다 · 30문항
+                  </span>
+                </div>
+                <strong>너라면 뭐 고를래?</strong>
                 <span>둘 중 하나를 고르고 이유를 나눠요</span>
               </button>
 
@@ -318,10 +337,16 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 }
                 onClick={() => handleSelectMode('cards')}
               >
-                <span className="talk-game-badge" style={{ color: '#2F7D6D', backgroundColor: '#EDF7F4' }}>
-                  {state.modeFilter === 'cards' ? '✓ 선택됨 · ' : ''}4지선다 · 20문항
-                </span>
-                <strong>인생 질문 카드</strong>
+                <div className="talk-game-card-top">
+                  <ActivityIcon slug="cards" color="#2F7D6D" size={38} />
+                  <span
+                    className="talk-game-badge"
+                    style={{ color: '#2F7D6D', backgroundColor: '#EDF7F4' }}
+                  >
+                    {state.modeFilter === 'cards' ? '✓ 선택됨 · ' : ''}4지선다 · 20문항
+                  </span>
+                </div>
+                <strong>찐친 등극 질문 카드</strong>
                 <span>나를 돌아보고 깊이 있는 대화를 나눠요</span>
               </button>
             </div>
@@ -433,8 +458,8 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               {state.modeFilter === 'all'
                 ? '전체 혼합'
                 : state.modeFilter === 'balance'
-                  ? '밸런스 게임'
-                  : '인생 질문 카드'}{' '}
+                  ? '너라면 뭐 고를래?'
+                  : '찐친 등극 질문 카드'}{' '}
               ·{' '}
               {effectiveCount === 'ALL'
                 ? `전체 ${setupPoolSize}문항 시작하기`
@@ -726,7 +751,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               >
                 <div className="sheet-header">
                   <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-                  <h2>취향과 생각 나누기</h2>
+                  <h2>텐션 업! 4종 미니게임</h2>
                   <p className="sheet-meta">내가 선택한 이야기 · {exportRows.length}개</p>
                 </div>
 

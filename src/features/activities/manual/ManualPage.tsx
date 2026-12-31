@@ -138,7 +138,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="01 · 나의 사용설명서" />
+      <SubPageHeader onGoMain={onGoMain} title="01 · 내 캐릭터 취급 설명서" />
 
       <ActivityIntroBanner
         slug="manual"
@@ -289,7 +289,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({
           >
             <div className="sheet-header">
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
-              <h2>나의 사용설명서</h2>
+              <h2>내 캐릭터 취급 설명서</h2>
               <p className="sheet-meta">
                 나와 편하게 지내는 방법 · 선택 항목 {answeredRows.length}개
               </p>

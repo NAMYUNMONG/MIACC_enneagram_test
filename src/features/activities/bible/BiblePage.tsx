@@ -229,18 +229,18 @@ export const BiblePage: React.FC<BiblePageProps> = ({
 
   return (
     <main className="page-container narrow-container" id="main-content">
-      <SubPageHeader onGoMain={onGoMain} title="04 · 성경 인물 현대생활" />
+      <SubPageHeader onGoMain={onGoMain} title="04 · 성경 패러디! 오늘의 캐스팅" />
 
       <div className="sub-back-bar">
         <button type="button" className="btn-text" onClick={onGoTalk}>
-          ← 4가지 게임 선택으로 돌아가기
+          ← 4종 미니게임 선택으로 돌아가기
         </button>
       </div>
 
       <ActivityIntroBanner
-        slug="talk"
+        slug="bible"
         order="04-4"
-        title="성경 인물 현대생활 시뮬레이션"
+        title="성경 패러디! 오늘의 캐스팅"
         accent={ACCENT}
         duration="5~10분"
         description="8가지 성경 속 장면에 현대 일상을 더한 상상 게임입니다. 각 역할마다 맡은 사람 이름을 적어 두면 08번까지 마친 뒤 사람별 한 장 정리로 모아 볼 수 있어요."
@@ -512,7 +512,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
               상황으로 돌아가기
             </button>
             <button type="button" className="btn btn-secondary" onClick={onGoTalk}>
-              취향과 생각 나누기
+              텐션 업! 4종 미니게임
             </button>
           </div>
         </section>
@@ -549,8 +549,8 @@ export const BiblePage: React.FC<BiblePageProps> = ({
               <span className="sheet-kicker">미아중앙감리교회 청년부 · 2026년 송년행사</span>
               <h2>
                 {personSummaries.length > 0
-                  ? '성경 인물 현대생활 · 역할 한 장 정리'
-                  : '성경 인물 현대생활 · 내가 고른 역할'}
+                  ? '오늘의 캐스팅 · 역할 한 장 정리'
+                  : '오늘의 캐스팅 · 내가 고른 역할'}
               </h2>
               <p className="sheet-meta">
                 {personSummaries.length > 0
@@ -675,7 +675,7 @@ export const BiblePage: React.FC<BiblePageProps> = ({
           )}
 
           <ActivityResultFooter
-            programTitle="성경 인물 현대생활 시뮬레이션"
+            programTitle="성경 패러디! 오늘의 캐스팅"
             programHashPath="#/bible"
             sharingQuestions={BIBLE_SHARING_QUESTIONS}
             onGoMain={onGoMain}

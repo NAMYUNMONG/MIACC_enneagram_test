@@ -39,7 +39,7 @@ export const Main: React.FC<MainProps> = ({
           <YearEndHeroSvg />
         </div>
 
-        <h1 className="yearend-title">2026년 송년행사</h1>
+        <h1 className="yearend-title">2026 청년부 연말 플레이그라운드</h1>
 
         {ENNEAGRAM_ENABLED && isEnneagramCompleted && (
           <div className="portal-quick-result">
@@ -119,7 +119,7 @@ export const Main: React.FC<MainProps> = ({
                     <ActivityIcon
                       slug={item.id}
                       color={disabled ? '#8B949E' : item.accent}
-                      size={44}
+                      size={46}
                     />
                     <div className="hub-card-badges">
                       <span className="hub-order-num">{item.order}</span>
@@ -157,9 +157,9 @@ export const Main: React.FC<MainProps> = ({
                   >
                     <div className="hub-card-top">
                       <ActivityIcon
-                        slug="enneagram"
+                        slug="enneagram-guide"
                         color={!ENNEAGRAM_ENABLED ? '#8B949E' : '#496FAE'}
-                        size={44}
+                        size={46}
                       />
                       <div className="hub-card-badges">
                         <span className="hub-order-num">03</span>
@@ -169,7 +169,7 @@ export const Main: React.FC<MainProps> = ({
                       </div>
                     </div>
 
-                    <h3 className="hub-card-title">에니어그램 나눔 · 성장 가이드</h3>
+                    <h3 className="hub-card-title">우리끼리 유형 언박싱</h3>
                     <p className="hub-card-desc">
                       {!ENNEAGRAM_ENABLED
                         ? '현재 에니어그램 나눔 파트는 일시적으로 비활성화되어 있습니다.'

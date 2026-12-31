@@ -124,7 +124,9 @@
 .hub-card-title {
   font-size: 1.12rem;
   font-weight: 800;
+  line-height: 1.35;
   letter-spacing: -0.02em;
+  word-break: keep-all;
 }
 
 .hub-card-desc {
@@ -2957,5 +2959,15 @@
     gap: 8px;
   }
 }
+
+.talk-game-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
 
 
