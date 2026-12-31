@@ -308,11 +308,10 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
       {state.step === 'setup' && (
         <section className="card talk-setup-card">
           <div className="setup-group">
-            <h2 className="setup-label">1. 진행 분량 선택 (9개 유형 균등 출제)</h2>
+            <h2 className="setup-label">1. 진행 분량 선택</h2>
             <div className="filter-pill-row" role="radiogroup" aria-label="진행 분량 선택">
               {COUNT_OPTIONS.map((c) => {
                 const active = state.countOption === c;
-                const perType = c / 9;
                 return (
                   <button
                     key={c}
@@ -322,7 +321,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
                     className={`pill-btn${active ? ' active' : ''}`}
                     onClick={() => setState((prev) => ({ ...prev, countOption: c }))}
                   >
-                    {c}문항 (유형별 {perType}개)
+                    {c}문항
                   </button>
                 );
               })}
@@ -331,12 +330,12 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
 
           <div className="setup-group">
             <h2 className="setup-label">2. 출제 순서</h2>
-            <div className="mode-toggle-row" role="radiogroup" aria-label="출제 순서 선택">
+            <div className="filter-pill-row" role="radiogroup" aria-label="출제 순서 선택">
               <button
                 type="button"
                 role="radio"
                 aria-checked={state.orderMode === 'random'}
-                className={`mode-chip${state.orderMode === 'random' ? ' active' : ''}`}
+                className={`pill-btn${state.orderMode === 'random' ? ' active' : ''}`}
                 onClick={() => setState((prev) => ({ ...prev, orderMode: 'random' }))}
               >
                 무작위 섞기 (유형별 균형)
@@ -345,7 +344,7 @@ export const LikelyPage: React.FC<LikelyPageProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={state.orderMode === 'sync'}
-                className={`mode-chip${state.orderMode === 'sync' ? ' active' : ''}`}
+                className={`pill-btn${state.orderMode === 'sync' ? ' active' : ''}`}
                 onClick={() => setState((prev) => ({ ...prev, orderMode: 'sync' }))}
               >
                 같은 순서로 보기 (고정 묶음)

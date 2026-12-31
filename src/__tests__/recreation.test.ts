@@ -21,11 +21,17 @@ import {
 } from '../features/activities/likely/logic';
 import { BIBLE_OPTION_KEYS, BIBLE_SITUATIONS } from '../features/activities/bible/data';
 import {
+  addBibleParticipants,
   createInitialBibleState,
+  formatBiblePersonSummaryText,
+  getBiblePersonSummaries,
   getBibleProgress,
   getBibleResultRows,
+  getBibleSituationAssignmentRows,
   isValidBibleState,
-  recordBibleAnswer
+  recordBibleAnswer,
+  setBibleRoleAssignment,
+  toggleBibleParticipantOnRole
 } from '../features/activities/bible/logic';
 import {
   clearActivityState,
@@ -180,6 +186,41 @@ describe('성경 인물 현대생활 시뮬레이션 (#/bible · 8상황×6보�
     expect(rows.map((r) => r.situation.id)).toEqual(['BS01', 'BS08']);
     expect(rows[0].chosenText).toBe('방주 브이로그');
     expect(isValidBibleState(st)).toBe(true);
+  });
+
+  it('각 상황별 역할 이름 입력·원터치 토글·사람별 한 장 정리(OO 역할 : ...) 검증', () => {
+    let st = createInitialBibleState();
+    st = addBibleParticipants(st, '민수, 지영');
+    st = setBibleRoleAssignment(st, 'BS01', 'A', '민수');
+    st = toggleBibleParticipantOnRole(st, 'BS01', 'E', '지영');
+    st = setBibleRoleAssignment(st, 'BS02', 'C', '민수, 지영');
+    st = setBibleRoleAssignment(st, 'BS08', 'B', '민수');
+
+    const summaries = getBiblePersonSummaries(st);
+    expect(summaries.map((p) => p.name)).toEqual(['민수', '지영']);
+    expect(summaries[0].items.map((i) => i.optionText)).toEqual([
+      '방주 설계',
+      '물과 비상식량 확보',
+      '항아리 여섯 개, 팀워크 최고'
+    ]);
+    expect(summaries[1].items.map((i) => i.optionText)).toEqual([
+      '방주 브이로그',
+      '물과 비상식량 확보'
+    ]);
+
+    const sitRows = getBibleSituationAssignmentRows(st);
+    expect(sitRows.map((r) => r.situation.id)).toEqual(['BS01', 'BS02', 'BS08']);
+
+    const formatted = formatBiblePersonSummaryText(summaries);
+    expect(formatted).toContain(
+      '민수 역할 : 방주 설계(노아의 방주), 물과 비상식량 확보(출애굽), 항아리 여섯 개, 팀워크 최고(가나 단톡방)'
+    );
+    expect(formatted).toContain('지영 역할 : 방주 브이로그(노아의 방주), 물과 비상식량 확보(출애굽)');
+    expect(isValidBibleState(st)).toBe(true);
+
+    // 토글 해제 시 해당 역할에서 제거
+    st = toggleBibleParticipantOnRole(st, 'BS01', 'E', '지영');
+    expect(getBiblePersonSummaries(st)[1].items).toHaveLength(1);
   });
 });
 

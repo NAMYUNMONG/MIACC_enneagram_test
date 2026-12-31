@@ -1944,6 +1944,12 @@
    V3 Polished Controls (Pill Buttons, A/B Cards, Stepper)
    ========================================================= */
 
+.filter-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -2596,3 +2602,292 @@
   color: #1f2933;
   word-break: keep-all;
 }
+
+/* =========================================================
+   Bible Role Assignment & One-Sheet Summary
+   ========================================================= */
+
+.bible-roster-box {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #f6f8fc;
+  border: 1px solid #dfe6f2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bible-roster-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bible-roster-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.bible-roster-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.bible-roster-input-row .bible-role-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bible-roster-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bible-roster-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cfd9ea;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bible-roster-chip-del {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.bible-role-hint {
+  margin: 4px 0 12px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.bible-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bible-role-select-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  word-break: keep-all;
+}
+
+.bible-role-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 38px;
+}
+
+.bible-role-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 30px 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #cfd7e0;
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bible-role-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(52, 86, 139, 0.12);
+}
+
+.bible-role-input::placeholder {
+  color: #96a1ad;
+  font-weight: 500;
+}
+
+.bible-role-clear-btn {
+  position: absolute;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bible-quick-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 38px;
+}
+
+.bible-quick-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cfd7e0;
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.bible-quick-chip.used {
+  opacity: 0.58;
+}
+
+.bible-result-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bible-onesheet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bible-onesheet-row {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #f8fafd;
+  border: 1px solid #e1e8f3;
+}
+
+.bible-onesheet-line {
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.bible-onesheet-name {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eaf0fa;
+  color: #2f518b;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.bible-onesheet-colon {
+  margin: 0 6px;
+  font-weight: 800;
+  color: #6b7888;
+}
+
+.bible-onesheet-role-text {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bible-onesheet-scene {
+  margin-left: 2px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.bible-onesheet-sep {
+  color: #8b95a2;
+}
+
+.bible-sit-role-sublist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.bible-sit-role-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.92rem;
+  word-break: keep-all;
+}
+
+.bible-sit-role-names {
+  font-weight: 800;
+  color: #2f518b;
+}
+
+.bible-sit-role-sep {
+  color: #9ba5b1;
+}
+
+.bible-sit-role-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bible-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.bible-copy-feedback {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #2f7d6d;
+}
+
+@media (max-width: 420px) {
+  .bible-role-input-wrap,
+  .bible-quick-pick-row {
+    padding-left: 0;
+  }
+}
+

@@ -406,12 +406,12 @@ export const TalkPage: React.FC<TalkPageProps> = ({
               })}
             </div>
 
-            <div className="mode-toggle-row mt-12" role="radiogroup" aria-label="진행 순서 선택">
+            <div className="filter-pill-row mt-12" role="radiogroup" aria-label="진행 순서 선택">
               <button
                 type="button"
                 role="radio"
                 aria-checked={state.orderMode === 'sync'}
-                className={`mode-chip${state.orderMode === 'sync' ? ' active' : ''}`}
+                className={`pill-btn${state.orderMode === 'sync' ? ' active' : ''}`}
                 onClick={() => handleSelectOrder('sync')}
               >
                 다 같이 같은 순서 (번호 이동)
@@ -420,7 +420,7 @@ export const TalkPage: React.FC<TalkPageProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={state.orderMode === 'random'}
-                className={`mode-chip${state.orderMode === 'random' ? ' active' : ''}`}
+                className={`pill-btn${state.orderMode === 'random' ? ' active' : ''}`}
                 onClick={() => handleSelectOrder('random')}
               >
                 랜덤 섞기 (중복 없음)
