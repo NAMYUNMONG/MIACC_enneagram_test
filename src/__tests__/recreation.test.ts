@@ -212,10 +212,11 @@ describe('성경 인물 현대생활 시뮬레이션 (#/bible · 8상황×6보�
     expect(sitRows.map((r) => r.situation.id)).toEqual(['BS01', 'BS02', 'BS08']);
 
     const formatted = formatBiblePersonSummaryText(summaries);
-    expect(formatted).toContain(
-      '민수 역할 : 방주 설계(노아의 방주), 물과 비상식량 확보(출애굽), 항아리 여섯 개, 팀워크 최고(가나 단톡방)'
-    );
-    expect(formatted).toContain('지영 역할 : 방주 브이로그(노아의 방주), 물과 비상식량 확보(출애굽)');
+    expect(formatted).toContain('■ 민수 역할 (3개)');
+    expect(formatted).toContain('- 노아의 방주 : 방주 설계');
+    expect(formatted).toContain('- 가나 단톡방 : 항아리 여섯 개, 팀워크 최고');
+    expect(formatted).toContain('■ 지영 역할 (2개)');
+    expect(formatted).toContain('- 출애굽 : 물과 비상식량 확보');
     expect(isValidBibleState(st)).toBe(true);
 
     // 토글 해제 시 해당 역할에서 제거

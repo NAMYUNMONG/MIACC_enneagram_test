@@ -266,10 +266,11 @@ export function getBibleSituationAssignmentRows(state: BibleState): BibleSituati
 export function formatBiblePersonSummaryText(summaries: BiblePersonSummary[]): string {
   const lines = ['[성경 인물 현대생활 · 역할 한 장 정리]'];
   for (const person of summaries) {
-    const rolesText = person.items
-      .map((item) => `${item.optionText}(${item.situation.shortLabel})`)
-      .join(', ');
-    lines.push(`${person.name} 역할 : ${rolesText}`);
+    lines.push('');
+    lines.push(`■ ${person.name} 역할 (${person.items.length}개)`);
+    for (const item of person.items) {
+      lines.push(`- ${item.situation.shortLabel} : ${item.optionText}`);
+    }
   }
   return lines.join('\n');
 }

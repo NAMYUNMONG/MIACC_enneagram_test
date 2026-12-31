@@ -562,32 +562,68 @@ export const BiblePage: React.FC<BiblePageProps> = ({
             {personSummaries.length > 0 ? (
               resultViewMode === 'person' ? (
                 <ul className="bible-onesheet-list" aria-label="참여자별 역할 한 장 정리">
-                  {personSummaries.map((person) => (
-                    <li key={person.name} className="bible-onesheet-row">
-                      <div className="bible-onesheet-line">
-                        <strong className="bible-onesheet-name">{person.name} 역할</strong>
-                        <span className="bible-onesheet-colon" aria-hidden="true">
-                          :
-                        </span>
-                        <span className="bible-onesheet-roles">
-                          {person.items.map((item, idx) => (
-                            <React.Fragment key={`${item.situation.id}-${item.optionKey}`}>
-                              {idx > 0 && <span className="bible-onesheet-sep">, </span>}
-                              <span className="bible-onesheet-role-text">{item.optionText}</span>
-                              <span className="bible-onesheet-scene">
-                                ({item.situation.shortLabel})
+                  {personSummaries.map((person, pIdx) => {
+                    const personPalette = [
+                      '#34568B',
+                      '#2F7D6D',
+                      '#C48A2C',
+                      '#7D5BA6',
+                      '#B8546C',
+                      '#D97742',
+                      '#496FAE',
+                      '#5B6FD6'
+                    ];
+                    const personColor = personPalette[pIdx % personPalette.length];
+                    return (
+                      <li
+                        key={person.name}
+                        className="bible-onesheet-card"
+                        style={{ borderLeftColor: personColor }}
+                      >
+                        <div className="bible-onesheet-head">
+                          <div className="bible-onesheet-person">
+                            <span
+                              className="bible-onesheet-avatar"
+                              style={{ backgroundColor: personColor }}
+                              aria-hidden="true"
+                            >
+                              {person.name.slice(0, 1)}
+                            </span>
+                            <strong className="bible-onesheet-name">{person.name} 역할</strong>
+                          </div>
+                          <span className="bible-onesheet-count">{person.items.length}개</span>
+                        </div>
+                        <ul className="bible-onesheet-items">
+                          {person.items.map((item) => (
+                            <li
+                              key={`${item.situation.id}-${item.optionKey}`}
+                              className="bible-onesheet-item"
+                            >
+                              <span
+                                className="bible-onesheet-scene-badge"
+                                style={{
+                                  backgroundColor: `${item.situation.accent}16`,
+                                  color: item.situation.accent
+                                }}
+                              >
+                                {item.situation.shortLabel}
                               </span>
-                            </React.Fragment>
+                              <span className="bible-onesheet-role-text">{item.optionText}</span>
+                            </li>
                           ))}
-                        </span>
-                      </div>
-                    </li>
-                  ))}
+                        </ul>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <ul className="talk-export-list" aria-label="상황별 역할 배정 정리">
                   {situationAssignmentRows.map((row) => (
-                    <li key={row.situation.id} className="talk-export-item">
+                    <li
+                      key={row.situation.id}
+                      className="talk-export-item bible-sit-summary-card"
+                      style={{ borderLeftColor: row.situation.accent }}
+                    >
                       <div className="talk-export-meta">
                         <span className="talk-export-num" style={{ color: row.situation.accent }}>
                           {row.situation.id} · {row.situation.shortLabel}
@@ -597,7 +633,6 @@ export const BiblePage: React.FC<BiblePageProps> = ({
                         {row.roles.map((r) => (
                           <li key={r.optionKey} className="bible-sit-role-line">
                             <span className="bible-sit-role-names">{r.names.join(', ')}</span>
-                            <span className="bible-sit-role-sep">·</span>
                             <span className="bible-sit-role-label">{r.optionText}</span>
                           </li>
                         ))}
