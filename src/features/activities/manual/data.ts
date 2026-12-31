@@ -119,6 +119,7 @@ export const MANUAL_QUESTIONS: ManualChoiceQuestion[] = [
 ];
 
 export const MANUAL_SHARING_QUESTIONS = [
+  '나와 가장 닮은 성경 인물 결과에서 가장 공감 가는 포인트는 무엇인가요?',
   '내가 힘들어 보일 때 한 가지만 기억해 준다면 무엇이 좋을까요?',
   '서로 비슷하게 고른 항목이나 의외였던 항목은 무엇인가요?'
 ];

@@ -22,6 +22,12 @@ import {
   selectManualPass,
   toggleManualOption
 } from '../features/activities/manual/logic';
+import {
+  BIBLE_CHARACTERS,
+  MANUAL_48_BIBLE_WEIGHTS,
+  computeManualBibleMatch,
+  getTotalManualBibleMappingCount
+} from '../features/activities/manual/bibleMatch';
 import { PORTFOLIO_ACTION_KEYS, PORTFOLIO_VALUES } from '../features/activities/portfolio/data';
 import {
   canCompletePortfolio,
@@ -162,6 +168,36 @@ describe('03 나의 사용설명서 V3 (8문항×6보기 A~F, 단일 선택)', (
 
     expect(getSelectedManualRows(st)).toHaveLength(1);
     expect(getSelectedManualRows({ ...st, selectedForCard: [] })).toHaveLength(0);
+  });
+
+  it('48개 선택지 전체 성경 인물 가중치 매핑 및 12명 전원 1위 도달 가능성 검증', () => {
+    expect(getTotalManualBibleMappingCount()).toBe(48);
+    expect(BIBLE_CHARACTERS).toHaveLength(12);
+
+    // 전체 패스/미응답 시 null 반환
+    expect(computeManualBibleMatch({})).toBeNull();
+    expect(computeManualBibleMatch({ M01: 'PASS' })).toBeNull();
+
+    // 12명 각각에 대해 가장 높은 가중치 보기를 고르면 해당 인물이 1위로 매칭되어야 함
+    for (const char of BIBLE_CHARACTERS) {
+      const answers: Record<string, 'PASS' | typeof MANUAL_OPTION_KEYS> = {};
+      for (const q of MANUAL_QUESTIONS) {
+        let bestKey = MANUAL_OPTION_KEYS[0];
+        let bestW = -1;
+        for (const k of MANUAL_OPTION_KEYS) {
+          const w = MANUAL_48_BIBLE_WEIGHTS[q.id][k][char.id] ?? 0;
+          if (w > bestW) {
+            bestW = w;
+            bestKey = k;
+          }
+        }
+        answers[q.id] = [bestKey];
+      }
+      const match = computeManualBibleMatch(answers);
+      expect(match).not.toBeNull();
+      expect(match!.primary.id).toBe(char.id);
+      expect(match!.highlights.length).toBeGreaterThan(0);
+    }
   });
 });
 

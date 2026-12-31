@@ -18,6 +18,7 @@ import {
   toggleManualOption,
   type ManualState
 } from './logic';
+import { computeManualBibleMatch } from './bibleMatch';
 
 const META = ACTIVITY_CATALOG.find((c) => c.id === 'manual')!;
 const AUTO_ADVANCE_MS = 250;
@@ -71,6 +72,7 @@ export const ManualPage: React.FC<ManualPageProps> = ({
   const hasAnswerOnCurrent = currentSelectedKeys.length > 0 || isPassed;
 
   const answeredRows = useMemo(() => getAnsweredManualRows(state.answers), [state.answers]);
+  const bibleMatch = useMemo(() => computeManualBibleMatch(state.answers), [state.answers]);
 
   const scheduleAutoAdvance = (fromIndex: number) => {
     cancelAutoAdvance();
@@ -294,6 +296,85 @@ export const ManualPage: React.FC<ManualPageProps> = ({
                 나와 편하게 지내는 방법 · 선택 항목 {answeredRows.length}개
               </p>
             </div>
+
+            {bibleMatch && (
+              <div
+                className="manual-bible-match-card"
+                style={{
+                  borderColor: `${bibleMatch.primary.accent}55`,
+                  backgroundColor: `${bibleMatch.primary.accent}0A`
+                }}
+              >
+                <div className="manual-bible-match-top">
+                  <div
+                    className="manual-bible-avatar"
+                    style={{ backgroundColor: bibleMatch.primary.accent }}
+                    aria-hidden="true"
+                  >
+                    {bibleMatch.primary.name.slice(0, 1)}
+                  </div>
+                  <div>
+                    <span
+                      className="manual-bible-kicker"
+                      style={{ color: bibleMatch.primary.accent }}
+                    >
+                      나와 가장 닮은 성경 인물
+                    </span>
+                    <h3 className="manual-bible-title">{bibleMatch.primary.name}</h3>
+                    <span className="manual-bible-alias">{bibleMatch.primary.alias}</span>
+                  </div>
+                </div>
+
+                <div className="manual-bible-keywords">
+                  {bibleMatch.primary.keywords.map((kw) => (
+                    <span
+                      key={kw}
+                      className="manual-bible-keyword-pill"
+                      style={{
+                        backgroundColor: `${bibleMatch.primary.accent}18`,
+                        color: bibleMatch.primary.accent
+                      }}
+                    >
+                      #{kw}
+                    </span>
+                  ))}
+                </div>
+
+                <p className="manual-bible-summary">{bibleMatch.primary.summary}</p>
+
+                <div className="manual-bible-care">
+                  <strong style={{ color: bibleMatch.primary.accent }}>
+                    이 캐릭터 취급 꿀팁
+                  </strong>
+                  {bibleMatch.primary.careTip}
+                </div>
+
+                {bibleMatch.highlights.length > 0 && (
+                  <div className="manual-bible-highlights">
+                    <span className="manual-bible-highlights-label">내 선택과 닮은 포인트</span>
+                    <ul className="manual-bible-highlights-list">
+                      {bibleMatch.highlights.map((h) => (
+                        <li key={h.questionId} className="manual-bible-highlight-chip">
+                          <strong>{h.questionTitle}</strong>
+                          {h.choiceText}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="manual-bible-footer-meta">
+                  <span>
+                    찰떡 짝꿍 인물: <strong>{bibleMatch.primary.buddies.join(' · ')}</strong>
+                  </span>
+                  {bibleMatch.secondary && (
+                    <span>
+                      비슷한 결: <strong>{bibleMatch.secondary.name}</strong>
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
 
             <dl className="manual-spec-list">
               {answeredRows.map((row) => (
